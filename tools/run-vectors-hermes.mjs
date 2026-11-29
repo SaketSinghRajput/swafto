@@ -2,6 +2,7 @@
 // phone actually uses. ADR-012: CI fails if Node and Hermes disagree on any vector.
 import { execFileSync } from 'node:child_process';
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { buildSync } from 'esbuild';
 
 const args = Object.fromEntries(
   process.argv.slice(2).map((a) => { const [k, v] = a.replace(/^--/, '').split('='); return [k, v ?? true]; }),
@@ -21,24 +22,21 @@ if (!existsSync(HERMES)) {
 
 // Bundle. Target es2015 because Hermes 0.12 predates some later syntax; esbuild
 // downlevels so we test OUR arithmetic, not esbuild's output shape.
-// NOTE: no `shell: true`. On Windows that re-parses argv and mangles the
-// forward-slash binary path, which fails with a bare "Command failed". Invoking
-// esbuild's own JS entry through node works identically on every platform.
-execFileSync(
-  process.execPath,
-  [
-    'node_modules/esbuild/bin/esbuild',
-    'tools/hermes-entry.ts',
-    '--bundle',
-    '--format=iife',
-    '--target=es2015',
-    '--platform=neutral',
-    '--loader:.json=json',
-    '--outfile=.hermes-bundle.js',
-    '--log-level=warning',
-  ],
-  { stdio: 'inherit' },
-);
+// Through esbuild's JS API, never a child process: `node_modules/esbuild/bin/esbuild`
+// is a JS shim on Windows but esbuild's install step overwrites it with the native
+// ELF binary on Linux, so `node <that file>` passed locally and died in CI with
+// "SyntaxError: Invalid or unexpected token" (check:divergence, CI run 46262947864).
+// (Spawning it through a shell on Windows also mangled the path, earlier.)
+buildSync({
+  entryPoints: ['tools/hermes-entry.ts'],
+  bundle: true,
+  format: 'iife',
+  target: 'es2015',
+  platform: 'neutral',
+  loader: { '.json': 'json' },
+  outfile: '.hermes-bundle.js',
+  logLevel: 'warning',
+});
 
 const stdout = execFileSync(HERMES, ['.hermes-bundle.js'], {
   encoding: 'utf8',
