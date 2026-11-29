@@ -1,0 +1,43 @@
+{
+ "journey": "J5",
+ "images": [
+  "J5-02-collect-typed-en-s1.png",
+  "J5-03-collect-saved-en-s1.png"
+ ],
+ "result": "D",
+ "first_tap": "Cash button",
+ "reason": "J5-02-collect-typed-en-s1.png: 'UPI' is not selected by default, forcing an extra tap before entering the amount.",
+ "quote": "'UPI'",
+ "file": "J5-02-collect-typed-en-s1.png",
+ "frictions": [
+  {
+   "file": "J5-02-collect-typed-en-s1.png",
+   "quote": "'Cash'",
+   "what": "Cash is pre-selected, but UPI must be tapped to switch; then Cash again.",
+   "severity": 2
+  },
+  {
+   "file": "J5-03-collect-saved-en-s1.png",
+   "quote": "'Choose Cash or UPI'",
+   "what": "After saving, the user must re-select payment mode to change it.",
+   "severity": 2
+  },
+  {
+   "file": "J5-03-collect-saved-en-s1.png",
+   "quote": "'Undo this entry'",
+   "what": "No 'Edit' or 'Change' option; only undo, which is too blunt for corrections.",
+   "severity": 2
+  },
+  {
+   "file": "J5-03-collect-saved-en-s1.png",
+   "quote": "'Saved ₹100.00 for Ramesh Patra.'",
+   "what": "Confirmation message is vague; doesn't show entry ID or timestamp.",
+   "severity": 1
+  }
+ ],
+ "_stats": {
+  "secs": 30.0,
+  "prompt_tokens": 5229,
+  "output_tokens": 373
+ }
+}

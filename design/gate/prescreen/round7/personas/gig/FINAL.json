@@ -1,0 +1,26 @@
+{
+ "issues": {
+  "N10": "RESOLVED",
+  "N11": "RESOLVED",
+  "N12": "RESOLVED"
+ },
+ "sus": [
+  5,
+  3,
+  4,
+  2,
+  4,
+  3,
+  4,
+  3,
+  4,
+  3
+ ],
+ "beats_baseline": "yes",
+ "dealbreaker": "file: J8-11-reason-screen-en-s1.png | 'Which of these happened? Your answer is recorded as a typed adjustment from a fixed list.' | I can't explain why I'm short; I just have to pick 'Fake note' or 'Chhatta'. That's not honest accounting for my shop.",
+ "_stats": {
+  "secs": 15.4,
+  "prompt_tokens": 8068,
+  "output_tokens": 193
+ }
+}

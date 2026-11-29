@@ -1,0 +1,45 @@
+{
+ "journey": "J10",
+ "images": [
+  "NAV-12-settings-en-s1.png",
+  "NAV-14-language-en-s1.png",
+  "X02a-language-after-switch-en-s2.png",
+  "X02b-today-after-switch-en-s2.png"
+ ],
+ "result": "N",
+ "first_tap": "Language and text size",
+ "reason": "NAV-12-settings-en-s1: 'Language and text size' is the only option that lets me change my language.",
+ "quote": "'DRAFT translation, not reviewed'",
+ "file": "X02b-today-after-switch-en-s2.png",
+ "frictions": [
+  {
+   "file": "NAV-14-language-en-s1.png",
+   "quote": "'DRAFT translation, not reviewed'",
+   "what": "The Hindi and Odia text are unreviewed drafts; I can't trust them.",
+   "severity": 3
+  },
+  {
+   "file": "NAV-14-language-en-s1.png",
+   "quote": "'मसौदा अनुवाद, समीक्षा नहीं हुई'",
+   "what": "I see the Hindi draft warning in Odia script too; it's confusing.",
+   "severity": 2
+  },
+  {
+   "file": "X02b-today-after-switch-en-s2.png",
+   "quote": "'सातवारी · नकद गिनें'",
+   "what": "The preview text is in Hindi, but I switched to English; the preview didn't update.",
+   "severity": 3
+  },
+  {
+   "file": "X02b-today-after-switch-en-s2.png",
+   "quote": "'शनि २१ नवंबर · आज'",
+   "what": "The date is still in Hindi on the Today screen after I switched to English.",
+   "severity": 3
+  }
+ ],
+ "_stats": {
+  "secs": 35.3,
+  "prompt_tokens": 7456,
+  "output_tokens": 384
+ }
+}

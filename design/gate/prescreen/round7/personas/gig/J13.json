@@ -1,0 +1,47 @@
+{
+ "journey": "J13",
+ "images": [
+  "J6-03-supplier-bought-en-s1.png",
+  "J6-04-supplier-bought-saved-en-s1.png",
+  "J8-18-purchase-entry-en-s1.png",
+  "J8-19-purchase-mode-chosen-en-s1.png",
+  "J8-20-purchase-typed-en-s1.png",
+  "J8-21-purchase-saved-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "On credit from the supplier",
+ "reason": "J8-20: 'Choose Cash, UPI or On credit'",
+ "quote": "On credit from the supplier",
+ "file": "J8-20-purchase-typed-en-s1.png",
+ "frictions": [
+  {
+   "file": "J6-03-supplier-bought-en-s1.png",
+   "quote": "Choose Cash, UPI or On credit",
+   "what": "Choice of payment mode is at bottom instead of top",
+   "severity": 2
+  },
+  {
+   "file": "J6-04-supplier-bought-saved-en-s1.png",
+   "quote": "Saved ₹200.00.",
+   "what": "Feedback text is vague for credit purchase",
+   "severity": 1
+  },
+  {
+   "file": "J8-19-purchase-mode-chosen-en-s1.png",
+   "quote": "Choose a supplier first",
+   "what": "Supplier selection appears after selecting mode",
+   "severity": 2
+  },
+  {
+   "file": "J8-20-purchase-typed-en-s1.png",
+   "quote": "Saved ₹450.00 owed to Biswal Wholesale, nothing from the drawer.",
+   "what": "Confirmation message is too long and confusing",
+   "severity": 1
+  }
+ ],
+ "_stats": {
+  "secs": 26.7,
+  "prompt_tokens": 9718,
+  "output_tokens": 349
+ }
+}

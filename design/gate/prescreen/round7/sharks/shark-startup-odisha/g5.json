@@ -1,0 +1,39 @@
+{
+ "images": [
+  "J1-07-book-found-en-s1.png",
+  "J1-08-get-help-en-s1.png",
+  "J8-11-reason-screen-en-s1.png",
+  "NAV-16-premium-preview-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "J1-08-get-help-en-s1.png",
+   "quote": "\"Grievance officer: Not yet published. This app will not show a contact it has not been given.\"",
+   "what": "A placeholder for the Grievance Officer is displayed as a functional UI element.",
+   "severity": 4
+  },
+  {
+   "file": "J8-11-reason-screen-en-s1.png",
+   "quote": "\"Leave it unexplained: The cash is not adjusted. The difference stays in the record as unexplained and is counted in Estimated profit.\"",
+   "what": "The option to \"leave it unexplained\" implies that unaccounted cash differences are automatically added to estimated profit.",
+   "severity": 4
+  },
+  {
+   "file": "NAV-16-premium-preview-en-s1.png",
+   "quote": "\"Your best day so far: Sat 14 Nov, sales ₹3,700.00.\"",
+   "what": "The \"Premium preview\" section displays a derived figure from closed days without explicitly stating it is read-only or non-editable.",
+   "severity": 3
+  },
+  {
+   "file": "J1-08-get-help-en-s1.png",
+   "quote": "\"This version cannot bring it back to this phone yet.\"",
+   "what": "The \"Get help\" screen confirms the inability to restore data, but the primary \"Book found\" screen (image 1) lacks a clear call-to-action for restoration.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 22.5,
+  "prompt_tokens": 7318,
+  "output_tokens": 341
+ }
+}

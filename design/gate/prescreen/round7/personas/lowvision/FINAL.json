@@ -1,0 +1,26 @@
+{
+ "issues": {
+  "N10": "RESOLVED",
+  "N11": "RESOLVED",
+  "N12": "RESOLVED"
+ },
+ "sus": [
+  3,
+  4,
+  3,
+  4,
+  4,
+  2,
+  3,
+  2,
+  2,
+  4
+ ],
+ "beats_baseline": "yes",
+ "dealbreaker": "J8-12-adjustment-amount-en-s2.png: 'Type an amount to add' (The app forces me to ADD money when I am SHORT by ₹50; this is a dealbreaker for closing the day correctly.)",
+ "_stats": {
+  "secs": 23.4,
+  "prompt_tokens": 8842,
+  "output_tokens": 175
+ }
+}

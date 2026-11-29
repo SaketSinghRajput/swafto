@@ -1,0 +1,39 @@
+{
+ "images": [
+  "J6-04-supplier-bought-saved-en-s1.png",
+  "J6-06-supplier-paid-owed-en-s1.png",
+  "J6-07-supplier-paid-excess-en-s1.png",
+  "NAV-19-ledger-suppliers-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "J6-06-supplier-paid-owed-en-s1.png",
+   "quote": "Saved ₹300.00. Settles ₹300.00 of the ₹600.00 you owe Mahesh Traders.",
+   "what": "The copy is technically correct but functionally weak for a capital-efficiency hawk. It tells the user they paid what they owed, but it fails to explicitly state 'This is your cash outflow.' The user has to mentally calculate that ₹300 saved = ₹300 cash gone. In a high-volume, low-skill environment (small shops), cognitive load is the enemy of adoption.",
+   "severity": 2
+  },
+  {
+   "file": "J6-07-supplier-paid-excess-en-s1.png",
+   "quote": "Saved ₹900.00. Settles ₹600.00 of the ₹600.00 you owe Mahesh Traders, and an advance of ₹300.00.",
+   "what": "The copy is now correct for overpayments (Item 2), but it introduces a new cognitive tax: 'advance'. The user must understand that paying ₹900 when owing ₹600 means they have effectively borrowed ₹300 from the supplier. This terminology is abstract and prone to confusion, especially if the user doesn't immediately grasp the mechanics of debt reduction vs. cash advance.",
+   "severity": 2
+  },
+  {
+   "file": "NAV-19-ledger-suppliers-en-s1.png",
+   "quote": "You owe ₹600.00",
+   "what": "This is a critical flaw in the 'Ledger' view (Item 1). The copy says 'You owe', but the amount shown next to it is just '₹600.00'. It lacks the unit label like the customer list ('owes ₹850.00'). This inconsistency makes the data harder to scan quickly, which is exactly what a hawk wants to avoid. The user has to read and interpret more than necessary.",
+   "severity": 3
+  },
+  {
+   "file": "J6-06-supplier-paid-owed-en-s1.png",
+   "quote": "Choose Cash, UPI or Other",
+   "what": "The button text is generic ('Other' instead of 'On credit') and doesn't reflect the supplier context. If I'm paying Mahesh Traders, I expect to choose 'On credit from them', not just 'Other'. This creates ambiguity: does 'Other' mean cash on delivery, a cheque, or credit? The copy should be specific to avoid user error.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 30.1,
+  "prompt_tokens": 7308,
+  "output_tokens": 586
+ }
+}

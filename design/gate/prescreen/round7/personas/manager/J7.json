@@ -1,0 +1,43 @@
+{
+ "journey": "J7",
+ "images": [
+  "J7-01-withdraw-entry-en-s1.png",
+  "J7-04-today-after-withdraw-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Amount field",
+ "reason": "J7-01-withdraw-entry-en-s1.png: 'Type the amount'",
+ "quote": "J7-01-withdraw-entry-en-s1.png: 'Type the amount'",
+ "file": "J7-01-withdraw-entry-en-s1.png",
+ "frictions": [
+  {
+   "file": "J7-01-withdraw-entry-en-s1.png",
+   "quote": "Money you took -₹1,000.00",
+   "what": "Clear label that it's not an expense or profit deduction",
+   "severity": 2
+  },
+  {
+   "file": "J7-04-today-after-withdraw-en-s1.png",
+   "quote": "Went out -₹150.00 · Money you took -₹1,000.00",
+   "what": "Shows both withdrawals clearly in the drawer summary",
+   "severity": 2
+  },
+  {
+   "file": "J7-04-today-after-withdraw-en-s1.png",
+   "quote": "Close the day · 7 of 9 steps",
+   "what": "Entry appears before close, so it won't be counted in final drawer count unless added back",
+   "severity": 3
+  },
+  {
+   "file": "J7-01-withdraw-entry-en-s1.png",
+   "quote": "Why?",
+   "what": "No reason field shown, but that's fine — not required for withdrawal",
+   "severity": 1
+  }
+ ],
+ "_stats": {
+  "secs": 20.7,
+  "prompt_tokens": 5227,
+  "output_tokens": 392
+ }
+}

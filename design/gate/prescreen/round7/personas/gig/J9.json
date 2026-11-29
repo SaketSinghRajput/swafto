@@ -1,0 +1,41 @@
+{
+ "journey": "J9",
+ "images": [
+  "J9-01-cancel-sheet-en-s1.png",
+  "J9-03-closed-today-locked-en-s1.png",
+  "J9-04-locked-sheet-en-s1.png",
+  "J9-06-correction-typed-en-s1.png",
+  "J9-08-correction-confirm-en-s1.png",
+  "NAV-09-day-detail-correction-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Keep it",
+ "reason": "image 1: 'Undo this entry' button is clear and accessible for open-day corrections.",
+ "quote": "image 1: 'Keep it'",
+ "file": "J9-01-cancel-sheet-en-s1.png",
+ "frictions": [
+  {
+   "file": "J9-03-closed-today-locked-en-s1.png",
+   "quote": "Today is closed. Post a correction",
+   "what": "Clear visual cue that the day is locked, preventing edits.",
+   "severity": 0
+  },
+  {
+   "file": "J9-04-locked-sheet-en-s1.png",
+   "quote": "This day is closed and does not change.",
+   "what": "Explicit warning before attempting correction on a closed day.",
+   "severity": 0
+  },
+  {
+   "file": "J9-08-correction-confirm-en-s1.png",
+   "quote": "Correction posted on Sun 22 Nov",
+   "what": "Clear confirmation that the correction was successfully applied to the next business day.",
+   "severity": 0
+  }
+ ],
+ "_stats": {
+  "secs": 24.0,
+  "prompt_tokens": 9712,
+  "output_tokens": 258
+ }
+}

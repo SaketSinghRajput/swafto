@@ -1,0 +1,45 @@
+{
+ "journey": "J12",
+ "images": [
+  "NAV-02-reports-week-en-s1.png",
+  "NAV-03-past-days-scrolled-en-s1.png",
+  "X03-wed18-detail-en-s1-part1.png",
+  "X03-wed18-detail-en-s1-part2.png"
+ ],
+ "result": "Y",
+ "first_tap": "Sat 21 Nov card in Past days",
+ "reason": "<image 2>: 'Fri 20 Nov' (I need yesterday's report, not today's)",
+ "quote": "<image 3>: 'Read only. This day is closed.'",
+ "file": "X03-wed18-detail-en-s1-part1.png",
+ "frictions": [
+  {
+   "file": "NAV-02-reports-week-en-s1.png",
+   "quote": "'This week, 15–21 Nov'",
+   "what": "Reports show the wrong week range (includes today instead of last Wednesday)",
+   "severity": 4
+  },
+  {
+   "file": "NAV-03-past-days-scrolled-en-s1.png",
+   "quote": "'Sat 21 Nov'",
+   "what": "Yesterday's entry is hidden under today's date in the list",
+   "severity": 1
+  },
+  {
+   "file": "X03-wed18-detail-en-s1-part1.png",
+   "quote": "'Read only. This day is closed.'",
+   "what": "No edit/correction option for past entries (expected per brief)",
+   "severity": 0
+  },
+  {
+   "file": "X03-wed18-detail-en-s1-part2.png",
+   "quote": "'Estimated profit ₹900.00'",
+   "what": "Profit calculation is clear but supplier payments excluded from profit (expected per brief)",
+   "severity": 0
+  }
+ ],
+ "_stats": {
+  "secs": 35.4,
+  "prompt_tokens": 7468,
+  "output_tokens": 382
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "journey": "J1",
+ "images": [
+  "J1-01-splash-language-en-s1.png",
+  "J1-02-consent-en-s1.png",
+  "J1-04-phone-empty-en-s1.png",
+  "J1-06-code-en-s1.png",
+  "J1-07-book-found-en-s1.png",
+  "J1-08-get-help-en-s1.png",
+  "J1-10-setup-filled-en-s1.png",
+  "J1-11-bizday-sheet-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "English",
+ "reason": "J1-01-splash-language-en-s1.png: 'Choose your language'",
+ "quote": "DRAFT translation, not reviewed",
+ "file": "J1-02-consent-en-s1.png",
+ "frictions": [
+  {
+   "file": "J1-02-consent-en-s1.png",
+   "quote": "Optional: improve the app from how I use it",
+   "what": "Opt-in for feedback is a good idea, but it's buried in 'optional' and not linked to any value you get back.",
+   "severity": 1
+  },
+  {
+   "file": "J1-02-consent-en-s1.png",
+   "quote": "DRAFT translation, not reviewed",
+   "what": "Translation status is visible but not actionable; user must know if they can trust it.",
+   "severity": 2
+  },
+  {
+   "file": "J1-04-phone-empty-en-s1.png",
+   "quote": "Type all ten digits to continue",
+   "what": "Clear instruction, but no error state shown for wrong length; user must guess.",
+   "severity": 2
+  },
+  {
+   "file": "J1-06-code-en-s1.png",
+   "quote": "It checks by itself",
+   "what": "Confusing. User has to type six digits manually, even if it auto-validates.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 40.7,
+  "prompt_tokens": 11953,
+  "output_tokens": 368
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "journey": "J11",
+ "images": [
+  "J11-02-offline-waiting-en-s1.png",
+  "J11-05-server-refusing-en-s1.png",
+  "J11-07-server-refused-en-s1.png",
+  "J11-08-sync-sheet-refused-en-s1.png",
+  "J11-09-recorded-on-today-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Record it on today",
+ "reason": "J11-08-sync-sheet-refused-en-s1: 'The server did not accept this entry: Fri 20 Nov is already closed. It is NOT in your book, so the figure in the drawer does not include it.'",
+ "quote": "\"Record it on today\"",
+ "file": "J11-08-sync-sheet-refused-en-s1.png",
+ "frictions": [
+  {
+   "file": "J11-02-offline-waiting-en-s1.png",
+   "quote": "1 not sent",
+   "what": "Offline state notification is vague and doesn't explain why the entry is stuck.",
+   "severity": 2
+  },
+  {
+   "file": "J11-07-server-refused-en-s1.png",
+   "quote": "Fri 20 Nov is already closed",
+   "what": "Clear error message, but user must understand the consequence (entry moved to today).",
+   "severity": 1
+  },
+  {
+   "file": "J11-08-sync-sheet-refused-en-s1.png",
+   "quote": "Record it on today",
+   "what": "Clear action, but no confirmation that the original entry remains as 'not accepted'.",
+   "severity": 1
+  },
+  {
+   "file": "J11-09-recorded-on-today-en-s1.png",
+   "quote": "Recorded again on today (from Fri 20 Nov)",
+   "what": "Good feedback, but 'again' is ambiguous—could mean duplicate or re-post.",
+   "severity": 1
+  }
+ ],
+ "_stats": {
+  "secs": 26.9,
+  "prompt_tokens": 8600,
+  "output_tokens": 407
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "journey": "J14",
+ "images": [
+  "X06-fri20-detail-en-s1-part1.png",
+  "X06-fri20-detail-en-s1-part2.png",
+  "NAV-20-day-detail-correction-fri20-en-s1.png",
+  "J9-07-correction-preview-en-s1.png",
+  "NAV-21-day-detail-correction-fri20-posted-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Post a correction on the Fri 20 Nov purchase entry",
+ "reason": "The 'Post a correction' button is visible directly under the ₹3,000.00 Purchase entry in image 1 (X06-fri20-detail-en-s1-part1.png), which is exactly what I need to do.",
+ "quote": "Post a correction",
+ "file": "X06-fri20-detail-en-s1-part1.png",
+ "frictions": [
+  {
+   "file": "X06-fri20-detail-en-s1-part1.png",
+   "quote": "Read only. This day is closed.",
+   "what": "The screen explicitly states the day is closed, which might make me hesitate before tapping 'Post a correction'.",
+   "severity": 0
+  },
+  {
+   "file": "X06-fri20-detail-en-s1-part1.png",
+   "quote": "Fri 20 Nov stays closed and does not change.",
+   "what": "The confirmation screen (image 3) confirms the day remains closed, which is fine but requires me to understand that corrections post to the next day.",
+   "severity": 0
+  },
+  {
+   "file": "J9-07-correction-preview-en-s1.png",
+   "quote": "Purchases on Sun 22 Nov ₹0.00 → ₹150.00",
+   "what": "The preview shows the correction will post to the next day (Sun 22 Nov) with a purchase of ₹150.00, which matches my expectation for the missed amount.",
+   "severity": 0
+  },
+  {
+   "file": "J9-07-correction-preview-en-s1.png",
+   "quote": "Cash by your book on Sun 22 Nov ₹5,850.00 → ₹5,850.00",
+   "what": "The preview shows the cash balance doesn't change, which is correct since it's a credit purchase correction.",
+   "severity": 0
+  }
+ ],
+ "_stats": {
+  "secs": 41.7,
+  "prompt_tokens": 8598,
+  "output_tokens": 495
+ }
+}

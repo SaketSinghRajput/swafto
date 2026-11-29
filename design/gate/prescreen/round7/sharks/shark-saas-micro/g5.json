@@ -1,0 +1,39 @@
+{
+ "images": [
+  "J1-07-book-found-en-s1.png",
+  "J1-08-get-help-en-s1.png",
+  "J8-11-reason-screen-en-s1.png",
+  "NAV-16-premium-preview-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "J1-07-book-found-en-s1.png",
+   "quote": "This version cannot bring it back to this phone yet.",
+   "what": "The copy is ambiguous. It sounds like a temporary technical glitch rather than a permanent state change. For a user who just lost their data, 'cannot' implies an action we are waiting on, whereas the reality is that the server-side book is now permanently locked from this device until a restore.",
+   "severity": 3
+  },
+  {
+   "file": "J1-08-get-help-en-s1.png",
+   "quote": "Grievance officer Not yet published. This app will not show a contact it has not been given.",
+   "what": "This is a critical UX failure for the Indian market context. The 'Grievance officer' field is explicitly marked as unpublished, and the copy itself ('Not yet published...') is unreviewed (H13). A user cannot file a grievance if the contact information doesn't exist in the app.",
+   "severity": 4
+  },
+  {
+   "file": "NAV-16-premium-preview-en-s1.png",
+   "quote": "A judgement, not yet tested with shops. Buying is not open yet.",
+   "what": "The copy contradicts its own purpose. It calls the section a 'judgement' (a claim) but immediately follows it with 'not yet tested'. This undermines trust in the data presented and creates confusion about whether these figures are validated or hypothetical.",
+   "severity": 3
+  },
+  {
+   "file": "J8-11-reason-screen-en-s1.png",
+   "quote": "Leave it unexplained The cash is not adjusted. The difference stays in the record as unexplained and is counted in Estimated profit.",
+   "what": "The logic here is dangerous for a small business owner. Counting an 'unexplained' discrepancy as 'Estimated profit' is financially reckless. It encourages hiding errors rather than fixing them, which corrupts the ledger's integrity.",
+   "severity": 4
+  }
+ ],
+ "_stats": {
+  "secs": 26.2,
+  "prompt_tokens": 7314,
+  "output_tokens": 464
+ }
+}

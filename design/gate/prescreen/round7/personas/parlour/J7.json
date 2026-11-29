@@ -1,0 +1,43 @@
+{
+ "journey": "J7",
+ "images": [
+  "J7-01-withdraw-entry-en-s1.png",
+  "J7-04-today-after-withdraw-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Money you took tile",
+ "reason": "J7-01-withdraw-entry-en-s1.png: 'Tap an entry to cancel or correct it.' (I tapped the tile, not a list item, because I am adding new data)",
+ "quote": "Money you took",
+ "file": "J7-01-withdraw-entry-en-s1.png",
+ "frictions": [
+  {
+   "file": "J7-01-withdraw-entry-en-s1.png",
+   "quote": "Type an amount to add",
+   "what": "The button text is misleading; it should say 'Add' or 'Post', not 'to add'.",
+   "severity": 2
+  },
+  {
+   "file": "J7-01-withdraw-entry-en-s1.png",
+   "quote": "Not an expense. Not counted against profit.",
+   "what": "This is a good clarification, but the font is too small and it's hard to read on my device.",
+   "severity": 1
+  },
+  {
+   "file": "J7-04-today-after-withdraw-en-s1.png",
+   "quote": "Money you took -₹1,000.00",
+   "what": "The entry is posted correctly as a negative amount in the drawer summary.",
+   "severity": 0
+  },
+  {
+   "file": "J7-04-today-after-withdraw-en-s1.png",
+   "quote": "In the drawer (by your book)",
+   "what": "The label is clear and it matches how I track my cash.",
+   "severity": 0
+  }
+ ],
+ "_stats": {
+  "secs": 32.1,
+  "prompt_tokens": 5226,
+  "output_tokens": 403
+ }
+}

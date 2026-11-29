@@ -1,0 +1,49 @@
+{
+ "journey": "J1",
+ "images": [
+  "J1-01-splash-language-en-s2.png",
+  "J1-02-consent-en-s1.png",
+  "J1-04-phone-empty-en-s1.png",
+  "J1-06-code-en-s1.png",
+  "J1-07-book-found-en-s2.png",
+  "J1-08-get-help-en-s2.png",
+  "J1-10-setup-filled-en-s1.png",
+  "J1-11-bizday-sheet-en-s2.png"
+ ],
+ "result": "D",
+ "first_tap": "English button (image 1)",
+ "reason": "image 2: 'Your shop's entries are kept on this phone'",
+ "quote": "image 2: 'Your shop's entries are kept on this phone and copied to our server. The optional choices below stay Off until you turn them On.'",
+ "file": "J1-02-consent-en-s1.png",
+ "frictions": [
+  {
+   "file": "J1-01-splash-language-en-s2.png",
+   "quote": "Hindi DRAFT",
+   "what": "Draft Odia and Hindi labels are not usable yet.",
+   "severity": 4
+  },
+  {
+   "file": "J1-02-consent-en-s1.png",
+   "quote": "Optional: improve the app from how I use it",
+   "what": "Opt-in for feedback feels like a data trap, not help.",
+   "severity": 3
+  },
+  {
+   "file": "J1-07-book-found-en-s2.png",
+   "quote": "This version cannot bring it back to this phone yet.",
+   "what": "Offline-only setup is risky if the server goes down.",
+   "severity": 2
+  },
+  {
+   "file": "J1-11-bizday-sheet-en-s2.png",
+   "quote": "Business day: midnight to midnight",
+   "what": "Midnight-to-midnight is not how Indian shops work.",
+   "severity": 3
+  }
+ ],
+ "_stats": {
+  "secs": 41.0,
+  "prompt_tokens": 11957,
+  "output_tokens": 338
+ }
+}

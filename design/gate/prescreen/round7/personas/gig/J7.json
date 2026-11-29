@@ -1,0 +1,31 @@
+{
+ "journey": "J7",
+ "images": [
+  "J7-01-withdraw-entry-en-s1.png",
+  "J7-04-today-after-withdraw-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Money you took tile",
+ "reason": "J7-02: 'Tap an amount to add'",
+ "quote": "J7-02: 'Tap an amount to add'",
+ "file": "J7-01-withdraw-entry-en-s1.png",
+ "frictions": [
+  {
+   "file": "J7-01-withdraw-entry-en-s1.png",
+   "quote": "'Not counted against profit'",
+   "what": "Clear separation from expenses",
+   "severity": 0
+  },
+  {
+   "file": "J7-04-today-after-withdraw-en-s1.png",
+   "quote": "'Money you took -₹1,000.00'",
+   "what": "Shows up in drawer summary correctly",
+   "severity": 0
+  }
+ ],
+ "_stats": {
+  "secs": 14.4,
+  "prompt_tokens": 5227,
+  "output_tokens": 186
+ }
+}

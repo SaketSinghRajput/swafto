@@ -1,0 +1,45 @@
+{
+ "journey": "J4",
+ "images": [
+  "J4-02-customer-picker-en-s1.png",
+  "J4-04-new-customer-typed-en-s1.png",
+  "J4-05-udhar-typed-en-s1.png",
+  "J4-06-udhar-saved-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Use Sunita Das (owes ₹850.00)",
+ "reason": "J4-04-new-customer-typed-en-s1.png: 'Sunita Das is already in your list.'",
+ "quote": "Use Sunita Das (owes ₹850.00)",
+ "file": "J4-04-new-customer-typed-en-s1.png",
+ "frictions": [
+  {
+   "file": "J4-02-customer-picker-en-s1.png",
+   "quote": "Customer: Choose",
+   "what": "Picker doesn't show existing customers by default, forces a detour to add customer.",
+   "severity": 3
+  },
+  {
+   "file": "J4-04-new-customer-typed-en-s1.png",
+   "quote": "Sunita Das is already in your list.",
+   "what": "Confusing UI: prompts to 'Add as a new person' even when user explicitly knows the name exists.",
+   "severity": 2
+  },
+  {
+   "file": "J4-05-udhar-typed-en-s1.png",
+   "quote": "₹300",
+   "what": "Numeric input is clear but no validation that total exceeds previous balance.",
+   "severity": 1
+  },
+  {
+   "file": "J4-06-udhar-saved-en-s1.png",
+   "quote": "nothing in the drawer.",
+   "what": "Confirms correct logic (no cash), but 'Undo this entry' is buried at bottom of screen.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 24.7,
+  "prompt_tokens": 7483,
+  "output_tokens": 402
+ }
+}

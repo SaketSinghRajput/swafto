@@ -1,0 +1,39 @@
+{
+ "images": [
+  "NAV-04-day-detail-en-s1.png",
+  "NAV-20-day-detail-correction-fri20-en-s1.png",
+  "J9-07-correction-preview-en-s1.png",
+  "NAV-21-day-detail-correction-fri20-posted-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "NAV-20-day-detail-correction-fri20-en-s1.png",
+   "quote": "Fri 20 Nov stays closed and does not change.",
+   "what": "The preview explicitly tells the user that a correction is impossible on a closed day, but then offers a 'Post this correction' button anyway.",
+   "severity": 3
+  },
+  {
+   "file": "NAV-20-day-detail-correction-fri20-en-s1.png",
+   "quote": "Purchases on Sat 21 Nov ₹600.00 → ₹750.00",
+   "what": "The preview shows the user adding a correction to a purchase made on a closed day (Fri 20), but displays it as if it belongs to the current open day (Sat 21). The math is correct for the engine's logic, but the UI label is misleading.",
+   "severity": 3
+  },
+  {
+   "file": "J9-07-correction-preview-en-s1.png",
+   "quote": "Fri 20 Nov stays closed and does not change.",
+   "what": "The preview line was moved to be 'above the fold' per J9-07(c), but this creates a cognitive dissonance: the user sees they are posting a correction on a day that 'does not change', yet the system is actively modifying data for that day.",
+   "severity": 3
+  },
+  {
+   "file": "NAV-21-day-detail-correction-fri20-posted-en-s1.png",
+   "quote": "Correction posted on Sat 21 Nov: + ₹150.00 to Purchase · Cash, Fri 20 Nov 11:30.",
+   "what": "The notification confirms the action was taken on the open day (Sat), but the entry it modified is from a closed day (Fri). This contradicts the preview warning that 'the corrected day is never written', yet the user just saw an entry appear for Fri 20 Nov in their history.",
+   "severity": 3
+  }
+ ],
+ "_stats": {
+  "secs": 25.6,
+  "prompt_tokens": 7300,
+  "output_tokens": 442
+ }
+}

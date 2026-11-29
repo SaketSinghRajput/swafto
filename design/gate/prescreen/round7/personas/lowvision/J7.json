@@ -1,0 +1,43 @@
+{
+ "journey": "J7",
+ "images": [
+  "J7-01-withdraw-entry-en-s2.png",
+  "J7-04-today-after-withdraw-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Money you took tile",
+ "reason": "J7-01-withdraw-entry-en-s2.png: 'Tap an amount' (I tap the tile, type 1000, and confirm. The flow is clean.",
+ "quote": "J7-04-today-after-withdraw-en-s1.png: 'Money you took -₹1,000.00'",
+ "file": "J7-04-today-after-withdraw-en-s1.png",
+ "frictions": [
+  {
+   "file": "J7-01-withdraw-entry-en-s2.png",
+   "quote": "Not an expense. Not counted against profit.",
+   "what": "Clear distinction between personal withdrawal and business profit, which is exactly what I need to track my own spending separately from the shop's books.",
+   "severity": 1
+  },
+  {
+   "file": "J7-04-today-after-withdraw-en-s1.png",
+   "quote": "Money you took -₹1,000.00",
+   "what": "The entry is posted correctly in the drawer summary, showing it as a separate deduction from profit.",
+   "severity": 1
+  },
+  {
+   "file": "J7-04-today-after-withdraw-en-s1.png",
+   "quote": "Came in +₹1,050.00 · Went out -₹150.00",
+   "what": "The summary shows my withdrawal as 'Went out', which is the right way to see it, but I prefer a clearer label like 'Personal withdrawal' instead of mixing sales and personal use.",
+   "severity": 2
+  },
+  {
+   "file": "J7-04-today-after-withdraw-en-s1.png",
+   "quote": "In the drawer (by your book)",
+   "what": "This label is good because it reminds me that this number is what I should have in my hand, not what the shop has sold.",
+   "severity": 0
+  }
+ ],
+ "_stats": {
+  "secs": 34.4,
+  "prompt_tokens": 5231,
+  "output_tokens": 491
+ }
+}

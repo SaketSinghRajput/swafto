@@ -1,0 +1,20 @@
+{
+ "journey": "J2",
+ "images": [
+  "J2-01-today-en-s1.png",
+  "J2-02-today-box-shown-en-s1.png",
+  "J2-03-sale-entry-empty-en-s1.png",
+  "J2-04-sale-cash-typed-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Sale tile",
+ "reason": "image 1: 'Tap an entry to cancel or correct it.'",
+ "quote": "image 1: 'Tap an entry to cancel or correct it.'",
+ "file": "J2-01-today-en-s1.png",
+ "frictions": [],
+ "_stats": {
+  "secs": 18.9,
+  "prompt_tokens": 7462,
+  "output_tokens": 76
+ }
+}

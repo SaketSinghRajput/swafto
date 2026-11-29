@@ -1,0 +1,47 @@
+{
+ "journey": "J6",
+ "images": [
+  "J6-01-supplier-picker-en-s1.png",
+  "J6-02-supplier-owed-choices-en-s1.png",
+  "J6-05-supplier-paid-en-s1.png",
+  "J6-06-supplier-paid-owed-en-s1.png",
+  "X01b-expense-typed-en-s1.png",
+  "X01c-expense-saved-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Bought button in supplier overview",
+ "reason": "file: J6-02-supplier-owed-choices-en-s1.png, 'Bought Goods you got from them'",
+ "quote": "J6-02-supplier-owed-choices-en-s1.png",
+ "file": "J6-02-supplier-owed-choices-en-s1.png",
+ "frictions": [
+  {
+   "file": "J6-05-supplier-paid-en-s1.png",
+   "quote": "Saved ₹300.00. Settles ₹300.00 of the ₹600.00 you owe Mahesh Traders.",
+   "what": "Feedback is too long and doesn't show remaining balance clearly.",
+   "severity": 2
+  },
+  {
+   "file": "J6-06-supplier-paid-owed-en-s1.png",
+   "quote": "Saved ₹300.00.",
+   "what": "Missing 'Remaining: ₹300' makes it hard to track debt.",
+   "severity": 2
+  },
+  {
+   "file": "J6-05-supplier-paid-en-s1.png",
+   "quote": "Choose Cash, UPI or Other",
+   "what": "Button is hidden and not obvious after saving entry.",
+   "severity": 3
+  },
+  {
+   "file": "X01c-expense-saved-en-s1.png",
+   "quote": "Saved ₹150.00.",
+   "what": "Expense confirmation lacks context like 'Cash' or category.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 42.0,
+  "prompt_tokens": 9724,
+  "output_tokens": 402
+ }
+}

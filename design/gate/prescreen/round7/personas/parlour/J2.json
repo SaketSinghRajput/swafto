@@ -1,0 +1,33 @@
+{
+ "journey": "J2",
+ "images": [
+  "J2-01-today-en-s1.png",
+  "J2-02-today-box-shown-en-s1.png",
+  "J2-03-sale-entry-empty-en-s1.png",
+  "J2-04-sale-cash-typed-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Sale button",
+ "reason": "image 1: 'Sale' button is clear and large",
+ "quote": "Sale",
+ "file": "J2-01-today-en-s1.png",
+ "frictions": [
+  {
+   "file": "J2-02-today-box-shown-en-s1.png",
+   "quote": "Choose Cash or UPI",
+   "what": "Redundant prompt after typing amount",
+   "severity": 0
+  },
+  {
+   "file": "J2-03-sale-entry-empty-en-s1.png",
+   "quote": "Add",
+   "what": "Button only appears after selecting payment mode",
+   "severity": 1
+  }
+ ],
+ "_stats": {
+  "secs": 27.0,
+  "prompt_tokens": 7462,
+  "output_tokens": 164
+ }
+}

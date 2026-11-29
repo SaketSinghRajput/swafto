@@ -1,0 +1,47 @@
+{
+ "journey": "J6",
+ "images": [
+  "J6-01-supplier-picker-en-s1.png",
+  "J6-02-supplier-owed-choices-en-s1.png",
+  "J6-05-supplier-paid-en-s1.png",
+  "J6-06-supplier-paid-owed-en-s1.png",
+  "X01b-expense-typed-en-s1.png",
+  "X01c-expense-saved-en-s1.png"
+ ],
+ "result": "D",
+ "first_tap": "Bought button on supplier detail screen",
+ "reason": "The flow is confusing because I have to manually type the amount for a purchase (Bought) and then type the amount for an expense separately. It should be one entry.",
+ "quote": "'Goods you got from them'",
+ "file": "image 2: J6-02-supplier-owed-choices-en-s1.png",
+ "frictions": [
+  {
+   "file": "image 2: J6-02-supplier-owed-choices-en-s1.png",
+   "quote": "'Goods you got from them'",
+   "what": "The 'Bought' button is misleading because it looks like a purchase but requires me to type the amount manually, which is different from how I record sales.",
+   "severity": 3
+  },
+  {
+   "file": "image 2: J6-02-supplier-owed-choices-en-s1.png",
+   "quote": "'Money you gave them'",
+   "what": "The 'Paid' button is confusing because it implies I am paying off a debt, but I have to type the amount manually. It should be clear that this settles the debt.",
+   "severity": 3
+  },
+  {
+   "file": "image 2: J6-02-supplier-owed-choices-en-s1.png",
+   "quote": "'You owe Mahesh Traders ₹600.00'",
+   "what": "The debt amount is shown, but the flow for recording a purchase and an expense is separate, which is inefficient.",
+   "severity": 2
+  },
+  {
+   "file": "image 5: X01b-expense-typed-en-s1.png",
+   "quote": "'Saved ₹150.00.'",
+   "what": "The 'Saved' terminology is confusing for an expense; it should say 'Expense'.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 29.8,
+  "prompt_tokens": 9725,
+  "output_tokens": 462
+ }
+}

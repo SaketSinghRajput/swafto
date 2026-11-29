@@ -1,0 +1,31 @@
+{
+ "journey": "J5",
+ "images": [
+  "J5-02-collect-typed-en-s1.png",
+  "J5-03-collect-saved-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Add",
+ "reason": "J5-02-collect-typed-en-s1.png: 'Ramesh Patra' is already filled in the customer field, so I just need to confirm the amount and add it.",
+ "quote": "Saved ₹100.00 for Ramesh Patra.",
+ "file": "J5-03-collect-saved-en-s1.png",
+ "frictions": [
+  {
+   "file": "J5-02-collect-typed-en-s1.png",
+   "quote": "Ramesh Patra",
+   "what": "Customer name is pre-filled, which means I didn't have to search for it.",
+   "severity": 1
+  },
+  {
+   "file": "J5-03-collect-saved-en-s1.png",
+   "quote": "Saved ₹100.00 for Ramesh Patra.",
+   "what": "The entry is saved immediately after tapping Add, which is good for speed.",
+   "severity": 0
+  }
+ ],
+ "_stats": {
+  "secs": 16.5,
+  "prompt_tokens": 5230,
+  "output_tokens": 260
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "journey": "J1",
+ "images": [
+  "J1-01-splash-language-en-s1.png",
+  "J1-02-consent-en-s1.png",
+  "J1-04-phone-empty-en-s1.png",
+  "J1-06-code-en-s1.png",
+  "J1-07-book-found-en-s1.png",
+  "J1-08-get-help-en-s1.png",
+  "J1-10-setup-filled-en-s1.png",
+  "J1-11-bizday-sheet-en-s1.png"
+ ],
+ "result": "N",
+ "first_tap": "English button (J1-01-splash-language-en-s1.png)",
+ "reason": "The flow is too long for an offline-first tool; I’d rather have a direct ‘Open Book’ screen. Also, the consent toggles are optional but block progress until turned on.",
+ "quote": "Your shop's entries are kept on this phone and copied to our server.",
+ "file": "J1-02-consent-en-s1.png",
+ "frictions": [
+  {
+   "file": "J1-01-splash-language-en-s1.png",
+   "quote": "Choose your language",
+   "what": "Language selection is a barrier; I expect to see my book directly.",
+   "severity": 2
+  },
+  {
+   "file": "J1-02-consent-en-s1.png",
+   "quote": "Optional: improve the app from how I use it",
+   "what": "Consent toggles are optional but block progress; feels like a compliance trap.",
+   "severity": 3
+  },
+  {
+   "file": "J1-05-book-found-en-s1.png",
+   "quote": "This version cannot bring it back to this phone yet.",
+   "what": "Offline-first users will be frustrated; they expect their book to load locally.",
+   "severity": 4
+  },
+  {
+   "file": "J1-08-get-help-en-s1.png",
+   "quote": "Grievance officer Not yet published. This app will not show a contact it has not been given.",
+   "what": "Help channel is broken; I can’t reach support if something goes wrong.",
+   "severity": 3
+  }
+ ],
+ "_stats": {
+  "secs": 43.1,
+  "prompt_tokens": 11952,
+  "output_tokens": 408
+ }
+}

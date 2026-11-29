@@ -1,0 +1,49 @@
+{
+ "journey": "J8",
+ "images": [
+  "J8-01-dayclose-start-en-s2.png",
+  "J8-02-count-empty-en-s2.png",
+  "J8-05-count-typed-before-save-en-s2.png",
+  "J8-06-count-result-after-save-en-s2.png",
+  "J8-09-upi-confirmed-en-s1.png",
+  "J8-10-review-en-s2.png",
+  "J8-11-reason-screen-en-s2.png",
+  "J8-12-adjustment-amount-en-s2.png"
+ ],
+ "result": "N",
+ "first_tap": "Save the count button (image 3)",
+ "reason": "The book says ₹5,900 but I counted ₹5,850. The app shows 'Short by ₹50.00' and asks for a reason like 'Fake note received'. But when I type 50 in the adjustment screen (image 8), it says 'Type an amount to add'. My drawer is SHORT, so I need to subtract 50, not add. There is no 'subtract' or negative option.",
+ "quote": "Type an amount to add",
+ "file": "J8-12-adjustment-amount-en-s2.png",
+ "frictions": [
+  {
+   "file": "J8-06-count-result-after-save-en-s2.png",
+   "quote": "Short by ₹50.00.",
+   "what": "The app says I am short, but the adjustment screen only lets me add money. This is a major error because my drawer has less cash than the books say.",
+   "severity": 4
+  },
+  {
+   "file": "J8-12-adjustment-amount-en-s2.png",
+   "quote": "Type an amount to add",
+   "what": "When I type 50, it treats it as if I am adding money. But I need to subtract ₹50 because my count is lower than the book. The app does not let me enter a negative number.",
+   "severity": 4
+  },
+  {
+   "file": "J8-12-adjustment-amount-en-s2.png",
+   "quote": "Fake note received",
+   "what": "The reason 'Fake note received' is correct for being short. But the app does not let me record a negative adjustment to fix it.",
+   "severity": 4
+  },
+  {
+   "file": "J8-06-count-result-after-save-en-s2.png",
+   "quote": "-₹50.00",
+   "what": "The difference is shown as -₹50.00, which means I am short. But the adjustment screen does not have a way to record a reduction in cash.",
+   "severity": 4
+  }
+ ],
+ "_stats": {
+  "secs": 49.2,
+  "prompt_tokens": 11964,
+  "output_tokens": 519
+ }
+}

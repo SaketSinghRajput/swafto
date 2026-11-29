@@ -1,0 +1,11 @@
+{
+ "first_impression": 4,
+ "flow": 5,
+ "fundable_design": "no",
+ "verdict": "PASS (with severe red flags on copy logic, visual hierarchy, and user trust; requires immediate rework before showing shops).",
+ "_stats": {
+  "secs": 8.4,
+  "prompt_tokens": 4576,
+  "output_tokens": 65
+ }
+}

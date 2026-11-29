@@ -1,0 +1,14 @@
+--------- beginning of main
+11-18 10:48:05.923 17440 17491 I ReactNativeJS: Running "SWAFTO"
+11-18 10:54:43.395 17440 17491 I ReactNativeJS: Running "SWAFTO"
+11-18 10:57:53.396 20382 20421 I ReactNativeJS: Running "SWAFTO"
+11-18 10:58:07.235 20517 20556 I ReactNativeJS: Running "SWAFTO"
+11-18 10:59:05.458 21084 21144 I ReactNativeJS: Running "SWAFTO"
+11-18 10:59:11.758 21284 21320 I ReactNativeJS: Running "SWAFTO"
+11-18 11:01:50.743 22317 22355 I ReactNativeJS: Running "SWAFTO"
+11-18 11:08:04.998 23938 23980 I ReactNativeJS: Running "SWAFTO"
+11-18 11:09:47.993 24474 24511 I ReactNativeJS: Running "SWAFTO"
+11-19 23:58:52.587 26738 28146 W ReactNativeJS: `new NativeEventEmitter()` was called with a non-null argument without the required `addListener` method.
+11-19 23:58:52.587 26738 28146 W ReactNativeJS: `new NativeEventEmitter()` was called with a non-null argument without the required `removeListeners` method.
+11-18 11:18:07.883 29812 29849 I ReactNativeJS: Running "SWAFTO"
+11-18 11:27:26.642 29812 29849 I ReactNativeJS: Running "SWAFTO"

@@ -1,0 +1,47 @@
+{
+ "journey": "J9",
+ "images": [
+  "J9-01-cancel-sheet-en-s1.png",
+  "J9-03-closed-today-locked-en-s1.png",
+  "J9-04-locked-sheet-en-s1.png",
+  "J9-06-correction-typed-en-s1.png",
+  "J9-08-correction-confirm-en-s1.png",
+  "NAV-09-day-detail-correction-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Undo this entry",
+ "reason": "image 1: 'Keep it' is obvious, but 'Undo this entry' is the only way to cancel an open-day entry.",
+ "quote": "image 5: 'This day is closed and does not change. Pick the entry that was short...'",
+ "file": "J9-03-closed-today-locked-en-s1.png",
+ "frictions": [
+  {
+   "file": "J9-03-closed-today-locked-en-s1.png",
+   "quote": "'This day is closed and does not change.'",
+   "what": "Clear warning that corrections are read-only today.",
+   "severity": 2
+  },
+  {
+   "file": "J9-03-closed-today-locked-en-s1.png",
+   "quote": "'Post a correction'",
+   "what": "Only one way to fix an error after closing.",
+   "severity": 2
+  },
+  {
+   "file": "J9-04-locked-sheet-en-s1.png",
+   "quote": "'It is added as a new entry on your next business day.'",
+   "what": "Correction posts tomorrow, not today.",
+   "severity": 3
+  },
+  {
+   "file": "J9-08-correction-confirm-en-s1.png",
+   "quote": "'Sun 22 Nov · Today'",
+   "what": "Next day opens with zero drawer balance.",
+   "severity": 3
+  }
+ ],
+ "_stats": {
+  "secs": 38.8,
+  "prompt_tokens": 9711,
+  "output_tokens": 371
+ }
+}

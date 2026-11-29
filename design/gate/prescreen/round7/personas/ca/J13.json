@@ -1,0 +1,47 @@
+{
+ "journey": "J13",
+ "images": [
+  "J6-03-supplier-bought-en-s1.png",
+  "J6-04-supplier-bought-saved-en-s1.png",
+  "J8-18-purchase-entry-en-s1.png",
+  "J8-19-purchase-mode-chosen-en-s1.png",
+  "J8-20-purchase-typed-en-s1.png",
+  "J8-21-purchase-saved-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "On credit from the supplier",
+ "reason": "J6-03-supplier-bought-en-s1.png: 'Choose Cash, UPI or On credit'",
+ "quote": "Saved ₹450.00 owed to Biswal Wholesale, nothing from the drawer.",
+ "file": "J8-21-purchase-saved-en-s1.png",
+ "frictions": [
+  {
+   "file": "J6-03-supplier-bought-en-s1.png",
+   "quote": "Choose Cash, UPI or On credit",
+   "what": "The 'On credit' option is buried at the bottom after selecting a supplier; it should be primary.",
+   "severity": 2
+  },
+  {
+   "file": "J8-21-purchase-saved-en-s1.png",
+   "quote": "nothing from the drawer",
+   "what": "The confirmation message is too brief; I need to know it was recorded as a liability.",
+   "severity": 1
+  },
+  {
+   "file": "J6-03-supplier-bought-en-s1.png",
+   "quote": "Choose Cash, UPI or On credit",
+   "what": "The flow is reversed. I should select the mode first, then the supplier.",
+   "severity": 2
+  },
+  {
+   "file": "J8-20-purchase-mode-chosen-en-s1.png",
+   "quote": "Choose a supplier first",
+   "what": "The system forces me to pick a supplier before entering the amount, which is counter-intuitive for bulk purchases.",
+   "severity": 1
+  }
+ ],
+ "_stats": {
+  "secs": 28.3,
+  "prompt_tokens": 9717,
+  "output_tokens": 398
+ }
+}

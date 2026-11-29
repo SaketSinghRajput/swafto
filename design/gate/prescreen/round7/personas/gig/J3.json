@@ -1,0 +1,43 @@
+{
+ "journey": "J3",
+ "images": [
+  "J3-01-upi-typed-en-s1.png",
+  "J3-02-upi-saved-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "UPI button",
+ "reason": "J3-01-upi-typed-en-s1.png: 'Cash UPI' buttons are clear and distinct; no confusion.",
+ "quote": "Saved ₹400.00 (UPI, not in the drawer).",
+ "file": "J3-02-upi-saved-en-s1.png",
+ "frictions": [
+  {
+   "file": "J3-01-upi-typed-en-s1.png",
+   "quote": "'Cash UPI'",
+   "what": "UPI button is a pill, not a toggle; easy to miss.",
+   "severity": 2
+  },
+  {
+   "file": "J3-02-upi-saved-en-s1.png",
+   "quote": "'Saved ₹400.00 (UPI, not in the drawer)'",
+   "what": "Good feedback that UPI doesn't touch cash.",
+   "severity": 0
+  },
+  {
+   "file": "J3-01-upi-typed-en-s1.png",
+   "quote": "'Add'",
+   "what": "Big green Add at bottom; no accidental saves mid-entry.",
+   "severity": 0
+  },
+  {
+   "file": "J3-02-upi-saved-en-s1.png",
+   "quote": "'Undo this entry'",
+   "what": "Clear undo option if I mess up the amount.",
+   "severity": 0
+  }
+ ],
+ "_stats": {
+  "secs": 19.8,
+  "prompt_tokens": 5225,
+  "output_tokens": 362
+ }
+}

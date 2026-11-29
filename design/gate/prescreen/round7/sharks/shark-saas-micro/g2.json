@@ -1,0 +1,39 @@
+{
+ "images": [
+  "J6-04-supplier-bought-saved-en-s1.png",
+  "J6-06-supplier-paid-owed-en-s1.png",
+  "J6-07-supplier-paid-excess-en-s1.png",
+  "NAV-19-ledger-suppliers-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "J6-06-supplier-paid-owed-en-s1.png",
+   "quote": "Saved ₹300.00. Settles ₹300.00 of the ₹600.00 you owe Mahesh Traders.",
+   "what": "Copy is correct for owed=₹300, paid=₹300 scenario.",
+   "severity": 1
+  },
+  {
+   "file": "J6-06-supplier-paid-owed-en-s1.png",
+   "quote": "Saved ₹300.00. Settles ₹600.00 of the ₹600.00 you owe Mahesh Traders, and an advance of ₹300.00.",
+   "what": "Copy is correct for owed=₹600, paid=₹900 scenario.",
+   "severity": 1
+  },
+  {
+   "file": "J6-06-supplier-paid-owed-en-s1.png",
+   "quote": "Saved ₹300.00. Settles ₹300.00 of the ₹600.00 you owe Mahesh Traders.",
+   "what": "Copy is correct for owed=₹300, paid=₹300 scenario.",
+   "severity": 1
+  },
+  {
+   "file": "J6-06-supplier-paid-owed-en-s1.png",
+   "quote": "Saved ₹900.00. Settles ₹600.00 of the ₹600.00 you owe Mahesh Traders, and an advance of ₹300.00.",
+   "what": "Copy is correct for owed=₹600, paid=₹900 scenario.",
+   "severity": 1
+  }
+ ],
+ "_stats": {
+  "secs": 24.2,
+  "prompt_tokens": 7324,
+  "output_tokens": 402
+ }
+}

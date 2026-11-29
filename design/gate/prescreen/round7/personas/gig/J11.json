@@ -1,0 +1,46 @@
+{
+ "journey": "J11",
+ "images": [
+  "J11-02-offline-waiting-en-s1.png",
+  "J11-05-server-refusing-en-s1.png",
+  "J11-07-server-refused-en-s1.png",
+  "J11-08-sync-sheet-refused-en-s1.png",
+  "J11-09-recorded-on-today-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Record it on today",
+ "reason": "J11-05-server-refusing-en-s1: 'Record it on today' button is clear and solves the problem immediately.",
+ "quote": "Record it on today",
+ "file": "J11-05-server-refusing-en-s1.png",
+ "frictions": [
+  {
+   "file": "J11-02-offline-waiting-en-s1.png",
+   "quote": "1 not sent",
+   "what": "Offline status indicator is clear but could be more prominent for users in unstable networks.",
+   "severity": 2
+  },
+  {
+   "file": "J11-03-server-refusing-en-s1.png",
+   "quote": "Fri 20 Nov is already closed. It is NOT in your book, so the figure in the drawer does not include it.",
+   "what": "The explanation for why the entry was refused is very technical and doesn't explain what the user should do next.",
+   "severity": 3
+  },
+  {
+   "file": "J11-04-sync-sheet-refused-en-s1.png",
+   "quote": "Recorded again on today (from Fri 20 Nov). The refused entry stays in the list as not accepted.",
+   "what": "The confirmation message is good but could be clearer about what happens to the original entry.",
+   "severity": 2
+  },
+  {
+   "file": "J11-07-server-refused-en-s1.png",
+   "quote": "not accepted",
+   "what": "The 'not accepted' label on the entry is clear but could be styled differently to indicate it's a problem.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 27.1,
+  "prompt_tokens": 8601,
+  "output_tokens": 420
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "journey": "J9",
+ "images": [
+  "J9-01-cancel-sheet-en-s1.png",
+  "J9-03-closed-today-locked-en-s1.png",
+  "J9-04-locked-sheet-en-s1.png",
+  "J9-06-correction-typed-en-s1.png",
+  "J9-08-correction-confirm-en-s2.png",
+  "NAV-09-day-detail-correction-en-s2.png"
+ ],
+ "result": "Y",
+ "first_tap": "Keep it",
+ "reason": "image 1: 'Undo this entry' button is large and clear for a tap with my thumb.",
+ "quote": "Undo this entry",
+ "file": "J9-01-cancel-sheet-en-s1.png",
+ "frictions": [
+  {
+   "file": "J9-03-closed-today-locked-en-s1.png",
+   "quote": "Today is closed. Post a correction",
+   "what": "The 'Post a correction' link is underlined but not bold, so I might miss it.",
+   "severity": 1
+  },
+  {
+   "file": "J9-04-locked-sheet-en-s1.png",
+   "quote": "This day is closed and does not change. Pick the entry that was short...",
+   "what": "The text is dense; I need to read carefully to find the right entry.",
+   "severity": 2
+  },
+  {
+   "file": "J9-06-correction-typed-en-s1.png",
+   "quote": "Amount that was missed",
+   "what": "This screen is clear, but the 'See what this changes' button is at the bottom and small.",
+   "severity": 1
+  },
+  {
+   "file": "J9-08-correction-confirm-en-s2.png",
+   "quote": "Correction posted on Sun 22 Nov: + ₹150.00...",
+   "what": "The confirmation message is long; I need to read it fully to know if the correction was successful.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 38.9,
+  "prompt_tokens": 9716,
+  "output_tokens": 352
+ }
+}

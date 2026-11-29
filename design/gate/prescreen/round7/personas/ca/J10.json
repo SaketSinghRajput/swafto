@@ -1,0 +1,45 @@
+{
+ "journey": "J10",
+ "images": [
+  "NAV-12-settings-en-s1.png",
+  "NAV-14-language-en-s1.png",
+  "X02a-language-after-switch-en-s1.png",
+  "X02b-today-after-switch-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Language and text size (in Settings)",
+ "reason": "NAV-12-settings-en-s1.png: 'On the server · 10:14' confirms connectivity; NAV-14-language-en-s1.png shows English selected with Hindi/Odia marked DRAFT",
+ "quote": "English\nहिंदी DRAFT\nଓଡ଼ିଆ DRAFT",
+ "file": "NAV-14-language-en-s1.png",
+ "frictions": [
+  {
+   "file": "NAV-12-settings-en-s1.png",
+   "quote": "On the server · 10:14",
+   "what": "Connectivity status visible in Settings header",
+   "severity": 1
+  },
+  {
+   "file": "NAV-14-language-en-s1.png",
+   "quote": "DRAFT translation, not reviewed",
+   "what": "Hindi/Odia flagged as draft; user may be unsure about usability",
+   "severity": 2
+  },
+  {
+   "file": "X02a-language-after-switch-en-s1.png",
+   "quote": "DRAFT translation, not reviewed",
+   "what": "Warning persists after switch; could mislead if user assumes quality",
+   "severity": 2
+  },
+  {
+   "file": "X02b-today-after-switch-en-s1.png",
+   "quote": "Today · Ledger · Reports",
+   "what": "Tab names remain in English despite language switch; inconsistency",
+   "severity": 3
+  }
+ ],
+ "_stats": {
+  "secs": 23.7,
+  "prompt_tokens": 7451,
+  "output_tokens": 377
+ }
+}

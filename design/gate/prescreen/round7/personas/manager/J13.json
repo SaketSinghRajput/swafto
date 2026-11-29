@@ -1,0 +1,47 @@
+{
+ "journey": "J13",
+ "images": [
+  "J6-03-supplier-bought-en-s1.png",
+  "J6-04-supplier-bought-saved-en-s1.png",
+  "J8-18-purchase-entry-en-s1.png",
+  "J8-19-purchase-mode-chosen-en-s1.png",
+  "J8-20-purchase-typed-en-s1.png",
+  "J8-21-purchase-saved-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "On credit from the supplier",
+ "reason": "J6-03-supplier-bought-en-s1.png: 'Choose Cash, UPI or On credit'",
+ "quote": "Saved ₹450.00 owed to Biswal Wholesale, nothing from the drawer.",
+ "file": "J8-21-purchase-saved-en-s1.png",
+ "frictions": [
+  {
+   "file": "J6-03-supplier-bought-en-s1.png",
+   "quote": "Choose Cash, UPI or On credit",
+   "what": "The 'On credit from the supplier' option is buried at the bottom of the list instead of being a primary selection mode.",
+   "severity": 2
+  },
+  {
+   "file": "J8-19-purchase-mode-chosen-en-s1.png",
+   "quote": "Choose a supplier first",
+   "what": "After selecting 'On credit', the user is forced to pick a supplier before entering the amount, which adds an unnecessary step compared to the core flow.",
+   "severity": 2
+  },
+  {
+   "file": "J8-20-purchase-typed-en-s1.png",
+   "quote": "Saved ₹450.00 owed to Biswal Wholesale, nothing from the drawer.",
+   "what": "The feedback message is clear but lacks a confirmation action button (like 'Add' or 'Save'), forcing the user to re-select payment mode unnecessarily.",
+   "severity": 3
+  },
+  {
+   "file": "J8-21-purchase-saved-en-s1.png",
+   "quote": "Saved ₹450.00 owed to Biswal Wholesale, nothing from the drawer.",
+   "what": "The 'Undo this entry' option is visible but there's no clear 'Save' or 'Add' button to confirm the transaction after entering the amount.",
+   "severity": 3
+  }
+ ],
+ "_stats": {
+  "secs": 41.6,
+  "prompt_tokens": 9718,
+  "output_tokens": 455
+ }
+}

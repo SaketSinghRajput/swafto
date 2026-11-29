@@ -1,0 +1,11 @@
+{
+ "first_impression": 6,
+ "flow": 5,
+ "fundable_design": "no",
+ "verdict": "PASS on engine logic but FAIL on vernacular mandate; Hindi/Odia copy is DRAFT (H13), not reviewed, and critical flows (Supplier tile, Ledger, Payment modes) remain English-only, violating the core thesis of Bharat distribution and affordability.",
+ "_stats": {
+  "secs": 9.2,
+  "prompt_tokens": 4606,
+  "output_tokens": 93
+ }
+}

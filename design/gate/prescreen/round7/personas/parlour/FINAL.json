@@ -1,0 +1,26 @@
+{
+ "issues": {
+  "N10": "RESOLVED",
+  "N11": "PARTLY",
+  "N12": "RESOLVED"
+ },
+ "sus": [
+  3,
+  4,
+  4,
+  3,
+  4,
+  3,
+  3,
+  3,
+  3,
+  3
+ ],
+ "beats_baseline": "yes",
+ "dealbreaker": "J6-02-supplier-owed-choices-en-s1.png: 'Saved ₹300.00' (confusing credit vs cash)",
+ "_stats": {
+  "secs": 24.6,
+  "prompt_tokens": 8460,
+  "output_tokens": 157
+ }
+}

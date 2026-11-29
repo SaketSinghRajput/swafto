@@ -1,0 +1,39 @@
+{
+ "images": [
+  "J6-04-supplier-bought-saved-en-s1.png",
+  "J6-06-supplier-paid-owed-en-s1.png",
+  "J6-07-supplier-paid-excess-en-s1.png",
+  "NAV-19-ledger-suppliers-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "J6-07-supplier-paid-excess-en-s1.png",
+   "quote": "Saved ₹900.00. Settles ₹600.00 of the ₹600.00 you owe Mahesh Traders, and an advance of ₹300.00.",
+   "what": "The copy correctly identifies the excess as an 'advance', but it does not explicitly state that this amount is a new liability in your ledger (a receivable from the supplier).",
+   "severity": 2
+  },
+  {
+   "file": "J6-04-supplier-bought-saved-en-s1.png",
+   "quote": "Saved ₹200.00.",
+   "what": "This copy is too thin. It fails to explain the 'why' of the transaction (e.g., 'Settles ₹200.00 of your ₹200.00 debt'), which is critical for user understanding and consistency with the 'Pay supplier' flow.",
+   "severity": 3
+  },
+  {
+   "file": "NAV-19-ledger-suppliers-en-s1.png",
+   "quote": "Mahesh Traders You owe ₹600.00",
+   "what": "The 'You owe' label is visually distinct from the customer list ('owes'), but it lacks a clear visual hierarchy or icon to differentiate the nature of the debt (liability vs. asset).",
+   "severity": 2
+  },
+  {
+   "file": "J6-04-supplier-bought-saved-en-s1.png",
+   "quote": "Choose Cash, UPI or On credit",
+   "what": "The button text is redundant with the payment mode selector at the top of the screen. It should be simplified to 'Save' or 'Confirm' to reduce cognitive load.",
+   "severity": 1
+  }
+ ],
+ "_stats": {
+  "secs": 25.9,
+  "prompt_tokens": 7329,
+  "output_tokens": 450
+ }
+}

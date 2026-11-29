@@ -1,0 +1,39 @@
+{
+ "images": [
+  "J1-07-book-found-en-s1.png",
+  "J1-08-get-help-en-s1.png",
+  "J8-11-reason-screen-en-s1.png",
+  "NAV-16-premium-preview-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "J1-08-get-help-en-s1.png",
+   "quote": "\"Grievance officer Not yet published. This app will not show a contact it has not been given.\"",
+   "what": "The 'Get help' flow is stuck in a placeholder state. The text explicitly admits the feature isn't built, but the UI still renders the section header and the explanatory box.",
+   "severity": 3
+  },
+  {
+   "file": "J1-07-book-found-en-s1.png",
+   "quote": "\"This version cannot bring it back to this phone yet.\"",
+   "what": "The restore warning is outdated according to Item 5 notes, which state the old 'until it is restored' forms were deleted. The copy hasn't been updated to reflect that the server-side book exists but isn't accessible.",
+   "severity": 2
+  },
+  {
+   "file": "J8-11-reason-screen-en-s1.png",
+   "quote": "\"Leave it unexplained The cash is not adjusted. The difference stays in the record as unexplained and is counted in Estimated profit.\"",
+   "what": "The 'unexplained' adjustment logic is dangerous for a retail desk app. It treats an accounting error (short by ₹50) as revenue, which corrupts the P&L without user confirmation or audit trail.",
+   "severity": 4
+  },
+  {
+   "file": "NAV-16-premium-preview-en-s1.png",
+   "quote": "\"Your best day so far: Sat 14 Nov, sales ₹3,700.00.\"",
+   "what": "The 'Premium' preview is a marketing wall that blocks data utility. It hides the actual financial performance of the week (Sun 15-21) behind a paywall.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 24.7,
+  "prompt_tokens": 7289,
+  "output_tokens": 406
+ }
+}

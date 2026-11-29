@@ -12,6 +12,8 @@
  */
 import { describe, it, expect } from 'vitest';
 import { FormB } from './T8.tsx';
+import { Store, memoryPort } from '../store/index.ts';
+import { visibleLines } from '../components/EntryForm.tsx';
 import { canonicalStore, adversarialStore, emptyStore } from './registry.tsx';
 import { render, all, byTestId, byType, text } from '../../test/render.tsx';
 import { undersizedTargets, undersizedText, failingContrast } from '../../test/a11y.tsx';
@@ -39,7 +41,7 @@ describe('T8 renders all four states', () => {
   it('loading', () => {
     const tree = render(<FormB store={canonicalStore()} status="loading" />);
     expect(byTestId(tree, 't8-loading')).toBeTruthy();
-    expect(byType(tree, 'ActivityIndicator')).toHaveLength(1);
+    expect(byTestId(tree, 'loading-skeleton').children).toHaveLength(3); // v2 3.12: three static skeleton rows replace the spinner
   });
 
   it('error', () => {
@@ -55,11 +57,61 @@ describe('T8 renders all four states', () => {
   it('loaded: only the three party sections, never a cash sale', () => {
     const store = canonicalStore();
     const tree = render(<FormB store={store} />);
-    const shown = store.state.entries.filter((e) =>
-      ['udhar_collection', 'party_payment', 'udhar_sales'].includes(e.section),
+    // HT-04: and only the live segment's side of the book - segment 0 is Collect, a customer's.
+    const customers = new Set(store.state.parties.filter((p) => p.kind === 'customer').map((p) => p.id));
+    const shown = store.state.entries.filter(
+      (e) =>
+        ['udhar_collection', 'party_payment', 'udhar_sales'].includes(e.section) &&
+        (e.partyId === undefined || customers.has(e.partyId)),
     );
     expect(lines(tree)).toHaveLength(shown.length);
     expect(lines(tree).length).toBeLessThan(store.state.entries.length);
+  });
+});
+
+/*
+ * HT-04 (device test 2026-11-29): "PAY SUPPLIER" LISTED CUSTOMER ENTRIES. The form's
+ * list was filtered by section only, and T8 hands it all three party sections, so a
+ * customer's collection sat under "Pay supplier". Checked on the data, not the pixels:
+ * the entries an entry would be filed against must be the live segment side of the book.
+ */
+describe('HT-04 - the list shows only the live segment side of the book', () => {
+  const supplierPayment = (id: string): Entry =>
+    ({ ...collection(id, 7000), section: 'party_payment', partyId: 'p-wholesale' }) as Entry;
+  const withBoth = () => {
+    const base = emptyStore();
+    const store = new Store(memoryPort({ ...base.state, parties: CANONICAL_PARTIES }), () => CANONICAL_DATE + 'T12:00:00.000+05:30');
+    store.append(collection('c-1', 5000));
+    store.append(supplierPayment('s-1'));
+    return store;
+  };
+  const ids = (tree: ReturnType<typeof render>) =>
+    lines(tree).map((n) => String(n.props.testID).replace('t8-line-', ''));
+
+  it('Pay supplier (segment 1) lists the supplier payment and not the customer collection', () => {
+    expect(ids(render(<FormB store={withBoth()} selectedCommit={1} />))).toEqual(['s-1']);
+  });
+
+  it('Collect (segment 0) lists the customer collection and not the supplier payment', () => {
+    expect(ids(render(<FormB store={withBoth()} selectedCommit={0} />))).toEqual(['c-1']);
+  });
+
+  it('the data filter itself: kind decides, newest first, cancels never listed', () => {
+    const all3 = ['udhar_collection', 'party_payment', 'udhar_sales'];
+    const es = [collection('c-1', 1), supplierPayment('s-1'), collection('c-2', 2)];
+    const ids2 = (k: 'customer' | 'supplier') =>
+      visibleLines(es, all3, k, CANONICAL_PARTIES).map((e) => e.id);
+    expect(ids2('customer')).toEqual(['c-2', 'c-1']);
+    expect(ids2('supplier')).toEqual(['s-1']);
+    const cancel = { ...collection('x', 1), cancelsEntryId: 'c-1' } as Entry;
+    expect(visibleLines([cancel], all3, 'customer', CANONICAL_PARTIES)).toEqual([]);
+  });
+
+  it('an entry with no party is not hidden by the filter', () => {
+    const store = withBoth();
+    const { partyId: _drop, ...bare } = collection('n-1', 100) as Entry & { partyId?: string };
+    store.append(bare as Entry);
+    expect(ids(render(<FormB store={store} selectedCommit={1} />))).toContain('n-1');
   });
 });
 
@@ -104,8 +156,9 @@ describe('T8 against both fixtures and every language', () => {
 
   for (const language of ['en', 'hi', 'or'] as readonly Language[]) {
     it(language + ': the title is in that language', () => {
+      // USABILITY item 4: the title is the live job - Collect is the first segment.
       const tree = render(<FormB store={canonicalStore()} language={language} />);
-      expect(text(byTestId(tree, 't8-title'))).toBe(phrase('t8.title', language));
+      expect(text(byTestId(tree, 't8-title'))).toBe(phrase('t8.title.collect', language));
     });
   }
 
@@ -153,20 +206,38 @@ describe('T8 accessibility and its keypad', () => {
 
   it('the three directions are all offered, and each reports itself', () => {
     const committed: string[] = [];
-    const tree = render(
-      <FormB store={canonicalStore()} onCommit={(o) => committed.push(o.section)} />,
-    );
-    byTestId(tree, 't8-commit-cash-udhar_collection').props.onPress();
-    byTestId(tree, 't8-commit-cash-party_payment').props.onPress();
-    byTestId(tree, 't8-commit-udhar-udhar_sales').props.onPress();
+    /*
+     * TWO OF THESE THREE SHARE A PAYMENT MODE, which is exactly why the segment
+     * is keyed by index and not by mode: a collection and a payment are both
+     * cash and differ only by section. A mode-keyed control would collapse them
+     * into one unreachable pair, and the money would land on the wrong side of
+     * the ledger with every total on the screen still adding up.
+     */
+    for (const index of [0, 1, 2]) {
+      const tree = render(
+        <FormB
+          store={canonicalStore()}
+          draftPaise={50000}
+          selectedCommit={index}
+          onCommit={(o) => committed.push(o.section)}
+        />,
+      );
+      expect(byTestId(tree, 't8-mode-' + index).props?.accessibilityState?.selected).toBe(
+        true,
+      );
+      byTestId(tree, 't8-commit').props.onPress();
+    }
     expect(committed).toEqual(['udhar_collection', 'party_payment', 'udhar_sales']);
   });
 
   it('the screen writes nothing itself', () => {
     const store = canonicalStore();
     const before = store.state.entries.length;
-    const tree = render(<FormB store={store} />);
-    byTestId(tree, 't8-commit-cash-udhar_collection').props.onPress();
+    // A LIVE commit key, not a disabled one: the point is that pressing the
+    // thing that looks like it writes still does not write. Writing is the
+    // caller's, through the parsers.
+    const tree = render(<FormB store={store} draftPaise={50000} />);
+    byTestId(tree, 't8-commit').props.onPress();
     expect(store.state.entries.length).toBe(before);
   });
 });

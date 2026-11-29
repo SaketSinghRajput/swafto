@@ -1,0 +1,39 @@
+{
+ "images": [
+  "NAV-04-day-detail-en-s1.png",
+  "NAV-20-day-detail-correction-fri20-en-s1.png",
+  "J9-07-correction-preview-en-s1.png",
+  "NAV-21-day-detail-correction-fri20-posted-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "image_2",
+   "quote": "Fri 20 Nov stays closed and does not change.",
+   "what": "The correction logic is technically sound (posting on the next open day), but this specific warning text is now visually buried under the 'This entry' preview block. It sits in a greyed-out area, making it easy to miss for a stressed shopkeeper trying to fix a mistake.",
+   "severity": 3
+  },
+  {
+   "file": "image_1",
+   "quote": "Money out = cash expenses ₹150.00",
+   "what": "The 'Money you took' line is now explicitly zeroed out and hidden from the main view. While this aligns with the new thesis (Item 4), it removes a critical data point for shopkeepers who often use their own capital to fund purchases. Hiding it entirely makes reconciliation harder, as they can't see where their personal money went.",
+   "severity": 3
+  },
+  {
+   "file": "image_2",
+   "quote": "Cash by your book on Sat 21 Nov ₹5,900.00 → ₹5,750.00",
+   "what": "The correction flow is adding a new line item (₹150) to the purchase entry, but the 'Cash by your book' calculation seems to be subtracting it from the total. This creates a confusing narrative where a cash purchase is being treated as if it reduces the shop's cash balance further.",
+   "severity": 2
+  },
+  {
+   "file": "image_1",
+   "quote": "Short by ₹50.00 · Fake note received",
+   "what": "The 'Fake note' adjustment is treated as a standard line item in the ledger, but it lacks the specific visual cue of an 'Adjustment' tile or alert that separates it from regular income/expense. It's just another number in a list, which could lead to errors being overlooked.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 26.8,
+  "prompt_tokens": 7311,
+  "output_tokens": 476
+ }
+}

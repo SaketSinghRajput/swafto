@@ -1,0 +1,26 @@
+{
+ "issues": {
+  "N10": "RESOLVED",
+  "N11": "PARTLY",
+  "N12": "RESOLVED"
+ },
+ "sus": [
+  5,
+  3,
+  4,
+  2,
+  4,
+  2,
+  4,
+  3,
+  4,
+  2
+ ],
+ "beats_baseline": "yes",
+ "dealbreaker": "file: J8-06-count-result-after-save-en-s1.png | quote: 'By your book ₹5,900.00'",
+ "_stats": {
+  "secs": 12.5,
+  "prompt_tokens": 8095,
+  "output_tokens": 113
+ }
+}

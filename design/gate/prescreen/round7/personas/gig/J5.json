@@ -1,0 +1,37 @@
+{
+ "journey": "J5",
+ "images": [
+  "J5-02-collect-typed-en-s1.png",
+  "J5-03-collect-saved-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Add button (image 2)",
+ "reason": "J5-03-collect-saved-en-s1.png: 'Saved ₹100.00 for Ramesh Patra.'",
+ "quote": "J5-03-collect-saved-en-s1.png: 'Saved ₹100.00 for Ramesh Patra.'",
+ "file": "J5-03-collect-saved-en-s1.png",
+ "frictions": [
+  {
+   "file": "J5-02-collect-typed-en-s1.png",
+   "quote": "Ramesh Patra",
+   "what": "Customer name is pre-filled, which is good.",
+   "severity": 0
+  },
+  {
+   "file": "J5-02-collect-typed-en-s1.png",
+   "quote": "Cash",
+   "what": "Cash mode is already selected correctly.",
+   "severity": 0
+  },
+  {
+   "file": "J5-03-collect-saved-en-s1.png",
+   "quote": "Choose Cash or UPI",
+   "what": "This button appears after saving, but we already know it's cash. It might confuse if you try to switch modes mid-entry.",
+   "severity": 1
+  }
+ ],
+ "_stats": {
+  "secs": 16.5,
+  "prompt_tokens": 5230,
+  "output_tokens": 254
+ }
+}

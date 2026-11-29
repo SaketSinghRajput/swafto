@@ -69,6 +69,15 @@ export const OTP_DIGITS = 6;
 export const APP_LOCK_PIN_DIGITS = 4;
 
 /**
+ * The beta INVITE CODE is EIGHT digits, a DIFFERENT VALUE from the six-digit OTP, and named
+ * separately for the reason APP_LOCK_PIN_DIGITS is (the registry check must not read one
+ * as a claim about the other). Founder decision D1, 2026-11-20. One invite allows five
+ * guesses in total and cannot be re-minted by a stranger, so the arithmetic is 5 in 10^8.
+ * `check:registry` holds every document that says "N-digit invite code" to this value.
+ */
+export const INVITE_CODE_DIGITS = 8;
+
+/**
  * The OTP rate limits, transcribed from SECURITY-AUDIT TB6 - which is OUR document,
  * so these are ours. `lockoutSeconds: 0` marks a telemetry-only rule that can never
  * deny (R-007: carrier-grade NAT means one address can be a whole neighbourhood).
@@ -92,6 +101,28 @@ export const OTP_LIMITS = {
  * undue delay, and thirty days with a clear notice is the ordinary reading.
  */
 export const DELETION_GRACE_DAYS = 30;
+
+/**
+ * C-09 · THE LARGEST AMOUNT ONE ENTRY MAY CARRY, IN PAISE: ten crore paise, one
+ * crore rupees.
+ *
+ * The ledger is append-only (D1), so an entry nobody should have accepted can
+ * never be removed. Two entries of Number.MAX_SAFE_INTEGER were accepted once,
+ * and the day's sum then overflowed the audited helpers: the summary, the close
+ * and the reports answered 500 for that shop for ever. A bound at the door is
+ * the only fix, because there is no fix after it.
+ *
+ * Far above any single counter transaction of a small retail shop. The
+ * arithmetic, stated honestly: Number.MAX_SAFE_INTEGER is about 9.007e15, so
+ * about 9.0 million entries AT THE MAXIMUM, summed in one figure, would overflow
+ * it (the red team computed the same). A thousand a day for ten thousand days
+ * would be 1e16 and does NOT fit; it is not a realistic ledger (that is ten
+ * million maximum-size sales), but it is a bound, not a guarantee. The sums
+ * already throw loudly rather than wrap. REVERSIBLE DEFAULT: a product decision, not a law of
+ * arithmetic. The API refuses above it with a 400 and the keypad stops the same
+ * digit; both import THIS constant so they cannot drift.
+ */
+export const MAX_ENTRY_PAISE = 1_000_000_000;
 
 /**
  * L-15 · WHAT EVERY EXPORTED FILE MUST SAY IT IS NOT.
@@ -159,6 +190,14 @@ export type { ConsentPurpose };
  * guidance - which is exactly why it sits under OURS and not under EXTERNAL.
  */
 export const TOUCH_TARGET_MIN_DP = 56;
+
+/**
+ * An Indian mobile number as the shopkeeper types it: ten digits, the first
+ * 6, 7, 8 or 9 - the leading digits of India's mobile number series. One rule
+ * for the sign-in screen, the party phone field and the OTP route, so they
+ * cannot disagree. HT-5: A3 accepted 1234567890 and the server sent it a code.
+ */
+export const INDIAN_MOBILE = /^[6-9][0-9]{9}$/;
 
 /**
  * Minimum body text. Ours, and again stricter than convention, for the same reason:

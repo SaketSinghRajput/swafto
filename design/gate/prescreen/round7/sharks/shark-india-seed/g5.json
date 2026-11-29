@@ -1,0 +1,39 @@
+{
+ "images": [
+  "J1-07-book-found-en-s1.png",
+  "J1-08-get-help-en-s1.png",
+  "J8-11-reason-screen-en-s1.png",
+  "NAV-16-premium-preview-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "J1-08-get-help-en-s1.png",
+   "quote": "Grievance officer Not yet published. This app will not show a contact it has not been given.",
+   "what": "The 'Get help' flow is stuck in a placeholder state where the Grievance Officer field exists but displays an error message for a feature that is explicitly unlaunched.",
+   "severity": 3
+  },
+  {
+   "file": "J1-07-book-found-en-s1.png",
+   "quote": "This version cannot bring it back to this phone yet.",
+   "what": "The restore warning text is inconsistent with the 'Get help' screen. The 'Book found' flow still uses the old, confusing phrasing ('cannot bring it back') rather than the new, clearer language ('nothing is deleted'), creating a UX disconnect between flows.",
+   "severity": 2
+  },
+  {
+   "file": "J8-11-reason-screen-en-s1.png",
+   "quote": "Leave it unexplained The cash is not adjusted. The difference stays in the record as unexplained and is counted in Estimated profit.",
+   "what": "The 'Why is the cash different?' flow uses 'Estimated profit' to explain an unadjusted variance, which is a risky accounting heuristic for a seed-stage app that needs to be transparent about cash vs. book value.",
+   "severity": 2
+  },
+  {
+   "file": "NAV-16-premium-preview-en-s1.png",
+   "quote": "A judgement, not yet tested with shops. Buying is not open yet.",
+   "what": "The 'Premium preview' screen explicitly states the feature is untested and buying is closed, which undermines the PMF signal for a seed-stage product that needs to demonstrate working value to early adopters.",
+   "severity": 1
+  }
+ ],
+ "_stats": {
+  "secs": 24.5,
+  "prompt_tokens": 7319,
+  "output_tokens": 404
+ }
+}

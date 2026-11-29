@@ -1,0 +1,39 @@
+{
+ "images": [
+  "J1-07-book-found-en-s1.png",
+  "J1-08-get-help-en-s1.png",
+  "J8-11-reason-screen-en-s1.png",
+  "NAV-16-premium-preview-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "J1-08-get-help-en-s1.png",
+   "quote": "Not yet published. This app will not show a contact it has not been given.",
+   "what": "The 'Grievance officer' tile is empty because the data isn't there, but the copy itself is also missing.",
+   "severity": 3
+  },
+  {
+   "file": "J1-08-get-help-en-s1.png",
+   "quote": "Your book is safe on our server, and nothing is deleted. This version cannot bring it back to this phone yet.",
+   "what": "The 'Get help' flow now has the correct lead text, but the old copy ('This phone shows nothing until it is restored') is still visible in the screenshot.",
+   "severity": 2
+  },
+  {
+   "file": "NAV-16-premium-preview-en-s1.png",
+   "quote": "Your best day so far: Sat 14 Nov, sales ₹3,700.00.",
+   "what": "The 'Premium preview' card is showing a figure derived from closed days that the user hasn't seen yet; this is a data leak to a read-only premium feature.",
+   "severity": 2
+  },
+  {
+   "file": "J8-11-reason-screen-en-s1.png",
+   "quote": "Leave it unexplained. The cash is not adjusted. The difference stays in the record as unexplained and is counted in Estimated profit.",
+   "what": "The 'Why is the cash different?' flow has a copy that says the difference is 'counted in Estimated profit', but the user's actual profit/loss isn't shown here, so this is misleading.",
+   "severity": 1
+  }
+ ],
+ "_stats": {
+  "secs": 23.7,
+  "prompt_tokens": 7298,
+  "output_tokens": 381
+ }
+}

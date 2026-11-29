@@ -1,0 +1,46 @@
+{
+ "journey": "J11",
+ "images": [
+  "J11-02-offline-waiting-en-s2.png",
+  "J11-05-server-refusing-en-s2.png",
+  "J11-07-server-refused-en-s2.png",
+  "J11-08-sync-sheet-refused-en-s2.png",
+  "J11-09-recorded-on-today-en-s2.png"
+ ],
+ "result": "Y",
+ "first_tap": "Record it on today",
+ "reason": "J11-09-recorded-on-today-en-s2.png: 'Recorded again on today (from Fri 20 Nov). The refused entry stays in the list as not accepted.'",
+ "quote": "J11-08-sync-sheet-refused-en-s2.png: 'Fri 20 Nov is already closed. It is NOT in your book, so the figure in the drawer does not include it.'",
+ "file": "J11-09-recorded-on-today-en-s2.png",
+ "frictions": [
+  {
+   "file": "J11-05-server-refusing-en-s2.png",
+   "quote": "The server did not accept this entry: Fri 20 Nov is already closed.",
+   "what": "Error message is too technical and confusing for a small shop owner; 'server' isn't relevant to me.",
+   "severity": 3
+  },
+  {
+   "file": "J11-07-server-refused-en-s2.png",
+   "quote": "Fri 20 Nov is already closed. It is NOT in your book, so the figure in the drawer does not include it.",
+   "what": "The explanation says 'NOT in your book' which sounds like a big problem to me; I need to know what to do next immediately.",
+   "severity": 2
+  },
+  {
+   "file": "J11-08-sync-sheet-refused-en-s2.png",
+   "quote": "Recorded again on today (from Fri 20 Nov). The refused entry stays in the list as not accepted.",
+   "what": "Good, but I still need to see the entry actually added to 'Entries today' visually to be sure it's done.",
+   "severity": 1
+  },
+  {
+   "file": "J11-02-offline-waiting-en-s2.png",
+   "quote": "2 on this phone only",
+   "what": "The '2' might look like a number I need to type, or it could be confusing if my screen reader doesn't read it as a status.",
+   "severity": 1
+  }
+ ],
+ "_stats": {
+  "secs": 43.4,
+  "prompt_tokens": 8605,
+  "output_tokens": 519
+ }
+}

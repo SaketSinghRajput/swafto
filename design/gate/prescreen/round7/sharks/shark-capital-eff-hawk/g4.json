@@ -1,0 +1,39 @@
+{
+ "images": [
+  "NAV-03-past-days-scrolled-en-s1.png",
+  "NAV-17-reports-bridge-week-en-s1.png",
+  "J8-16-day-closed-en-s1.png",
+  "J8-17-day-closed-details-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "NAV-17-reports-bridge-week-en-s1.png",
+   "quote": "Money out ₹6,820.00 = cash purchases ₹3,800.00 + cash expenses ₹1,020.00 + cash supplier payments ₹2,000.00",
+   "what": "The decomposition of Money Out is now visible in the Reports Bridge.",
+   "severity": 3
+  },
+  {
+   "file": "NAV-03-past-days-scrolled-en-s1.png",
+   "quote": "Money out ₹3,220.00 = cash purchases ₹3,000.00 + cash expenses ₹220.00",
+   "what": "The decomposition of Money Out is now visible in the Past days rows.",
+   "severity": 3
+  },
+  {
+   "file": "J8-17-day-closed-details-en-s1.png",
+   "quote": "Money out = cash expenses ₹150.00",
+   "what": "The decomposition of Money Out is now visible in the Day closed summary.",
+   "severity": 2
+  },
+  {
+   "file": "J8-16-day-closed-en-s1.png",
+   "quote": "Money out -₹150.00",
+   "what": "The sign convention for Money you took (-₹X) is now consistent across the Day closed summary.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 21.6,
+  "prompt_tokens": 7304,
+  "output_tokens": 324
+ }
+}

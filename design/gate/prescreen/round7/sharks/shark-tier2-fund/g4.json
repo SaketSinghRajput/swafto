@@ -1,0 +1,39 @@
+{
+ "images": [
+  "NAV-03-past-days-scrolled-en-s1.png",
+  "NAV-17-reports-bridge-week-en-s1.png",
+  "J8-16-day-closed-en-s1.png",
+  "J8-17-day-closed-details-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "NAV-17-reports-bridge-week-en-s1.png",
+   "quote": "Supplier payments settle what you owed. They are not in profit.",
+   "what": "The bridge explicitly separates supplier payments from the profit calculation, treating them as a settlement of debt rather than an expense or revenue item.",
+   "severity": 4
+  },
+  {
+   "file": "NAV-17-reports-bridge-week-en-s1.png",
+   "quote": "Money out ₹6,820.00 = cash purchases ₹3,800.00 + cash expenses ₹1,020.00 + cash supplier payments ₹2,000.00",
+   "what": "The 'Money out' figure is now decomposed into its constituent parts (cash purchases, cash expenses, cash supplier payments), showing exactly how the total was reached.",
+   "severity": 4
+  },
+  {
+   "file": "J8-16-day-closed-en-s1.png",
+   "quote": "Short by ₹50.00 · Fake note received",
+   "what": "The day close screen clearly identifies the variance as a 'Fake note received' adjustment, which is a specific type of cash discrepancy.",
+   "severity": 4
+  },
+  {
+   "file": "NAV-17-reports-bridge-week-en-s1.png",
+   "quote": "Left unexplained +₹20.00",
+   "what": "The reports screen shows an item labeled 'Left unexplained', indicating a positive variance that does not have a clear explanation or transaction.",
+   "severity": 4
+  }
+ ],
+ "_stats": {
+  "secs": 23.1,
+  "prompt_tokens": 7318,
+  "output_tokens": 356
+ }
+}

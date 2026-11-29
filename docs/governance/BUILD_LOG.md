@@ -2824,3 +2824,15 @@ which is the pattern this build has produced all along.
   overdue                : 2 (B4, B6 - the subject exists and nothing measures it)
   blocked                : 15 - no APK and no handset
 
+## 2026-11-28 · WP-B · the retailer-defined business day, proved
+
+Decision 1 is implemented ADDITIVELY, with no `day_id` migration. `days.starts_at` is a new
+column defaulting to 00:00, so every existing day reads as the calendar day it always was and
+the 77-vector corpus is untouched. A day keeps the start it was created under; a later change to
+the setting governs only days opened after it.
+
+Boundary tests added: a 00:30 sale on a 06:00 shop is the previous day; a start changed mid-day
+leaves the open day alone; sqlite and Postgres agree on the D7 freeze with a 06:00 start (the
+Postgres half skips without a database); the sync push stores a 06:00 day as sent and never
+re-dates it by calendar; the read routes name the previous business day from 00:00 to 05:59 IST.
+No product gap was found, so no fix was made.

@@ -1,0 +1,47 @@
+{
+ "journey": "J13",
+ "images": [
+  "J6-03-supplier-bought-en-s2.png",
+  "J6-04-supplier-bought-saved-en-s1.png",
+  "J8-18-purchase-entry-en-s2.png",
+  "J8-19-purchase-mode-chosen-en-s1.png",
+  "J8-20-purchase-typed-en-s1.png",
+  "J8-21-purchase-saved-en-s2.png"
+ ],
+ "result": "Y",
+ "first_tap": "On credit from the supplier",
+ "reason": "image 1: 'Choose Cash, UPI or On credit'",
+ "quote": "image 1: 'Choose Cash, UPI or On credit'",
+ "file": "J6-03-supplier-bought-en-s2.png",
+ "frictions": [
+  {
+   "file": "J6-03-supplier-bought-en-s2.png",
+   "quote": "'Choose Cash, UPI or On credit'",
+   "what": "The 'On credit' option is buried at the bottom of a modal instead of being a primary button.",
+   "severity": 1
+  },
+  {
+   "file": "J6-04-supplier-bought-saved-en-s1.png",
+   "quote": "'Choose Cash, UPI or On credit'",
+   "what": "The modal reappears immediately after saving the entry. I have to tap 'On credit' again.",
+   "severity": 2
+  },
+  {
+   "file": "J6-04-supplier-bought-saved-en-s1.png",
+   "quote": "'Choose Cash, UPI or On credit'",
+   "what": "The modal is blocking the view of the saved confirmation message.",
+   "severity": 1
+  },
+  {
+   "file": "J6-04-supplier-bought-saved-en-s1.png",
+   "quote": "'Choose Cash, UPI or On credit'",
+   "what": "The 'On credit' button is not highlighted visually to indicate it is the correct choice.",
+   "severity": 1
+  }
+ ],
+ "_stats": {
+  "secs": 40.6,
+  "prompt_tokens": 9722,
+  "output_tokens": 390
+ }
+}

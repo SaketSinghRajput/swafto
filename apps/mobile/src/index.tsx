@@ -8,6 +8,7 @@
  * and doing it here would make this module impossible to import in a test.
  */
 export { App, type AppProps } from './app/App.tsx';
+export { startNativeAutoSync, type NativeAutoSyncDeps, type AppStateLike } from './autosync.tsx';
 export {
   Host,
   fetchTransport,
@@ -16,6 +17,7 @@ export {
   type SecureStorage,
   type FetchLike,
   type SyncOutcome,
+  type SyncTriggers,
 } from './host.tsx';
 export {
   ApiClient,

@@ -1,0 +1,39 @@
+{
+ "images": [
+  "J2-01-today-en-s1.png",
+  "J6-01-supplier-picker-en-s1.png",
+  "J6-02-supplier-owed-choices-en-s1.png",
+  "J6-03-supplier-bought-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "image_3.png",
+   "quote": "You owe Mahesh Traders ₹600.00",
+   "what": "The copy is generic and lacks the specific transaction amount required by the engine.",
+   "severity": 4
+  },
+  {
+   "file": "image_3.png",
+   "quote": "Bought Goods you got from them",
+   "what": "This label is ambiguous; it does not explicitly state 'Purchase', which is the core action required for the day's close.",
+   "severity": 4
+  },
+  {
+   "file": "image_3.png",
+   "quote": "Paid Money you gave them",
+   "what": "This label is too passive; it fails to clarify if this is a 'Settlement' (paying off the debt) or an 'Advance', which is critical for the engine's logic.",
+   "severity": 4
+  },
+  {
+   "file": "image_1.png",
+   "quote": "On the server · 10:05",
+   "what": "While technically accurate, this UI element creates a false sense of security for a pre-seed product where data integrity on a local device is paramount.",
+   "severity": 3
+  }
+ ],
+ "_stats": {
+  "secs": 21.4,
+  "prompt_tokens": 7320,
+  "output_tokens": 309
+ }
+}

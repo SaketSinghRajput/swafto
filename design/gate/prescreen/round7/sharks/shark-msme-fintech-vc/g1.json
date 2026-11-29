@@ -1,0 +1,39 @@
+{
+ "images": [
+  "J2-01-today-en-s1.png",
+  "J6-01-supplier-picker-en-s1.png",
+  "J6-02-supplier-owed-choices-en-s1.png",
+  "J6-03-supplier-bought-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "image_3.png",
+   "quote": "You owe Mahesh Traders ₹600.00",
+   "what": "The copy is static and lacks the 'settles' context shown in the engine bridge.",
+   "severity": 2
+  },
+  {
+   "file": "image_4.png",
+   "quote": "Choose Cash, UPI or On credit",
+   "what": "This button is redundant; the mode is already selected at the top of the screen.",
+   "severity": 1
+  },
+  {
+   "file": "image_3.png",
+   "quote": "Bought Goods you got from them",
+   "what": "The copy is generic and does not reflect the engine's 'settles' logic for supplier payments.",
+   "severity": 1
+  },
+  {
+   "file": "image_4.png",
+   "quote": "Mahesh Traders",
+   "what": "The supplier name is hardcoded and does not dynamically update based on the engine's 'supOwes' logic.",
+   "severity": 0
+  }
+ ],
+ "_stats": {
+  "secs": 20.5,
+  "prompt_tokens": 7306,
+  "output_tokens": 275
+ }
+}

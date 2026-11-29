@@ -1,0 +1,45 @@
+{
+ "journey": "J4",
+ "images": [
+  "J4-02-customer-picker-en-s1.png",
+  "J4-04-new-customer-typed-en-s1.png",
+  "J4-05-udhar-typed-en-s1.png",
+  "J4-06-udhar-saved-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Use Sunita Das (owes ₹850.00)",
+ "reason": "J4-02-customer-picker-en-s1.png: 'Sunita Das is already in your list.'",
+ "quote": "Use Sunita Das (owes ₹850.00)",
+ "file": "J4-04-new-customer-typed-en-s1.png",
+ "frictions": [
+  {
+   "file": "J4-02-customer-picker-en-s1.png",
+   "quote": "'Customer: Choose'",
+   "what": "The customer picker is a dropdown that forces you to type first, even if the person already exists.",
+   "severity": 3
+  },
+  {
+   "file": "J4-04-new-customer-typed-en-s1.png",
+   "quote": "'Sunita Das is already in your list.'",
+   "what": "The warning message doesn't offer an immediate 'Use' button; you have to tap 'Add as a new person' first.",
+   "severity": 3
+  },
+  {
+   "file": "J4-05-udhar-typed-en-s1.png",
+   "quote": "'Saved ₹300.00 owed by Sunita Das, nothing in the drawer.'",
+   "what": "The confirmation is good, but it doesn't update the 'Udhar' balance for that customer.",
+   "severity": 2
+  },
+  {
+   "file": "J4-06-udhar-saved-en-s1.png",
+   "quote": "'Choose a person first'",
+   "what": "The 'Undo this entry' button is too aggressive; you have to re-enter the customer name.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 36.3,
+  "prompt_tokens": 7482,
+  "output_tokens": 429
+ }
+}
