@@ -979,9 +979,7 @@ partial, and the only thing that tells the truth about a layout).
 | `Avatar` | apps/mobile/src/components/Avatar.tsx | P1 | 0 | 0 |
 | `Banner` | apps/mobile/src/components/Banner.tsx | T1, S13, S14, X0 | 0 | 0 |
 | `DUES` | apps/mobile/src/components/BasicReports.tsx | **nothing** | 0 | 0 |
-| `CUSTOM` | apps/mobile/src/components/bridge.ts | **nothing** | 0 | 0 |
 | `PrimaryButton` | apps/mobile/src/components/Button.tsx | T1, T5, T11, T13, T14, T6, T2, T3, X1, P2, P7, R1, T16, T19, M1, C1, S9, I1, S11, P6, S13, S14, X4, X0, S1, S7, S8, T18, S10 | 0 | 0 |
-| `components/cashOutcome.ts` | apps/mobile/src/components/cashOutcome.ts | **nothing** | 0 | 0 |
 | `UpiCheckCard` | apps/mobile/src/components/DayFacts.tsx | T5, T12, T13, T14, T15 | 0 | 0 |
 | `ProgressRing` | apps/mobile/src/components/DayParts.tsx | T5 | 0 | 0 |
 | `MoneyOutLine` | apps/mobile/src/components/DayReview.tsx | T12, T14 | 0 | 0 |
@@ -999,6 +997,8 @@ partial, and the only thing that tells the truth about a layout).
 | `SKELETON` | apps/mobile/src/components/States.tsx | **nothing** | 0 | 0 |
 | `Switch` | apps/mobile/src/components/Switch.tsx | X0 | 0 | 0 |
 | `TextSizePicker` | apps/mobile/src/components/TextSizePicker.tsx | S3 | 0 | 0 |
+| `CUSTOM` | apps/mobile/src/components/bridge.ts | **nothing** | 0 | 0 |
+| `components/cashOutcome.ts` | apps/mobile/src/components/cashOutcome.ts | **nothing** | 0 | 0 |
 
 **USED ONCE** — built as shared, used by a single screen. Not necessarily wrong, but a
 component with one caller is usually a screen section that got promoted for no reason.
