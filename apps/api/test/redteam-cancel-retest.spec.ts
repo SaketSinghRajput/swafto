@@ -577,8 +577,26 @@ if (pool) {
       const sale = w.row(1);
       await w.a.entries([sale, w.cancelOf(sale, 2)]);
       for (let i = 0; i < 6; i += 1) await w.a.entries([w.correction(10 + i, sale), w.cancelOf(sale, 20 + i), w.row(30 + i, { dayId: CLOSED, refersToEntryId: sale.id })]);
-      const left = await pool!.query("SELECT count(*)::int AS n FROM pg_locks WHERE locktype = 'advisory' AND pid <> pg_backend_pid()");
+      // Scoped to THIS world's lock key, the one entries_link_guard takes for (shop, target). It used to count
+      // every advisory lock on the database, which also counted locks held by other spec files running in
+      // parallel against the same Postgres (rate-limit buckets, other shops' pushes) and failed at random.
+      // Every push above refers to `sale`, so this key is the only one this test can leave behind.
+      const KEY = "hashtextextended('entries_link:' || $1::text || ':' || $2::text, 0)";
+      const held = `SELECT count(*)::int AS n FROM pg_locks WHERE locktype = 'advisory' AND pid <> pg_backend_pid()
+                    AND ((classid::bigint << 32) | objid::bigint) = ${KEY}`;
+      const left = await pool!.query(held, [w.a.shopId, sale.id]);
       expect(left.rows[0]!.n).toBe(0);
+
+      // Positive control: the same query does see that exact lock when it is held, so a 0 above means "none left".
+      const holder = await pool!.connect();
+      try {
+        await holder.query(`SELECT pg_advisory_lock(${KEY})`, [w.a.shopId, sale.id]);
+        expect((await pool!.query(held, [w.a.shopId, sale.id])).rows[0]!.n).toBe(1);
+      } finally {
+        await holder.query(`SELECT pg_advisory_unlock_all()`);
+        holder.release();
+      }
+      expect((await pool!.query(held, [w.a.shopId, sale.id])).rows[0]!.n).toBe(0);
     });
 
     it('the lock is per (shop, target): two different shops pushing at once never wait on each other, and a foreign shop cannot name our lock key', async () => {
