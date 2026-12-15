@@ -1,0 +1,49 @@
+{
+ "journey": "J8",
+ "images": [
+  "J8-01-dayclose-start-en-s1.png",
+  "J8-02-count-empty-en-s1.png",
+  "J8-05-count-typed-before-save-en-s1.png",
+  "J8-06-count-result-after-save-en-s1.png",
+  "J8-09-upi-confirmed-en-s1.png",
+  "J8-10-review-en-s1.png",
+  "J8-11-reason-screen-en-s1.png",
+  "J8-12-adjustment-amount-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Count the cash (in Count the cash screen)",
+ "reason": "J8-02-count-empty-en-s1.png: 'Type what you counted.'",
+ "quote": "You counted ₹5,850.00 · By your book ₹5,900.00 · Difference -₹50.00 · Short by ₹50.00.",
+ "file": "J8-06-count-result-after-save-en-s1.png",
+ "frictions": [
+  {
+   "file": "J8-04-count-typed-before-save-en-s1.png",
+   "quote": "You counted ₹5,850.00 · By your book ₹5,900.00 · Difference -₹50.00 · Short by ₹50.00.",
+   "what": "Shows difference before saving count — I should have saved first to avoid confusion.",
+   "severity": 2
+  },
+  {
+   "file": "J8-11-reason-screen-en-s1.png",
+   "quote": "Which of these happened? Your answer is recorded as a typed adjustment from a fixed list.",
+   "what": "Fixed list only — can't type 'shortage' or explain, just pick fake note/chhutta/unexplained.",
+   "severity": 3
+  },
+  {
+   "file": "J8-12-adjustment-amount-en-s1.png",
+   "quote": "Type an amount to add",
+   "what": "Label says 'add' but I'm reducing cash — confusing for me.",
+   "severity": 3
+  },
+  {
+   "file": "J8-06-count-result-after-save-en-s1.png",
+   "quote": "Money out = cash expenses ₹150.00",
+   "what": "Shows expense separately — good, but I didn't need to see it before closing.",
+   "severity": 1
+  }
+ ],
+ "_stats": {
+  "secs": 34.2,
+  "prompt_tokens": 11960,
+  "output_tokens": 468
+ }
+}

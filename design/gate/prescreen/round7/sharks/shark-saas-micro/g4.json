@@ -1,0 +1,39 @@
+{
+ "images": [
+  "NAV-03-past-days-scrolled-en-s1.png",
+  "NAV-17-reports-bridge-week-en-s1.png",
+  "J8-16-day-closed-en-s1.png",
+  "J8-17-day-closed-details-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "NAV-17-reports-bridge-week-en-s1.png",
+   "quote": "Supplier payments settle what you owed. They are not in profit.",
+   "what": "The 'Money out' line is now explicitly decomposed into cash purchases, cash expenses, and cash supplier payments, but the summary logic still treats 'Purchases' as a negative to Sales without acknowledging that supplier payments are often non-cash or settlement-based.",
+   "severity": 3
+  },
+  {
+   "file": "NAV-03-past-days-scrolled-en-s1.png",
+   "quote": "Money out ₹3,220.00 = cash purchases ₹3,000.00 + cash expenses ₹220.00",
+   "what": "The 'Money out' line is now decomposed into cash purchases and cash expenses, but the summary logic still treats 'Purchases' as a negative to Sales without acknowledging that supplier payments are often non-cash or settlement-based.",
+   "severity": 3
+  },
+  {
+   "file": "NAV-17-reports-bridge-week-en-s1.png",
+   "quote": "Money out ₹6,820.00 = cash purchases ₹3,800.00 + cash expenses ₹1,020.00 + cash supplier payments ₹2,000.00",
+   "what": "The 'Money out' line is now explicitly decomposed into cash purchases, cash expenses, and cash supplier payments, but the summary logic still treats 'Purchases' as a negative to Sales without acknowledging that supplier payments are often non-cash or settlement-based.",
+   "severity": 3
+  },
+  {
+   "file": "NAV-03-past-days-scrolled-en-s1.png",
+   "quote": "Money out ₹3,220.00 = cash purchases ₹3,000.00 + cash expenses ₹220.00",
+   "what": "The 'Money out' line is now decomposed into cash purchases and cash expenses, but the summary logic still treats 'Purchases' as a negative to Sales without acknowledging that supplier payments are often non-cash or settlement-based.",
+   "severity": 3
+  }
+ ],
+ "_stats": {
+  "secs": 38.6,
+  "prompt_tokens": 7320,
+  "output_tokens": 484
+ }
+}

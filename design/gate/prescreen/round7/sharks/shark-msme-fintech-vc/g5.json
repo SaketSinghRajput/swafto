@@ -1,0 +1,39 @@
+{
+ "images": [
+  "J1-07-book-found-en-s1.png",
+  "J1-08-get-help-en-s1.png",
+  "J8-11-reason-screen-en-s1.png",
+  "NAV-16-premium-preview-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "J1-08-get-help-en-s1.png",
+   "quote": "Not yet published. This app will not show a contact it has not been given.",
+   "what": "A 'Grievance officer' placeholder that explicitly states the feature is unpublished and refuses to render any data, rather than showing a clear call-to-action or expected state.",
+   "severity": 3
+  },
+  {
+   "file": "J1-07-book-found-en-s1.png",
+   "quote": "Your book is safe on our server. This version cannot bring it back to this phone yet.",
+   "what": "The restore flow is too passive; the copy ('This version cannot bring it back to this phone yet') lacks a strong, actionable instruction to 'Get help' or 'Restore now', which is critical for shopkeeper trust and retention.",
+   "severity": 4
+  },
+  {
+   "file": "J8-11-reason-screen-en-s1.png",
+   "quote": "Leave it unexplained. The cash is not adjusted. The difference stays in the record as unexplained and is counted in Estimated profit.",
+   "what": "The 'Leave it unexplained' option is dangerous for a retail desk prototype; it forces a manual adjustment into profit/loss, which introduces significant accounting risk and requires higher trust than the current seed stage warrants.",
+   "severity": 4
+  },
+  {
+   "file": "NAV-16-premium-preview-en-s1.png",
+   "quote": "A judgement, not yet tested with shops. Buying is not open yet.",
+   "what": "The 'Premium preview' section explicitly states that the feature is not yet tested with shops and buying is closed, which undermines the value proposition for potential customers who want to see a working prototype.",
+   "severity": 3
+  }
+ ],
+ "_stats": {
+  "secs": 24.6,
+  "prompt_tokens": 7300,
+  "output_tokens": 402
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "journey": "J8",
+ "images": [
+  "J8-01-dayclose-start-en-s1.png",
+  "J8-02-count-empty-en-s1.png",
+  "J8-05-count-typed-before-save-en-s1.png",
+  "J8-06-count-result-after-save-en-s1.png",
+  "J8-09-upi-confirmed-en-s1.png",
+  "J8-10-review-en-s1.png",
+  "J8-11-reason-screen-en-s1.png",
+  "J8-12-adjustment-amount-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Count the cash",
+ "reason": "image 1: '6 of 9 steps'",
+ "quote": "image 2: 'Type what you counted.'",
+ "file": "J8-02-count-empty-en-s1.png",
+ "frictions": [
+  {
+   "file": "J8-04-count-result-after-save-en-s1.png",
+   "quote": "'Short by ₹50.00.'",
+   "what": "Shows difference clearly but no auto-calculation or warning before final close.",
+   "severity": 2
+  },
+  {
+   "file": "J8-06-count-result-after-save-en-s1.png",
+   "quote": "'By your book ₹5,900.00'",
+   "what": "Good transparency, but 'Money out' label could be clearer as 'Cash expenses'.",
+   "severity": 1
+  },
+  {
+   "file": "J8-10-review-en-s1.png",
+   "quote": "'Close the day'",
+   "what": "Final button is big and clear, good for low-tech users.",
+   "severity": 0
+  },
+  {
+   "file": "J8-11-reason-screen-en-s1.png",
+   "quote": "'Fake note received'",
+   "what": "Reasons are fixed list — limits flexibility but prevents error.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 30.4,
+  "prompt_tokens": 11960,
+  "output_tokens": 351
+ }
+}

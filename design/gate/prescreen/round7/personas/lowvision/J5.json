@@ -1,0 +1,31 @@
+{
+ "journey": "J5",
+ "images": [
+  "J5-02-collect-typed-en-s1.png",
+  "J5-03-collect-saved-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Add button",
+ "reason": "J5-03-collect-saved-en-s1.png: 'Saved ₹100.00 for Ramesh Patra.'",
+ "quote": "J5-02-collect-typed-en-s1.png: 'Ramesh Patra'",
+ "file": "J5-02-collect-typed-en-s1.png",
+ "frictions": [
+  {
+   "file": "J5-02-collect-typed-en-s1.png",
+   "quote": "Ramesh Patra",
+   "what": "Customer name is already filled; I just tap Add.",
+   "severity": 0
+  },
+  {
+   "file": "J5-03-collect-saved-en-s1.png",
+   "quote": "Saved ₹100.00 for Ramesh Patra.",
+   "what": "Confirmation is clear and immediate.",
+   "severity": 0
+  }
+ ],
+ "_stats": {
+  "secs": 26.2,
+  "prompt_tokens": 5234,
+  "output_tokens": 246
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "journey": "J12",
+ "images": [
+  "NAV-02-reports-week-en-s1.png",
+  "NAV-03-past-days-scrolled-en-s1.png",
+  "X03-wed18-detail-en-s1-part1.png",
+  "X03-wed18-detail-en-s1-part2.png"
+ ],
+ "result": "Y",
+ "first_tap": "Sat 21 Nov (in Past days list)",
+ "reason": "<image 2>: 'Past days' shows the day I need to check.",
+ "quote": "<image 3>: 'Read only. This day is closed.'",
+ "file": "X03-wed18-detail-en-s1-part1.png",
+ "frictions": [
+  {
+   "file": "NAV-02-reports-week-en-s1.png",
+   "quote": "'On the server · 10:14'",
+   "what": "Confirms data is live, not stale.",
+   "severity": 1
+  },
+  {
+   "file": "NAV-03-past-days-scrolled-en-s1.png",
+   "quote": "'Matched' (checkmark)",
+   "what": "Quick visual confirmation that cash closed correctly.",
+   "severity": 0
+  },
+  {
+   "file": "X03-wed18-detail-en-s1-part1.png",
+   "quote": "'Read only. This day is closed.'",
+   "what": "Clear lock prevents accidental edits to historical data.",
+   "severity": 0
+  }
+ ],
+ "_stats": {
+  "secs": 20.9,
+  "prompt_tokens": 7467,
+  "output_tokens": 283
+ }
+}

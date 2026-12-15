@@ -15,7 +15,8 @@
  * store moves.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { Today } from './T1.tsx';
+import { Today as TodayScreen } from './T1.tsx';
+import type { ComponentProps } from 'react';
 import { canonicalStore, adversarialStore, emptyStore } from './registry.tsx';
 import { render, all, byTestId, byType, text, type Node } from '../../test/render.tsx';
 import { undersizedTargets, undersizedText, failingContrast } from '../../test/a11y.tsx';
@@ -27,6 +28,14 @@ import { TOUCH_TARGET_MIN_DP, CHROME_FONT_SCALE_CAP } from '@swafto/values';
 import { phrase, type Language } from '../i18n/strings.ts';
 import { tokens } from '../theme/tokens.ts';
 import { ACT_SECTIONS } from './actSections.ts';
+
+/*
+ * WP-S2 (O-1): THE HERO IS HIDDEN BY DEFAULT, so every figure test below opens it - it
+ * could not read a figure that is not drawn. The hidden default has its own tests
+ * ("O-1 - the cash-in-the-box hero is hidden until he asks"), which use `TodayScreen`
+ * as the app does.
+ */
+const Today = (props: ComponentProps<typeof TodayScreen>) => <TodayScreen boxShown {...props} />;
 
 const cashSale = (id: string, amountPaise: number): Entry =>
   ({
@@ -148,11 +157,36 @@ describe('Today offers a way to record the first sale of the day', () => {
     }
   });
 
-  it('withdrawal is not an ACT button - taking money out is not a counter action', () => {
+  /*
+   * WP-S2 REVERSES THE OLD RULE HERE, ON PURPOSE. This test used to assert that
+   * withdrawal was NOT a tile ("taking money out is not a counter action"). Round 7
+   * found the owner's own drawings had no door on Today and were being typed as
+   * expenses, which D3 forbids: a withdrawal sits outside profit. It is back as
+   * "Money you took", neutral in colour (kind 'more', no in/out tint), and the six
+   * tiles are exactly Sale, Udhar sale, Collect, Expense, Supplier, Money you took.
+   */
+  it('exactly six tiles, in order, and the owner taking money out is one of them', () => {
     const ids = actButtons(render(<Today store={canonicalStore()} />)).map((n) =>
       String(n.props.testID),
     );
-    expect(ids).not.toContain('t1-act-withdrawal');
+    expect(ids).toEqual([
+      't1-act-cash_sales',
+      't1-act-udhar_sales',
+      't1-act-udhar_collection',
+      't1-act-expense',
+      't1-act-supplier',
+      't1-act-withdrawal',
+    ]);
+    const tree = render(<Today store={canonicalStore()} />);
+    expect(text(byTestId(tree, 't1-act-withdrawal'))).toBe(phrase('tile.took', 'en'));
+    expect(text(byTestId(tree, 't1-act-supplier'))).toBe(phrase('tile.supplier', 'en'));
+  });
+
+  it('the Supplier tile opens the supplier flow by the name "supplier", never as an engine section', () => {
+    const opened: string[] = [];
+    const tree = render(<Today store={canonicalStore()} onOpenSection={(x) => opened.push(x)} />);
+    byTestId(tree, 't1-act-supplier').props.onPress();
+    expect(opened).toEqual(['supplier']);
   });
 
   it('every ACT button is a real target and clears the registry floor', () => {
@@ -560,7 +594,7 @@ const storeAt = (wall: string, startsAt?: string): Store => {
 };
 
 describe('USABILITY item 1 - Today puts the sale first', () => {
-  it('the four everyday tiles are pinned above the body, the weekly two sit under More', () => {
+  it('all six tiles are pinned above the body and there is no More section (WP-S2)', () => {
     const tree = render(<Today store={canonicalStore()} />);
     const pinned = byTestId(tree, 't1-pinned');
     const body = byTestId(tree, 't1-body');
@@ -571,10 +605,13 @@ describe('USABILITY item 1 - Today puts the sale first', () => {
       't1-act-udhar_sales',
       't1-act-udhar_collection',
       't1-act-expense',
+      't1-act-supplier',
+      't1-act-withdrawal',
     ]);
-    // Nothing he taps forty times a day is inside the scrolling body.
-    expect(ids(body)).toEqual(['t1-act-purchase', 't1-act-party_payment']);
-    expect(text(byTestId(tree, 't1-more'))).toBe(phrase('t1.more', 'en'));
+    // Nothing he taps is inside the scrolling body, and the old "More" is gone:
+    // Purchase and Pay supplier are now the two doors behind the Supplier tile.
+    expect(ids(body)).toEqual([]);
+    expect(all(tree).map((x) => String(x.props?.testID ?? ''))).not.toContain('t1-more');
   });
 
   // v2 "Mitra" (DESIGN-SYSTEM-V2 3.3): the tile word is `lead`, bold, beside its pictogram (was heading).
@@ -596,6 +633,13 @@ describe('USABILITY item 1 - Today puts the sale first', () => {
     // Controls only: the ring's arc is marigold by design (a fill, the reference's), not an action.
     const marigold = all(tree).filter((n) => n.type === 'Pressable' && n.props?.style?.backgroundColor === t.color.accent);
     expect(marigold).toEqual([]);
+  });
+
+  it('HT-02 - "Continue day close" is pinned above the bottom nav, not buried at the foot of the scroll (prototype J2-01)', () => {
+    const tree = render(<Today store={storeAt(CANONICAL_DATE + 'T12:00:00.000+05:30')} />);
+    const footer = byTestId(tree, 't1-footer');
+    expect(all(footer).some((n) => n.props?.testID === 't1-close-day')).toBe(true);
+    expect(all(byTestId(tree, 't1-body')).some((n) => n.props?.testID === 't1-close-day')).toBe(false);
   });
 
   /*
@@ -797,8 +841,49 @@ describe('WCAG 2.5.3 - every tile is reached by the words on its face', () => {
         expect(text(tile)).toBe(face);
         expect(tile.props.accessibilityLabel, section).toContain(face);
         // And the reader still hears which ledger row it opens.
-        expect(tile.props.accessibilityLabel, section).toContain(phrase(('section.' + section) as never, language));
+        // `supplier` is a destination, not an engine section, so it has no section name.
+        const reads = section === 'supplier' ? phrase('sup.pickTitle', language) : phrase(('section.' + section) as never, language);
+        expect(tile.props.accessibilityLabel, section).toContain(reads);
       }
     });
   }
+});
+
+describe('RTI-7 - "a new phone signed in to your shop"', () => {
+  const phone = { id: 'dev-new', date: '2026-07-14' } as const;
+
+  it('shown: the date from the data, and both answers reach their handlers', () => {
+    const hit: string[] = [];
+    const tree = render(
+      <Today
+        store={canonicalStore()}
+        newPhone={phone}
+        onOpenDevices={() => hit.push('open')}
+        onDismissNewPhone={() => hit.push('dismiss')}
+      />,
+    );
+    expect(text(byTestId(tree, 't1-new-phone-banner-text'))).toBe(
+      "A new phone signed in to your shop on Tuesday 14 July. If this wasn't you, open Signed-in phones and sign it out.",
+    );
+    expect(byTestId(tree, 't1-new-phone-open').props.accessibilityLabel).toBe('Signed-in phones');
+    byTestId(tree, 't1-new-phone-open').props.onPress();
+    byTestId(tree, 't1-new-phone-dismiss').props.onPress();
+    expect(hit).toEqual(['open', 'dismiss']);
+  });
+
+  it('hidden: no notice without a new phone', () => {
+    const ids = all(render(<Today store={canonicalStore()} />)).map((n) => String(n.props?.testID ?? ''));
+    expect(ids).not.toContain('t1-new-phone');
+  });
+
+  it('in Hindi and Odia, and the floors at the longest string', () => {
+    for (const language of ['hi', 'or'] as const) {
+      const tree = render(<Today store={canonicalStore()} newPhone={phone} language={language} />);
+      expect(text(byTestId(tree, 't1-new-phone-banner-text'))).toContain('14');
+    }
+    const worst = render(<Today store={adversarialStore()} newPhone={phone} language="longest" display="focus" />);
+    expect(undersizedTargets(worst)).toEqual([]);
+    expect(undersizedText(worst)).toEqual([]);
+    expect(failingContrast(worst)).toEqual([]);
+  });
 });

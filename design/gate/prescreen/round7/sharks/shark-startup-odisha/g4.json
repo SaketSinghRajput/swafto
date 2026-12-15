@@ -1,0 +1,39 @@
+{
+ "images": [
+  "NAV-03-past-days-scrolled-en-s1.png",
+  "NAV-17-reports-bridge-week-en-s1.png",
+  "J8-16-day-closed-en-s1.png",
+  "J8-17-day-closed-details-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "NAV-17-reports-bridge-week-en-s1.png",
+   "quote": "Supplier payments settle what you owed. They are not in profit.",
+   "what": "The logic that supplier payments are excluded from profit is correct, but the visual placement of this text is poor.",
+   "severity": 3
+  },
+  {
+   "file": "NAV-03-past-days-scrolled-en-s1.png",
+   "quote": "Money out ₹3,220.00 = cash purchases ₹3,000.00 + cash expenses ₹220.00",
+   "what": "The 'cash supplier payments' part is missing from the Money Out breakdown on this screen.",
+   "severity": 4
+  },
+  {
+   "file": "NAV-03-past-days-scrolled-en-s1.png",
+   "quote": "Over by ₹20.00 · left unexplained",
+   "what": "The 'Over by' indicator is present, but the text is too small and blurry to be legible at this scale.",
+   "severity": 3
+  },
+  {
+   "file": "J8-17-day-closed-details-en-s1.png",
+   "quote": "Takes it off the cash you should have.",
+   "what": "The copy for the adjustment entry is clear, but the visual weight of the -₹50.00 figure is inconsistent with other line items.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 21.8,
+  "prompt_tokens": 7324,
+  "output_tokens": 320
+ }
+}

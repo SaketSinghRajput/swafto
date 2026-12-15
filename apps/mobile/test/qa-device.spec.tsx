@@ -104,13 +104,17 @@ describe('QA-03 - more than is owed is asked about, then kept as an advance', ()
     expect(s.state.advanceConfirm).toBeNull();
   });
 
-  it('paying a supplier more than is owed asks the same way', () => {
+  it('paying a supplier more than is owed is NOT held - the saved line states the excess (WP-S2, J6-06)', () => {
     const s = book([row('p1', 'purchase', 'udhar', 10000, supplier.id)]);
     s.openSection('party_payment');
     s.chooseEntryParty(supplier.id);
     type(s, '150');
-    expect(s.commit(pay)).toBeNull();
-    expect(s.state.advanceConfirm).toEqual({ extra: 5000 });
+    const saved = s.commit(pay);
+    expect(saved).not.toBeNull();
+    expect(saved?.amount).toBe(15000);
+    expect(s.state.advanceConfirm).toBeNull();
+    // What was owed BEFORE the payment, kept for the sentence.
+    expect(s.state.lastSavedOwedBefore).toBe(10000);
   });
 
   it('a change to the amount drops the question, so a yes never matches a different figure', () => {

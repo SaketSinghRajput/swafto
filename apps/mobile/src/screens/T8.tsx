@@ -10,7 +10,7 @@
  * THE HEADLINE IS P7, WHAT THE SHOP IS OWED. The figure a shopkeeper opens this
  * screen to change.
  */
-import { EntryForm, type CommitOption } from '../components/EntryForm.tsx';
+import { EntryForm, type CancelControls, type CommitOption } from '../components/EntryForm.tsx';
 import type { LoadStatus } from '../components/Shell.tsx';
 import type { Mode as DisplayMode } from '../theme/tokens.ts';
 import type { RenderLanguage } from '../i18n/strings.ts';
@@ -48,16 +48,23 @@ export interface FormBProps {
   readonly entryPartyId?: string | null;
   /** USABILITY item 6: the entry this form just saved - said, and shown first. */
   readonly savedId?: string | null;
+  /** Round 7b: after a save the footer is Done / Add another. */
+  readonly onDone?: () => void;
+  readonly onAddAnother?: () => void;
+  /** What the saved entry's party was owed BEFORE it, for the saved line. */
+  readonly savedOwedBefore?: Paise | null;
   readonly pickingParty?: boolean;
   readonly onOpenPartyPicker?: () => void;
   readonly onChooseParty?: (partyId: string) => void;
   readonly onCancelPartyPicker?: () => void;
   /** F-10: add a party from inside the picker. */
   readonly newParty?: NewPartyControls | undefined;
-  readonly selectedCommit?: number;
+  readonly selectedCommit?: number | null;
   readonly onSelectCommit?: (index: number) => void;
   /** Explicit `| undefined`: the project runs `exactOptionalPropertyTypes`. */
   readonly onBack?: (() => void) | undefined;
+  /** Cancel this entry: the session's half (EntryForm's CancelControls). */
+  readonly cancel?: CancelControls | undefined;
   readonly onRetry?: () => void;
 }
 
@@ -74,6 +81,9 @@ export function FormB({
   onCancelAdvance = () => {},
   entryPartyId = null,
   savedId = null,
+  onDone = () => {},
+  onAddAnother = () => {},
+  savedOwedBefore = null,
   pickingParty = false,
   onOpenPartyPicker = () => {},
   onChooseParty = () => {},
@@ -82,6 +92,7 @@ export function FormB({
   selectedCommit = 0,
   onSelectCommit = () => {},
   onBack,
+  cancel,
   onRetry = () => {},
 }: FormBProps) {
   /*
@@ -91,7 +102,7 @@ export function FormB({
    * and the total beside it is the side of the book that job moves: P8 when
    * paying a supplier, P7 otherwise. Both are engine figures, read on render.
    */
-  const chosen = COMMITS[selectedCommit];
+  const chosen = COMMITS[selectedCommit ?? 0];
   const paying = chosen?.section === 'party_payment';
   const titleKey =
     chosen?.section === 'udhar_collection' ? 't8.title.collect' : paying ? 't8.title.pay' : 't8.title.credit';
@@ -117,6 +128,9 @@ export function FormB({
       onCancelAdvance={onCancelAdvance}
       entryPartyId={entryPartyId}
       savedId={savedId}
+      onDone={onDone}
+      onAddAnother={onAddAnother}
+      savedOwedBefore={savedOwedBefore}
       pickingParty={pickingParty}
       onOpenPartyPicker={onOpenPartyPicker}
       onChooseParty={onChooseParty}
@@ -125,6 +139,7 @@ export function FormB({
       selectedCommit={selectedCommit}
       onSelectCommit={onSelectCommit}
       onBack={onBack}
+      cancel={cancel}
       onRetry={onRetry}
     />
   );

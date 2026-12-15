@@ -1,0 +1,26 @@
+{
+ "issues": {
+  "N10": "RESOLVED",
+  "N11": "PARTLY",
+  "N12": "OPEN"
+ },
+ "sus": [
+  4,
+  3,
+  4,
+  2,
+  4,
+  2,
+  3,
+  3,
+  3,
+  2
+ ],
+ "beats_baseline": "yes",
+ "dealbreaker": "J9-06-correction-typed-en-s1.png: 'Amount that was missed'",
+ "_stats": {
+  "secs": 21.9,
+  "prompt_tokens": 8520,
+  "output_tokens": 142
+ }
+}

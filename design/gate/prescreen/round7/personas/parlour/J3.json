@@ -1,0 +1,43 @@
+{
+ "journey": "J3",
+ "images": [
+  "J3-01-upi-typed-en-s1.png",
+  "J3-02-upi-saved-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "UPI button (already selected)",
+ "reason": "J3-01-upi-typed-en-s1.png: 'UPI' is pre-selected, so I just typed 400 and tapped Add.",
+ "quote": "UPI",
+ "file": "J3-01-upi-typed-en-s1.png",
+ "frictions": [
+  {
+   "file": "J3-01-upi-typed-en-s1.png",
+   "quote": "Type the amount",
+   "what": "Placeholder text is generic and doesn't specify UPI context.",
+   "severity": 1
+  },
+  {
+   "file": "J3-02-upi-saved-en-s1.png",
+   "quote": "Saved ₹400.00 (UPI, not in the drawer).",
+   "what": "Confirmation is clear but shows UPI explicitly; good for audit.",
+   "severity": 0
+  },
+  {
+   "file": "J3-02-upi-saved-en-s1.png",
+   "quote": "Undo this entry",
+   "what": "Undo option is visible immediately after save — helpful if I mess up.",
+   "severity": 0
+  },
+  {
+   "file": "J3-02-upi-saved-en-s1.png",
+   "quote": "Choose Cash or UPI",
+   "what": "Prompt to re-enter payment mode is redundant since I already chose UPI.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 30.4,
+  "prompt_tokens": 5224,
+  "output_tokens": 368
+ }
+}

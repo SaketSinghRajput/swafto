@@ -141,10 +141,9 @@ const typeOn = (h: Host, digits: string) => {
 const codeFor = (s: Server, phone = PHONE) => s.sms.forPhone('+91' + phone).at(-1)!.variables[0]!;
 const wrongFor = (s: Server, phone = PHONE) => (codeFor(s, phone) === '000000' ? '111111' : '000000');
 
-/** Splash -> language -> consent -> phone -> code sent. Leaves him on A4. */
+/** Language-first splash -> consent -> phone -> code sent. Leaves him on A4. */
 async function toCode(h: Host, phone = PHONE) {
-  tap(h, 'a1');
-  tap(h, 'a2-or');
+  tap(h, 'a1-or');
   tap(h, 'x0-agree');
   typeOn(h, phone);
   tap(h, 'a3-send');
@@ -170,15 +169,13 @@ describe('a new install signs in through the A-series, in the reference order', 
     s = server();
   });
 
-  it('A1 -> A2 -> X0 -> A3 -> A4 -> X1 -> T1, with consent carried on verify', async () => {
+  it('A1 (language) -> X0 -> A3 -> A4 -> X1 -> T1, with consent carried on verify', async () => {
     const { doFetch } = cable(s);
     const h = boot(s, doFetch);
     expect(h.session.state.screen).toBe('A1');
 
-    tap(h, 'a1');
-    expect(h.session.state.screen).toBe('A2');
-
-    tap(h, 'a2-or');
+    // A1 is the language-first splash (WP-S1, J1-01): choosing a language on it is the whole of the old A1 + A2.
+    tap(h, 'a1-or');
     // CONSENT AFTER LANGUAGE: X0 is read in the language he just chose.
     expect(h.session.state.screen).toBe('X0');
     expect(h.session.state.language).toBe('or');
@@ -321,8 +318,7 @@ describe('every failure is a screen state, and none of them is a sign-in', () =>
   it('no signal on "Send code" stays on A3 and says so - nothing is claimed sent', async () => {
     const { doFetch, net } = cable(s);
     const h = boot(s, doFetch);
-    tap(h, 'a1');
-    tap(h, 'a2-en');
+    tap(h, 'a1-en');
     tap(h, 'x0-agree');
     typeOn(h, PHONE);
     net.up = false;

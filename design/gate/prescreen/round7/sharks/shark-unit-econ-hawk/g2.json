@@ -1,0 +1,39 @@
+{
+ "images": [
+  "J6-04-supplier-bought-saved-en-s1.png",
+  "J6-06-supplier-paid-owed-en-s1.png",
+  "J6-07-supplier-paid-excess-en-s1.png",
+  "NAV-19-ledger-suppliers-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "J6-06-supplier-paid-owed-en-s1.png",
+   "quote": "Saved ₹300.00. Settles ₹300.00 of the ₹600.00 you owe Mahesh Traders.",
+   "what": "The copy is correct for a partial payment, but it hides the fact that this is a cash transaction against an existing credit balance. The user pays ₹300 cash to clear part of the ₹600 debt. The copy says 'Settles', which implies the debt was settled by the payment amount, not that the payment *settled* part of the debt.",
+   "severity": 4
+  },
+  {
+   "file": "J6-07-supplier-paid-excess-en-s1.png",
+   "quote": "Saved ₹900.00. Settles ₹600.00 of the ₹600.00 you owe Mahesh Traders, and an advance of ₹300.00.",
+   "what": "The copy is correct for a partial payment with excess, but it hides the fact that this is a cash transaction against an existing credit balance. The user pays ₹900 cash to clear the ₹600 debt and keep ₹300 as an advance. The copy says 'Settles', which implies the debt was settled by the payment amount, not that the payment *settled* part of the debt.",
+   "severity": 4
+  },
+  {
+   "file": "J6-04-supplier-bought-saved-en-s1.png",
+   "quote": "Saved ₹200.00.",
+   "what": "The copy is correct for a new purchase, but it hides the fact that this is a cash transaction against an existing credit balance. The user pays ₹200 cash to clear part of the ₹600 debt. The copy says 'Saved', which implies savings were made, not that a payment was made.",
+   "severity": 4
+  },
+  {
+   "file": "NAV-19-ledger-suppliers-en-s1.png",
+   "quote": "Mahesh Traders You owe ₹600.00",
+   "what": "The copy is correct for an existing credit balance, but it hides the fact that this is a cash transaction against an existing credit balance. The user pays ₹200 cash to clear part of the ₹600 debt. The copy says 'Saved', which implies savings were made, not that a payment was made.",
+   "severity": 4
+  }
+ ],
+ "_stats": {
+  "secs": 29.2,
+  "prompt_tokens": 7303,
+  "output_tokens": 553
+ }
+}

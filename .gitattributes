@@ -26,3 +26,11 @@
 # either way - this just keeps the checkout itself stable.
 INJECTIONS/*.md text eol=lf
 INJECTIONS/injections.lock text eol=lf
+
+# Generated files are compared byte-for-byte by tools/check-generated.mjs against
+# what the generator writes (LF). With core.autocrlf=true a checkout turned them
+# CRLF and check:generated failed on files nobody had touched. Pin them to LF.
+packages/formula-engine/vectors.json text eol=lf
+packages/formula-engine/rejects.json text eol=lf
+packages/schema/migrations/*.sql text eol=lf
+docs/handover/DATA-SAFETY.md text eol=lf

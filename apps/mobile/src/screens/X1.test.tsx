@@ -20,6 +20,7 @@ import { undersizedTargets, undersizedText, failingContrast } from '../../test/a
 import { CHROME_FONT_SCALE_CAP, TOUCH_TARGET_MIN_DP } from '@swafto/values';
 import { ADVERSARIAL_SHOP, canonicalInput, CANONICAL_DATE } from '@swafto/fixtures';
 import { phrase, type Language } from '../i18n/strings.ts';
+import { DAY_START_CHOICES } from '../store/index.ts';
 
 /** `byTestId` throws when a node is absent, so absence needs its own reading. */
 const testIDs = (tree: Node): string[] =>
@@ -27,12 +28,6 @@ const testIDs = (tree: Node): string[] =>
     .map((n) => String(n.props?.testID ?? ''))
     .filter(Boolean);
 
-/** The three autonyms, repeated here on purpose - see the test that uses them. */
-const AUTONYMS: Readonly<Record<Language, string>> = {
-  en: 'English',
-  hi: 'हिन्दी',
-  or: 'ଓଡ଼ିଆ',
-};
 
 describe('X1 renders all four states', () => {
   it('loading', () => {
@@ -68,7 +63,7 @@ describe('FOUR QUESTIONS, NO MORE - the constraint, as an assertion', () => {
       'x1-q4',
     ]);
     expect(text(byTestId(tree, 'x1-q1-label'))).toBe('1 · ' + phrase('x1.shopName', 'en'));
-    expect(text(byTestId(tree, 'x1-q2-label'))).toBe('2 · ' + phrase('x1.language', 'en'));
+    expect(text(byTestId(tree, 'x1-q2-label'))).toBe('2 · ' + phrase('x1.dayStart', 'en'));
     expect(text(byTestId(tree, 'x1-q3-label'))).toBe('3 · ' + phrase('s3.display', 'en'));
     expect(text(byTestId(tree, 'x1-q4-label'))).toBe('4 · ' + phrase('x1.cashNow', 'en'));
   });
@@ -121,46 +116,43 @@ describe('question 1 - the shop name, typed and never guessed', () => {
   });
 });
 
-describe('question 2 - language, each one written in its own script', () => {
-  it('all three autonyms render whatever the app is currently showing, Odia first', () => {
-    for (const rendered of ['en', 'hi', 'or'] as readonly Language[]) {
-      const tree = render(<Onboarding language={rendered} />);
-      for (const [key, autonym] of Object.entries(AUTONYMS)) {
-        expect(text(byTestId(tree, 'x1-language-' + key)), rendered + '/' + key).toBe(autonym);
-      }
-      const order = testIDs(tree).filter(
-        (id) => id.startsWith('x1-language-') && id !== 'x1-language-help',
-      );
-      expect(order).toEqual(['x1-language-or', 'x1-language-hi', 'x1-language-en']);
-    }
+describe('question 2 - the business day (J1-10..12), midnight unless he changes it', () => {
+  it('defaults to midnight, and says what is in force and that it can be changed later', () => {
+    const tree = render(<Onboarding />);
+    expect(text(byTestId(tree, 'x1-day-value'))).toContain('00:00');
+    expect(text(byTestId(tree, 'x1-day-help'))).toBe(phrase('x1.dayStartHelp', 'en'));
+    expect(testIDs(tree)).not.toContain('x1-day-sheet');
   });
 
-  it('the one in force is selected, filled with the accent the CTA uses, and only it', () => {
-    const tree = render(<Onboarding language="or" />);
-    const on = byTestId(tree, 'x1-language-or');
-    expect(on.props.accessibilityState).toEqual({ selected: true });
-    expect(on.props.style.backgroundColor).toBe(
-      byTestId(tree, 'x1-finish').props.style.backgroundColor,
+  it('shows no "ends at": the day ends when the next begins, and a second time would be invented', () => {
+    expect(text(render(<Onboarding dayStartsAt="04:00" />)).toLowerCase()).not.toContain('ends');
+  });
+
+  it('Change opens the sheet; the sheet lists the store\'s own choices; a choice reports it and closes', () => {
+    const seen: string[] = [];
+    const open: boolean[] = [];
+    const closed = render(<Onboarding onDayStartSheet={(o) => open.push(o)} />);
+    byTestId(closed, 'x1-day-change').props.onPress();
+    expect(open).toEqual([true]);
+
+    const tree = render(
+      <Onboarding dayStartSheetOpen onDayStart={(h) => seen.push(h)} onDayStartSheet={(o) => open.push(o)} />,
     );
-    for (const key of ['en', 'hi']) {
-      expect(byTestId(tree, 'x1-language-' + key).props.accessibilityState, key).toEqual({
-        selected: false,
-      });
-    }
+    const choices = testIDs(tree).filter((id) => id.startsWith('x1-day-choice-'));
+    expect(choices).toEqual(DAY_START_CHOICES.map((h) => 'x1-day-choice-' + h));
+    byTestId(tree, 'x1-day-choice-04:00').props.onPress();
+    expect(seen).toEqual(['04:00']);
+    expect(open).toEqual([true, false]);
   });
 
-  it('says that amounts keep their numerals, in the language shown', () => {
+  it('is clear of the contrast and target floors with the sheet open, in every language and display', () => {
     for (const language of ['en', 'hi', 'or'] as readonly Language[]) {
-      const tree = render(<Onboarding language={language} />);
-      expect(text(byTestId(tree, 'x1-language-help'))).toBe(phrase('x1.languageHelp', language));
+      for (const display of ['comfort', 'focus'] as const) {
+        const tree = render(<Onboarding language={language} display={display} dayStartSheetOpen />);
+        expect(failingContrast(tree), language + '/' + display).toEqual([]);
+        expect(undersizedTargets(tree), language + '/' + display).toEqual([]);
+      }
     }
-  });
-
-  it('a tap reports the language and changes nothing by itself', () => {
-    const chosen: Language[] = [];
-    const tree = render(<Onboarding onLanguage={(l) => chosen.push(l)} />);
-    for (const key of ['en', 'hi', 'or']) byTestId(tree, 'x1-language-' + key).props.onPress();
-    expect(chosen).toEqual(['en', 'hi', 'or']);
   });
 });
 
@@ -359,7 +351,7 @@ describe('X1 accessibility', () => {
 
   it('a choice announces itself as a radio, with its state and a readable label', () => {
     const tree = render(<Onboarding />);
-    for (const id of ['x1-language-or', 'x1-size-focus']) {
+    for (const id of ['x1-size-focus']) {
       const node = byTestId(tree, id);
       expect(node.props.accessibilityRole, id).toBe('radio');
       expect(String(node.props.accessibilityLabel ?? ''), id).not.toBe('');

@@ -1,0 +1,46 @@
+{
+ "journey": "J14",
+ "images": [
+  "X06-fri20-detail-en-s1-part1.png",
+  "X06-fri20-detail-en-s1-part2.png",
+  "NAV-20-day-detail-correction-fri20-en-s1.png",
+  "J9-07-correction-preview-en-s1.png",
+  "NAV-21-day-detail-correction-fri20-posted-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Post a correction (under Purchase · Cash · Biswal Wholesale)",
+ "reason": "NAV-20-day-detail-correction-fri20-en-s1.png: 'Fri 20 Nov stays closed and does not change.'",
+ "quote": "Fri 20 Nov stays closed and does not change.",
+ "file": "NAV-20-day-detail-correction-fri20-en-s1.png",
+ "frictions": [
+  {
+   "file": "X06-fri20-detail-en-s1-part2.png",
+   "quote": "Post a correction",
+   "what": "Correction button visible on closed day entry",
+   "severity": 3
+  },
+  {
+   "file": "NAV-20-day-detail-correction-fri20-en-s1.png",
+   "quote": "Fri 20 Nov stays closed and does not change.",
+   "what": "Correction posted to next day without altering past record",
+   "severity": 3
+  },
+  {
+   "file": "J9-07-correction-preview-en-s1.png",
+   "quote": "Cash by your book on Sun 22 Nov ₹5,850.00 → ₹5,850.00",
+   "what": "Correction shows no cash impact for credit purchase",
+   "severity": 2
+  },
+  {
+   "file": "X06-fri20-detail-en-s1-part2.png",
+   "quote": "Estimate profit -₹1,620.00",
+   "what": "Yesterday's profit remains unchanged after correction",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 41.6,
+  "prompt_tokens": 8599,
+  "output_tokens": 399
+ }
+}

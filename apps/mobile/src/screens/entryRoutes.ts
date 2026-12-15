@@ -75,6 +75,12 @@ export const FORM_C_EXPENSE_COMMITS: readonly CommitOption[] = [
  * was filed as tea money. `parsePurchaseEntry` existed in the engine and T5 and
  * T11 both displayed a purchase total that nothing could ever add to.
  *
+ * WP-S2 (J6-03): THREE CHOICES, CASH, UPI AND ON CREDIT, AND NONE IS PRESELECTED. `other`
+ * is gone from a purchase - a wholesaler is paid in one of those three, and a fourth
+ * mode that is "not in the drawer" and "not owed" left a bill nobody could trace. The
+ * third is called "On credit", the supplier's word for it, not "Udhar", the customer's.
+ * Which segment is live is the session's (null on a fresh tile tap, see `openSection`).
+ *
  * `shop_stock` is absent on purpose: taking goods into stock is what a purchase
  * already is, so the mode would only repeat the section. The reference design
  * drops it here for the same reason.
@@ -82,8 +88,7 @@ export const FORM_C_EXPENSE_COMMITS: readonly CommitOption[] = [
 export const FORM_C_PURCHASE_COMMITS: readonly CommitOption[] = [
   { labelKey: 'formA.mode.cash', section: 'purchase', mode: 'cash' },
   { labelKey: 'formA.mode.upi', section: 'purchase', mode: 'upi' },
-  { labelKey: 't9.mode.other', section: 'purchase', mode: 'other' },
-  { labelKey: 'formA.mode.udhar', section: 'purchase', mode: 'udhar' },
+  { labelKey: 'mode.onCredit', section: 'purchase', mode: 'udhar' },
 ];
 
 /** Form D - the owner taking money out. Outside profit, by D3. */

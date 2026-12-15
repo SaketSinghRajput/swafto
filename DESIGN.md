@@ -11,7 +11,7 @@ Every fact is labelled **STATIC** (read from the source: cheap, complete, blind 
 anything computed at runtime) or **MEASURED** (render and instrument output: expensive,
 partial, and the only thing that tells the truth about a layout).
 
-**40 committed screens, 40 implemented.**
+**43 committed screens, 43 implemented.**
 
 > **No measured data.** `reports/design/measured.json` does not exist, so every MEASURED cell
 > reads `-`. The screen instruments that would produce it are tasks `I-001` through
@@ -52,7 +52,7 @@ partial, and the only thing that tells the truth about a layout).
 | property | STATIC | MEASURED |
 |---|---|---|
 | feature IDs (TRACEABILITY) | P1, P2, P4, P7, P8, OP4, OP6 | - |
-| components composed | ActionGrid, ActionTile, Banner, BottomNav, Card, CashInBox, CollectToday, EmptyNote, ExitSheet, LinkRow, Observation, PartyTotals, PrimaryButton, ProgressCard, Quiet, SectionLabel, Shell, View | - |
+| components composed | ActionGrid, ActionTile, Banner, BottomNav, Card, CashInBox, CollectToday, EmptyNote, ExitSheet, LinkRow, Observation, PartyTotals, PrimaryButton, ProgressCard, Quiet, Shell, View | - |
 | tokens used | **none** | - |
 | keypad | no | - |
 | bottom nav | yes | - |
@@ -162,11 +162,11 @@ partial, and the only thing that tells the truth about a layout).
 | property | STATIC | MEASURED |
 |---|---|---|
 | feature IDs (TRACEABILITY) | IN7, P1, P2, P3 | - |
-| components composed | Keypad, Money, Pressable, PrimaryButton, Row, Shell, Text | - |
+| components composed | Card, DifferenceSentence, Keypad, Money, Pressable, PrimaryButton, Row, Shell, Text, View | - |
 | tokens used | **none** | - |
 | keypad | yes | - |
 | bottom nav | no | - |
-| states | loading [ ] · empty [ ] · error [ ] · loaded [x] | - |
+| states | loading [ ] · empty [x] · error [ ] · loaded [ ] | - |
 | screenshots | canonical [x] · adversarial [x] | - |
 
 **RAW VALUES** — this table should be empty.
@@ -184,7 +184,7 @@ partial, and the only thing that tells the truth about a layout).
 | property | STATIC | MEASURED |
 |---|---|---|
 | feature IDs (TRACEABILITY) | OP1 | - |
-| components composed | Pressable, PrimaryButton, Row, Shell, Text, UpiCheckCard, View | - |
+| components composed | MoneyOutLine, Pressable, Row, Shell, Text, UpiCheckCard, View | - |
 | tokens used | **none** | - |
 | keypad | no | - |
 | bottom nav | no | - |
@@ -228,11 +228,11 @@ partial, and the only thing that tells the truth about a layout).
 | property | STATIC | MEASURED |
 |---|---|---|
 | feature IDs (TRACEABILITY) | P4, P5, P6 | - |
-| components composed | AdjustmentsCard, Card, PrimaryButton, Row, Shell, Text, UpiCheckCard | - |
+| components composed | AdjustmentsCard, Card, Details, MoneyOutLine, PrimaryButton, Row, Shell, Text, UpiCheckCard | - |
 | tokens used | **none** | - |
 | keypad | no | - |
 | bottom nav | no | - |
-| states | loading [ ] · empty [ ] · error [ ] · loaded [x] | - |
+| states | loading [ ] · empty [x] · error [ ] · loaded [x] | - |
 | screenshots | canonical [x] · adversarial [x] | - |
 
 **RAW VALUES** — this table should be empty.
@@ -316,7 +316,7 @@ partial, and the only thing that tells the truth about a layout).
 | property | STATIC | MEASURED |
 |---|---|---|
 | feature IDs (TRACEABILITY) | P3 | - |
-| components composed | Keypad, Money, Pressable, PrimaryButton, Shell, Text, TextInput, View | - |
+| components composed | Keypad, Money, Pressable, PrimaryButton, Sheet, SheetRow, Shell, Text, TextInput, View | - |
 | tokens used | **none** | - |
 | keypad | yes | - |
 | bottom nav | no | - |
@@ -397,6 +397,50 @@ partial, and the only thing that tells the truth about a layout).
 
 *none found statically*
 
+### P7 — (not in the build map)
+
+`apps/mobile/src/screens/P7.tsx`
+
+| property | STATIC | MEASURED |
+|---|---|---|
+| feature IDs (TRACEABILITY) | P8 | - |
+| components composed | Card, PartyPicker, PrimaryButton, Shell, Text, View | - |
+| tokens used | **none** | - |
+| keypad | no | - |
+| bottom nav | no | - |
+| states | loading [ ] · empty [ ] · error [ ] · loaded [ ] | - |
+| screenshots | canonical [x] · adversarial [x] | - |
+
+**RAW VALUES** — this table should be empty.
+
+*none*
+
+**CONTRAST PAIRS THIS SCREEN PRODUCES**
+
+*none found statically*
+
+### T15 — Past day · read-only
+
+`apps/mobile/src/screens/T15.tsx`
+
+| property | STATIC | MEASURED |
+|---|---|---|
+| feature IDs (TRACEABILITY) | - | - |
+| components composed | AdjustmentsCard, Card, Note, ProfitBridgeCard, Row, Shell, UpiCheckCard | - |
+| tokens used | **none** | - |
+| keypad | no | - |
+| bottom nav | no | - |
+| states | loading [ ] · empty [x] · error [ ] · loaded [x] | - |
+| screenshots | canonical [x] · adversarial [x] | - |
+
+**RAW VALUES** — this table should be empty.
+
+*none*
+
+**CONTRAST PAIRS THIS SCREEN PRODUCES**
+
+*none found statically*
+
 ### R1 — Reports · early
 
 `apps/mobile/src/screens/R1.tsx`
@@ -404,7 +448,7 @@ partial, and the only thing that tells the truth about a layout).
 | property | STATIC | MEASURED |
 |---|---|---|
 | feature IDs (TRACEABILITY) | P4, P6, P7, OP2, OP3, OP5, BI1, BI2, BI3, BI4, BI6 | - |
-| components composed | BasicReportCards, BottomNav, Card, Gate, LinkRow, Money, Note, PrimaryButton, Reading, Row, Shell, View | - |
+| components composed | BasicReportCards, BottomNav, Card, Gate, LinkRow, Money, Note, PrimaryButton, Reading, ReportPeriod, Row, Shell, View | - |
 | tokens used | **none** | - |
 | keypad | no | - |
 | bottom nav | yes | - |
@@ -426,7 +470,7 @@ partial, and the only thing that tells the truth about a layout).
 | property | STATIC | MEASURED |
 |---|---|---|
 | feature IDs (TRACEABILITY) | - | - |
-| components composed | Card, Keypad, Money, PrimaryButton, Quiet, Row, Shell, View | - |
+| components composed | BeforeAfter, Card, CheckCard, Keypad, Money, Note, PrimaryButton, Quiet, Row, Shell, View | - |
 | tokens used | **none** | - |
 | keypad | yes | - |
 | bottom nav | no | - |
@@ -448,11 +492,11 @@ partial, and the only thing that tells the truth about a layout).
 | property | STATIC | MEASURED |
 |---|---|---|
 | feature IDs (TRACEABILITY) | - | - |
-| components composed | Keypad, Money, Pressable, PrimaryButton, Shell, Text, View | - |
+| components composed | DifferenceSentence, Keypad, Money, Pressable, PrimaryButton, Shell, Text, View | - |
 | tokens used | **none** | - |
 | keypad | yes | - |
 | bottom nav | no | - |
-| states | loading [ ] · empty [ ] · error [ ] · loaded [x] | - |
+| states | loading [ ] · empty [x] · error [ ] · loaded [x] | - |
 | screenshots | canonical [x] · adversarial [x] | - |
 
 **RAW VALUES** — this table should be empty.
@@ -629,7 +673,7 @@ partial, and the only thing that tells the truth about a layout).
 | keypad | no | - |
 | bottom nav | no | - |
 | states | loading [ ] · empty [x] · error [x] · loaded [x] | - |
-| screenshots | canonical [ ] · adversarial [ ] | - |
+| screenshots | canonical [x] · adversarial [x] | - |
 
 **RAW VALUES** — this table should be empty.
 
@@ -651,7 +695,29 @@ partial, and the only thing that tells the truth about a layout).
 | keypad | no | - |
 | bottom nav | no | - |
 | states | loading [x] · empty [x] · error [x] · loaded [x] | - |
-| screenshots | canonical [ ] · adversarial [ ] | - |
+| screenshots | canonical [x] · adversarial [x] | - |
+
+**RAW VALUES** — this table should be empty.
+
+*none*
+
+**CONTRAST PAIRS THIS SCREEN PRODUCES**
+
+*none found statically*
+
+### X4 — (not in the build map)
+
+`apps/mobile/src/screens/X4.tsx`
+
+| property | STATIC | MEASURED |
+|---|---|---|
+| feature IDs (TRACEABILITY) | - | - |
+| components composed | PrimaryButton, Shell, Text, View | - |
+| tokens used | **none** | - |
+| keypad | no | - |
+| bottom nav | no | - |
+| states | loading [ ] · empty [ ] · error [ ] · loaded [ ] | - |
+| screenshots | canonical [x] · adversarial [x] | - |
 
 **RAW VALUES** — this table should be empty.
 
@@ -668,7 +734,7 @@ partial, and the only thing that tells the truth about a layout).
 | property | STATIC | MEASURED |
 |---|---|---|
 | feature IDs (TRACEABILITY) | - | - |
-| components composed | Banner, PrimaryButton, Shell, Switch, Text, View | - |
+| components composed | Banner, LinkRow, PrimaryButton, Shell, Switch, Text, View | - |
 | tokens used | CONSENT_PURPOSES | - |
 | keypad | no | - |
 | bottom nav | no | - |
@@ -690,7 +756,7 @@ partial, and the only thing that tells the truth about a layout).
 | property | STATIC | MEASURED |
 |---|---|---|
 | feature IDs (TRACEABILITY) | - | - |
-| components composed | Card, LinkRow, Shell, Text | - |
+| components composed | Card, LinkRow, PrimaryButton, Sheet, Shell, Text | - |
 | tokens used | **none** | - |
 | keypad | no | - |
 | bottom nav | no | - |
@@ -844,9 +910,9 @@ partial, and the only thing that tells the truth about a layout).
 | property | STATIC | MEASURED |
 |---|---|---|
 | feature IDs (TRACEABILITY) | - | - |
-| components composed | Card, Money, PrimaryButton, Shell, Text, View | - |
+| components composed | Card, Keypad, Money, PrimaryButton, Shell, Text, View | - |
 | tokens used | **none** | - |
-| keypad | no | - |
+| keypad | yes | - |
 | bottom nav | no | - |
 | states | loading [ ] · empty [x] · error [x] · loaded [x] | - |
 | screenshots | canonical [x] · adversarial [x] | - |
@@ -913,29 +979,33 @@ partial, and the only thing that tells the truth about a layout).
 | `Avatar` | apps/mobile/src/components/Avatar.tsx | P1 | 0 | 0 |
 | `Banner` | apps/mobile/src/components/Banner.tsx | T1, S13, S14, X0 | 0 | 0 |
 | `DUES` | apps/mobile/src/components/BasicReports.tsx | **nothing** | 0 | 0 |
-| `PrimaryButton` | apps/mobile/src/components/Button.tsx | T1, T5, T11, T12, T13, T14, T6, T2, T3, X1, P2, R1, T16, T19, M1, C1, S9, I1, S11, P6, S13, S14, X0, S7, S8, T18, S10 | 0 | 0 |
-| `UpiCheckCard` | apps/mobile/src/components/DayFacts.tsx | T5, T12, T13, T14 | 0 | 0 |
+| `PrimaryButton` | apps/mobile/src/components/Button.tsx | T1, T5, T11, T13, T14, T6, T2, T3, X1, P2, P7, R1, T16, T19, M1, C1, S9, I1, S11, P6, S13, S14, X4, X0, S1, S7, S8, T18, S10 | 0 | 0 |
+| `UpiCheckCard` | apps/mobile/src/components/DayFacts.tsx | T5, T12, T13, T14, T15 | 0 | 0 |
 | `ProgressRing` | apps/mobile/src/components/DayParts.tsx | T5 | 0 | 0 |
+| `MoneyOutLine` | apps/mobile/src/components/DayReview.tsx | T12, T14 | 0 | 0 |
 | `EntryForm` | apps/mobile/src/components/EntryForm.tsx | T7, T8, T9, T10 | 0 | 0 |
 | `TopItemsCard` | apps/mobile/src/components/ItemCards.tsx | **nothing** | 0 | 0 |
-| `Keypad` | apps/mobile/src/components/Keypad.tsx | T11, T6, X1, T16, T19, I1, P6, T18 | 0 | 0 |
+| `Keypad` | apps/mobile/src/components/Keypad.tsx | T11, T6, X1, T16, T19, I1, P6, S8, T18 | 0 | 0 |
 | `Money` | apps/mobile/src/components/Money.tsx | T5, T11, T13, T6, T2, T3, X1, P1, R1, T16, T19, M1, I1, P6, S8, T18, S10 | 0 | 0 |
 | `PartyDetail` | apps/mobile/src/components/PartyDetail.tsx | P2, P3 | 0 | 0 |
-| `PartyPicker` | apps/mobile/src/components/PartyPicker.tsx | T18 | 0 | 0 |
+| `PartyPicker` | apps/mobile/src/components/PartyPicker.tsx | P7, T18 | 0 | 0 |
+| `ProfitBridgeCard` | apps/mobile/src/components/PeriodReport.tsx | T15 | 0 | 0 |
 | `Reading` | apps/mobile/src/components/ReportParts.tsx | R1, M1 | 0 | 0 |
-| `Sheet` | apps/mobile/src/components/Sheet.tsx | S14 | 0 | 0 |
-| `Shell` | apps/mobile/src/components/Shell.tsx | T1, T5, T11, T12, T13, T14, T6, T2, T3, X1, P1, R1, T16, T19, M1, C1, S9, I1, S11, P6, S12, S13, S14, X0, S1, S2, S3, S4, S5, S6, S7, S8, T18, S10 | 0 | 0 |
+| `SavedLine` | apps/mobile/src/components/SavedLine.tsx | **nothing** | 0 | 0 |
+| `Sheet` | apps/mobile/src/components/Sheet.tsx | X1, S14, S1 | 0 | 0 |
+| `Shell` | apps/mobile/src/components/Shell.tsx | T1, T5, T11, T12, T13, T14, T6, T2, T3, X1, P1, P7, T15, R1, T16, T19, M1, C1, S9, I1, S11, P6, S12, S13, S14, X4, X0, S1, S2, S3, S4, S5, S6, S7, S8, T18, S10 | 0 | 0 |
 | `SKELETON` | apps/mobile/src/components/States.tsx | **nothing** | 0 | 0 |
 | `Switch` | apps/mobile/src/components/Switch.tsx | X0 | 0 | 0 |
 | `TextSizePicker` | apps/mobile/src/components/TextSizePicker.tsx | S3 | 0 | 0 |
+| `CUSTOM` | apps/mobile/src/components/bridge.ts | **nothing** | 0 | 0 |
+| `components/cashOutcome.ts` | apps/mobile/src/components/cashOutcome.ts | **nothing** | 0 | 0 |
 
 **USED ONCE** — built as shared, used by a single screen. Not necessarily wrong, but a
 component with one caller is usually a screen section that got promoted for no reason.
 
 - `Avatar` — only P1
 - `ProgressRing` — only T5
-- `PartyPicker` — only T18
-- `Sheet` — only S14
+- `ProfitBridgeCard` — only T15
 - `Switch` — only X0
 - `TextSizePicker` — only S3
 
@@ -943,9 +1013,8 @@ component with one caller is usually a screen section that got promoted for no r
 component.
 
 - `EntryForm` in T7, T8, T9, T10
-- `Keypad > Money > Pressable > PrimaryButton > Shell > Text > View` in T6, T19
 - `Card > PrimaryButton > Shell > Text > View` in S11, S7
-- `Card > LinkRow > Shell > Text` in S12, S1, S4
+- `Card > LinkRow > Shell > Text` in S12, S4
 
 ---
 
@@ -963,8 +1032,9 @@ component.
 | token | references |
 |---|---|
 | `OTP_TTL_SECONDS` | 5 |
-| `OTP_DIGITS` | 8 |
-| `OTP_LIMITS` | 4 |
+| `OTP_DIGITS` | 5 |
+| `INVITE_CODE_DIGITS` | 3 |
+| `OTP_LIMITS` | 5 |
 | `DELETION_GRACE_DAYS` | 3 |
 | `MAX_ENTRY_PAISE` | 3 |
 | `EXPORT_DISCLAIMER` | 2 |
@@ -1040,6 +1110,7 @@ gets disabled.
 | P2 displays P7 | TRACEABILITY.md | the component never references it | apps/mobile/src/screens/P2.tsx | REPORTED |
 | P3 displays P8 | TRACEABILITY.md | the component never references it | apps/mobile/src/screens/P3.tsx | REPORTED |
 | P3 displays OP4 | TRACEABILITY.md | the component never references it | apps/mobile/src/screens/P3.tsx | REPORTED |
+| P7 displays P8 | TRACEABILITY.md | the component never references it | apps/mobile/src/screens/P7.tsx | REPORTED |
 | R1 displays OP2 | TRACEABILITY.md | the component never references it | apps/mobile/src/screens/R1.tsx | REPORTED |
 | R1 displays OP3 | TRACEABILITY.md | the component never references it | apps/mobile/src/screens/R1.tsx | REPORTED |
 | R1 displays OP5 | TRACEABILITY.md | the component never references it | apps/mobile/src/screens/R1.tsx | REPORTED |

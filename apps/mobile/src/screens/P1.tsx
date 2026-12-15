@@ -39,7 +39,7 @@ import {
   type LoadStatus,
 } from '../components/Shell.tsx';
 import { tokens, type Mode as DisplayMode } from '../theme/tokens.ts';
-import { strings, type RenderLanguage, type Strings } from '../i18n/strings.ts';
+import { strings, type RenderLanguage, type StringKey, type Strings } from '../i18n/strings.ts';
 import type { Store } from '../store/index.ts';
 import { subtract, type Party, type Paise } from '@swafto/formula-engine';
 import { Money } from '../components/Money.tsx';
@@ -102,8 +102,8 @@ export function PartiesList({
       .map((p) => ({ party: p, balance: store.partyBalance(p.id) }))
       .sort((x, y) => (x.balance === y.balance ? 0 : x.balance > y.balance ? -1 : 1));
 
-  const partyRows = (group: readonly Party[], prefix: string, kind: 'customer' | 'supplier') =>
-    byOwed(group).map(({ party: p, balance }) => (
+  const partyRows = (rows: ReturnType<typeof byOwed>, prefix: string, kind: 'customer' | 'supplier') =>
+    rows.map(({ party: p, balance }) => (
       <PartyRow
         key={p.id}
         testID={prefix + p.id}
@@ -117,6 +117,39 @@ export function PartiesList({
         onPress={() => onOpenParty(p.id)}
       />
     ));
+
+  /*
+   * NAV-19: THE HEADING SAYS WHICH WAY THE MONEY IS OWED - "Customers who owe
+   * you", "Suppliers you owe" - so it must be true of every row under it. A
+   * party settled or in advance is still listed (the list stays complete), in a
+   * group of its own under the plain heading, after the ones owing.
+   */
+  const group = (
+    members: readonly Party[],
+    testID: string,
+    prefix: string,
+    kind: 'customer' | 'supplier',
+    owingKey: StringKey,
+    restKey: StringKey,
+  ) => {
+    const rows = byOwed(members);
+    const owing = rows.filter((r) => r.balance > 0);
+    const rest = rows.filter((r) => r.balance <= 0);
+    return (
+      <>
+        {owing.length === 0 ? null : (
+          <Card testID={testID} display={display} title={s(owingKey)}>
+            {partyRows(owing, prefix, kind)}
+          </Card>
+        )}
+        {rest.length === 0 ? null : (
+          <Card testID={testID + '-rest'} display={display} title={s(restKey)}>
+            {partyRows(rest, prefix, kind)}
+          </Card>
+        )}
+      </>
+    );
+  };
 
   return (
     <Shell
@@ -147,35 +180,35 @@ export function PartiesList({
         the bar shows the one figure the screen is about, and this card is the
         PAIR, which is what makes either of them mean anything.
       */}
+      {/*
+        LIVE DEMO S3-6: BELOW ZERO IS AN ADVANCE, SAID IN WORDS. "You owe
+        suppliers -₹300.00" sat beside Today's "Advance ₹300.00" for the same
+        payment. The figure is the same engine figure; only the words and the
+        sign change, as Today and the entry forms already do (QA-03).
+      */}
       <Card testID="p1-totals" display={display} title={s('p1.shopTotals')}>
         <Row
           testID="p1-to-collect"
-          label={s('p1.toCollect')}
-          amount={primary.p7CreditOutstanding.value}
+          label={s(primary.p7CreditOutstanding.value < 0 ? 'p1.advanceFromCustomers' : 'p1.toCollect')}
+          amount={unsigned(primary.p7CreditOutstanding.value)}
           display={display}
         />
         <Row
           testID="p1-you-owe"
-          label={s('p1.youOwe')}
-          amount={primary.p8SupplierOutstanding.value}
+          label={s(primary.p8SupplierOutstanding.value < 0 ? 'p1.advanceToSuppliers' : 'p1.youOwe')}
+          amount={unsigned(primary.p8SupplierOutstanding.value)}
           display={display}
         />
       </Card>
 
-      {customers.length === 0 ? null : (
-        <Card testID="p1-customers" display={display} title={s('p1.customers')}>
-          {partyRows(customers, 'p1-customer-', 'customer')}
-        </Card>
-      )}
-
-      {suppliers.length === 0 ? null : (
-        <Card testID="p1-suppliers" display={display} title={s('p1.suppliers')}>
-          {partyRows(suppliers, 'p1-supplier-', 'supplier')}
-        </Card>
-      )}
+      {group(customers, 'p1-customers', 'p1-customer-', 'customer', 's4.p1.customers', 'p1.customers')}
+      {group(suppliers, 'p1-suppliers', 'p1-supplier-', 'supplier', 's4.p1.suppliers', 'p1.suppliers')}
     </Shell>
   );
 }
+
+/** A balance below zero, as the size of the advance: the words carry the direction. */
+const unsigned = (amount: Paise): Paise => (amount < 0 ? subtract(0, amount) : amount);
 
 /**
  * ONE PERSON IN THE BOOK: the name large, what is owed larger, and today's
@@ -283,11 +316,22 @@ function PartyRow({
           {s(balanceWord(kind, balance))}
         </Text>
         {/* QA-03: below zero is an advance, said in words above - the figure is its size. */}
+        {/*
+          `heading`, NOT `figure`, MEASURED (check:layout, 2026-11-20, with the
+          shipped face actually loaded). Money grows without a cap, and a lakh
+          balance at `figure` in Focus at font 2.0 is 322px - wider than the
+          308px a card row has on a 360dp screen, so it ran out of the row on
+          Linux and sat 1px from failing on Windows. A figure has no break
+          opportunity; the only honest room is a step down the type scale.
+          `heading` is still larger than the name and today's change, so the
+          balance stays the biggest thing in the row (USABILITY item 5), and the
+          same figure now has about 30px to spare.
+        */}
         <Money
           testID={testID + '-balance'}
           amount={balance < 0 ? subtract(0, balance) : balance}
           mode={display}
-          size="figure"
+          size="heading"
         />
       </View>
     </Pressable>

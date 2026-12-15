@@ -21,7 +21,10 @@ import { describe, it, expect } from 'vitest';
 import { memoryRepo } from '../src/db/memory.ts';
 import { pgRepo } from '../src/db/postgres.ts';
 import { WriteRefused, type Repo } from '../src/db/port.ts';
-import { migrationUp } from '@swafto/schema';
+import { allMigrationsUp } from '@swafto/schema';
+import { buildApp } from '../src/app.ts';
+import { mintToken } from '../src/auth/tokens.ts';
+import { testDeps, KEY, T0 } from './_deps.ts';
 import type { Entry, IsoDate, Party } from '@swafto/formula-engine';
 
 const URL = process.env.DATABASE_URL ?? 'postgres://postgres:postgres@localhost:55432/swafto_test';
@@ -71,7 +74,8 @@ try {
   await c.query('DROP SCHEMA IF EXISTS equivalence CASCADE');
   await c.query('CREATE SCHEMA equivalence');
   await c.query('SET search_path TO equivalence');
-  for (const s of migrationUp('postgres')) await c.query(s);
+  // Every migration, not 0001 alone: the repository now writes `entries.cancels_entry_id` (migration 0006).
+  for (const s of allMigrationsUp('postgres')) await c.query(s);
   client = c;
   reachable = true;
 } catch (e) {
@@ -167,6 +171,48 @@ function contract(label: string, make: () => Repo, enabled: () => boolean, n: st
       expect(rows[0]!.amount).toBe(45000);
       expect(Number.isInteger(rows[0]!.amount)).toBe(true);
       expect(rows[0]!.dayId).toBe(DATE);
+    });
+
+    maybe()('D4: pullPage pages one shop rows identically on both engines, and never reads another shop', async () => {
+      const repo = make();
+      const mine = await seed(repo, n + 'ba1');
+      const theirs = await seed(repo, n + 'ba2');
+      for (const k of ['a', 'b', 'c']) await repo.appendEntry(mine.shopId, entry('d4-' + n + k, 100, { createdAt: NOW }));
+      await repo.appendEntry(theirs.shopId, entry('d4-' + n + 'z', 999));
+      const seen: string[] = [];
+      let after: string | null = null;
+      let pages = 0;
+      do {
+        const p: { rows: readonly unknown[]; next: string | null } = await repo.pullPage(mine.shopId, 'entries', after, 2);
+        expect(p.rows.length).toBeLessThanOrEqual(2);
+        seen.push(...p.rows.map((r) => (r as { id: string }).id));
+        after = p.next;
+        pages += 1;
+      } while (after !== null);
+      expect(pages).toBe(2);
+      expect(seen).toEqual(['a', 'b', 'c'].map((k) => uuid('d4-' + n + k)));
+      const days = await repo.pullPage(mine.shopId, 'days', null, 10);
+      expect(days.rows).toEqual([expect.objectContaining({ date: DATE, startsAt: '00:00', openingCash: 100000 })]);
+      expect((days.rows[0] as Record<string, unknown>).countedCash).toBeUndefined();
+    });
+
+    maybe()('D4: a well-formed but impossible timestamp cursor is a 400 with no rows, on both engines', async () => {
+      const repo = make();
+      const { shopId, userId } = await seed(repo, n + 'd3');
+      const device = '33333333-3333-4333-8333-' + (n + 'd3').padStart(12, '0');
+      await repo.registerDevice({ id: device, userId, shopId, platform: 'android', createdAt: NOW, lastSeenAt: NOW, revokedAt: null });
+      await repo.appendEntry(shopId, entry('d3-' + n, 100));
+      const app = buildApp(testDeps({ repo, shopLimits: { push: false, read: false } }));
+      const tok = mintToken(KEY, { sub: userId, shop: shopId, dev: device, typ: 'access', nowSeconds: Math.floor(Date.parse(T0) / 1000), ttlSeconds: 86_400 });
+      const pull = (after: string) =>
+        app.inject({ method: 'GET', url: '/v1/sync/pull?kind=entries&after=' + encodeURIComponent(after), headers: { authorization: 'Bearer ' + tok } });
+      const id = '|' + uuid('d3-' + n);
+      for (const ts of ['9999-99-99T99:99:99.000Z', '2026-02-30T00:00:00.000Z', '2026-07-15T24:61:00.000Z']) {
+        const res = await pull(ts + id);
+        expect(res.statusCode, ts).toBe(400);
+        expect(JSON.parse(res.body).rows, ts).toBeUndefined();
+      }
+      expect((await pull(NOW + id)).statusCode).toBe(200); // a real one still works
     });
 
     maybe()('the same entry twice is not an error and not a second row', async () => {
@@ -396,6 +442,19 @@ function contract(label: string, make: () => Repo, enabled: () => boolean, n: st
       await repo.purgeShop(shopId, '2026-08-15T09:00:00.000Z');
       await repo.cancelDeletion(shopId);
       expect((await repo.findShop(shopId))?.deletedAt).toBe('2026-08-15T09:00:00.000Z');
+    });
+
+    maybe()('F1 · findUserOfShop finds the session user of its own shop, and nothing across shops', async () => {
+      const repo = make();
+      const mine = await seed(repo, 'fc' + n);
+      const other = await seed(repo, 'fd' + n);
+      const userId = (s: string) => '22222222-2222-4222-8222-' + s.padStart(12, '0');
+      const found = await repo.findUserOfShop(mine.shopId, userId('fc' + n));
+      expect(found?.shopId).toBe(mine.shopId);
+      expect(found?.phone).toBe('+9198765' + ('fc' + n).padStart(5, '0'));
+      // Another shop's user id, asked for under this shop: nothing.
+      expect(await repo.findUserOfShop(mine.shopId, userId('fd' + n))).toBeNull();
+      expect(await repo.findUserOfShop(other.shopId, userId('fc' + n))).toBeNull();
     });
 
     maybe()('only shops whose grace has run out are due, and never twice', async () => {

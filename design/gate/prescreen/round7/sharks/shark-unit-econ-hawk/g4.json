@@ -1,0 +1,39 @@
+{
+ "images": [
+  "NAV-03-past-days-scrolled-en-s1.png",
+  "NAV-17-reports-bridge-week-en-s1.png",
+  "J8-16-day-closed-en-s1.png",
+  "J8-17-day-closed-details-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "NAV-17-reports-bridge-week-en-s1.png",
+   "quote": "Money out ₹6,820.00 = cash purchases ₹3,800.00 + cash expenses ₹1,020.00 + cash supplier payments ₹2,000.00",
+   "what": "The 'Cash Supplier Payments' line is present in the summary but missing from the broken test case (Wed 18 Nov) per item 4's planted defect.",
+   "severity": 3
+  },
+  {
+   "file": "NAV-17-reports-bridge-week-en-s1.png",
+   "quote": "Supplier payments settle what you owed. They are not in profit.",
+   "what": "This explanatory text is present in the summary but absent from the past day rows (e.g., image 1), creating a disconnect between how the user sees 'Cash Supplier Payments' in the summary versus the detail.",
+   "severity": 2
+  },
+  {
+   "file": "J8-16-day-closed-en-s1.png",
+   "quote": "Money out = cash expenses ₹150.00",
+   "what": "Consistent with Item 4, this past day row correctly omits the 'Cash Supplier Payments' breakdown line, confirming the defect is live in the render.",
+   "severity": 2
+  },
+  {
+   "file": "NAV-03-past-days-scrolled-en-s1.png",
+   "quote": "Money out ₹150.00 = cash expenses ₹150.00",
+   "what": "The 'Cash Supplier Payments' breakdown line is missing here as well, confirming the defect applies to past day rows in the reports view.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 23.9,
+  "prompt_tokens": 7299,
+  "output_tokens": 393
+ }
+}

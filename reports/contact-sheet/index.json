@@ -50,6 +50,11 @@
     "file": "reports\\contact-sheet\\X1-unanswered.html"
   },
   {
+    "id": "X1-day-sheet",
+    "caption": "X1 Onboarding - the business-day sheet open (J1-11)",
+    "file": "reports\\contact-sheet\\X1-day-sheet.html"
+  },
+  {
     "id": "P1-canonical",
     "caption": "P1 Parties - canonical shop, English, Comfort",
     "file": "reports\\contact-sheet\\P1-canonical.html"
@@ -78,6 +83,76 @@
     "id": "P3-adversarial",
     "caption": "P3 Supplier detail - adversarial shop, Odia, Comfort",
     "file": "reports\\contact-sheet\\P3-adversarial.html"
+  },
+  {
+    "id": "P7-canonical",
+    "caption": "P7 Supplier - the picker - canonical shop, English, Comfort",
+    "file": "reports\\contact-sheet\\P7-canonical.html"
+  },
+  {
+    "id": "P7-adversarial",
+    "caption": "P7 Supplier - the picker - adversarial shop, Odia, Comfort",
+    "file": "reports\\contact-sheet\\P7-adversarial.html"
+  },
+  {
+    "id": "P7-choice",
+    "caption": "P7 Supplier - chosen, what is owed, Bought or Paid",
+    "file": "reports\\contact-sheet\\P7-choice.html"
+  },
+  {
+    "id": "P7-choice-or",
+    "caption": "P7 Supplier - chosen, Odia, Comfort",
+    "file": "reports\\contact-sheet\\P7-choice-or.html"
+  },
+  {
+    "id": "T15-canonical",
+    "caption": "T15 Earlier day - read-only - canonical shop, English, Comfort",
+    "file": "reports\\contact-sheet\\T15-canonical.html"
+  },
+  {
+    "id": "T15-adversarial",
+    "caption": "T15 Earlier day - read-only - adversarial shop, Odia, Comfort",
+    "file": "reports\\contact-sheet\\T15-adversarial.html"
+  },
+  {
+    "id": "T15-loaded",
+    "caption": "T15 Earlier day - entries listed, English",
+    "file": "reports\\contact-sheet\\T15-loaded.html"
+  },
+  {
+    "id": "T15-loaded-or",
+    "caption": "T15 Earlier day - entries listed, Odia",
+    "file": "reports\\contact-sheet\\T15-loaded-or.html"
+  },
+  {
+    "id": "T15-detail-en",
+    "caption": "T15 Day detail - engine figures, a correction posted, rows offered for correcting - en, comfort",
+    "file": "reports\\contact-sheet\\T15-detail-en.html"
+  },
+  {
+    "id": "T15-detail-or",
+    "caption": "T15 Day detail - engine figures, a correction posted, rows offered for correcting - or, comfort",
+    "file": "reports\\contact-sheet\\T15-detail-or.html"
+  },
+  {
+    "id": "R1-period-day-en",
+    "caption": "R1 Reports - Day chosen: one closed day, its bridge and its line - en, comfort",
+    "file": "reports\\contact-sheet\\R1-period-day-en.html"
+  },
+  {
+    "id": "R1-period-day-or",
+    "caption": "R1 Reports - Day chosen: one closed day, its bridge and its line - or, comfort",
+    "file": "reports\\contact-sheet\\R1-period-day-or.html"
+  },
+  {
+    "id": "R1-period-custom-en",
+    "caption": "R1 Reports - Custom: from and to stepped through closed days, up to 366 - en, comfort",
+    "file": "reports\\contact-sheet\\R1-period-custom-en.html"
+  },
+  {
+    "id": "R1-period-custom-or",
+    "caption": "R1 Reports - Custom: from and to stepped through closed days, up to 366 - or, comfort",
+    "file": "reports\\contact-sheet\\R1-period-custom-or.html"
   },
   {
     "id": "R1-canonical",
@@ -178,6 +253,21 @@
     "id": "S1-adversarial",
     "caption": "S1 Settings - adversarial shop, Odia, Comfort",
     "file": "reports\\contact-sheet\\S1-adversarial.html"
+  },
+  {
+    "id": "S1-lock-sheet-en",
+    "caption": "S1 Settings - the app-lock sheet open (en, comfort)",
+    "file": "reports\\contact-sheet\\S1-lock-sheet-en.html"
+  },
+  {
+    "id": "S1-lock-sheet-od",
+    "caption": "S1 Settings - the app-lock sheet open (or, comfort)",
+    "file": "reports\\contact-sheet\\S1-lock-sheet-od.html"
+  },
+  {
+    "id": "S1-lock-sheet-hi",
+    "caption": "S1 Settings - the app-lock sheet open (hi, comfort)",
+    "file": "reports\\contact-sheet\\S1-lock-sheet-hi.html"
   },
   {
     "id": "S5-canonical",
@@ -435,6 +525,16 @@
     "file": "reports\\contact-sheet\\T1-empty.html"
   },
   {
+    "id": "T1-new-phone-en",
+    "caption": "T1 Today - RTI-7: a new phone signed in to the shop - en, comfort",
+    "file": "reports\\contact-sheet\\T1-new-phone-en.html"
+  },
+  {
+    "id": "T1-new-phone-or",
+    "caption": "T1 Today - RTI-7: a new phone signed in to the shop - or, comfort",
+    "file": "reports\\contact-sheet\\T1-new-phone-or.html"
+  },
+  {
     "id": "T7-canonical",
     "caption": "T7 Form A - canonical shop, English, Comfort",
     "file": "reports\\contact-sheet\\T7-canonical.html"
@@ -505,6 +605,26 @@
     "file": "reports\\contact-sheet\\A3-offline.html"
   },
   {
+    "id": "A3-invite-en",
+    "caption": "A3 Phone number - invite mode: no SMS, \"Next\" - en, comfort",
+    "file": "reports\\contact-sheet\\A3-invite-en.html"
+  },
+  {
+    "id": "A3-invite-or",
+    "caption": "A3 Phone number - invite mode: no SMS, \"Next\" - or, comfort",
+    "file": "reports\\contact-sheet\\A3-invite-or.html"
+  },
+  {
+    "id": "A3-neutral-en",
+    "caption": "A3 Phone number - first run, no reply yet: no digit count - en, comfort",
+    "file": "reports\\contact-sheet\\A3-neutral-en.html"
+  },
+  {
+    "id": "A3-neutral-or",
+    "caption": "A3 Phone number - first run, no reply yet: no digit count - or, comfort",
+    "file": "reports\\contact-sheet\\A3-neutral-or.html"
+  },
+  {
     "id": "A4-canonical",
     "caption": "A4 Enter the code - three digits in - canonical shop, English, Comfort",
     "file": "reports\\contact-sheet\\A4-canonical.html"
@@ -523,6 +643,26 @@
     "id": "A4-offline",
     "caption": "A4 Enter the code - no signal when checking, after two resends",
     "file": "reports\\contact-sheet\\A4-offline.html"
+  },
+  {
+    "id": "A4-invite-en",
+    "caption": "A4 Enter the code - invite mode, eight boxes in two fours, five in - en, comfort",
+    "file": "reports\\contact-sheet\\A4-invite-en.html"
+  },
+  {
+    "id": "A4-invite-or",
+    "caption": "A4 Enter the code - invite mode, eight boxes in two fours, five in - or, comfort",
+    "file": "reports\\contact-sheet\\A4-invite-or.html"
+  },
+  {
+    "id": "A4-invite-full-en",
+    "caption": "A4 Enter the code - invite mode, all eight in, checking - en, comfort",
+    "file": "reports\\contact-sheet\\A4-invite-full-en.html"
+  },
+  {
+    "id": "A4-invite-full-or",
+    "caption": "A4 Enter the code - invite mode, all eight in, checking - or, comfort",
+    "file": "reports\\contact-sheet\\A4-invite-full-or.html"
   },
   {
     "id": "A5-canonical",
@@ -548,6 +688,116 @@
     "id": "A5-no-code",
     "caption": "A5 Code problem - still no code",
     "file": "reports\\contact-sheet\\A5-no-code.html"
+  },
+  {
+    "id": "A5-invite-expired-en",
+    "caption": "A5 Code problem - invite mode, dead: ask SWAFTO, no send button - en, comfort",
+    "file": "reports\\contact-sheet\\A5-invite-expired-en.html"
+  },
+  {
+    "id": "A5-invite-expired-or",
+    "caption": "A5 Code problem - invite mode, dead: ask SWAFTO, no send button - or, comfort",
+    "file": "reports\\contact-sheet\\A5-invite-expired-or.html"
+  },
+  {
+    "id": "A5-invite-locked-en",
+    "caption": "A5 Code problem - invite mode, too many tries, plus the ask line - en, comfort",
+    "file": "reports\\contact-sheet\\A5-invite-locked-en.html"
+  },
+  {
+    "id": "A5-invite-locked-or",
+    "caption": "A5 Code problem - invite mode, too many tries, plus the ask line - or, comfort",
+    "file": "reports\\contact-sheet\\A5-invite-locked-or.html"
+  },
+  {
+    "id": "A5-invite-mismatch-en",
+    "caption": "A5 Code problem - invite mode, does not match (eight digits) - en, comfort",
+    "file": "reports\\contact-sheet\\A5-invite-mismatch-en.html"
+  },
+  {
+    "id": "A5-invite-mismatch-or",
+    "caption": "A5 Code problem - invite mode, does not match (eight digits) - or, comfort",
+    "file": "reports\\contact-sheet\\A5-invite-mismatch-or.html"
+  },
+  {
+    "id": "X4-canonical",
+    "caption": "X4 App lock offer - Turn on or Not now - canonical shop, English, Comfort",
+    "file": "reports\\contact-sheet\\X4-canonical.html"
+  },
+  {
+    "id": "X4-adversarial",
+    "caption": "X4 App lock offer - Turn on or Not now - adversarial shop, Odia, Comfort",
+    "file": "reports\\contact-sheet\\X4-adversarial.html"
+  },
+  {
+    "id": "X4-no-screen-lock-en",
+    "caption": "X4 App lock offer - this phone has no screen lock: the note and Continue - en, comfort",
+    "file": "reports\\contact-sheet\\X4-no-screen-lock-en.html"
+  },
+  {
+    "id": "X4-no-screen-lock-or",
+    "caption": "X4 App lock offer - this phone has no screen lock: the note and Continue - or, comfort",
+    "file": "reports\\contact-sheet\\X4-no-screen-lock-or.html"
+  },
+  {
+    "id": "T7-cancel-confirm-en",
+    "caption": "T7 Sales - \"Cancel this entry?\" naming the line and its figure - en, comfort",
+    "file": "reports\\contact-sheet\\T7-cancel-confirm-en.html"
+  },
+  {
+    "id": "T7-cancel-confirm-or",
+    "caption": "T7 Sales - \"Cancel this entry?\" naming the line and its figure - or, comfort",
+    "file": "reports\\contact-sheet\\T7-cancel-confirm-or.html"
+  },
+  {
+    "id": "T7-cancelled-en",
+    "caption": "T7 Sales - a sale cancelled: struck through, \"cancelled\", and \"Enter it again correctly\" - en, comfort",
+    "file": "reports\\contact-sheet\\T7-cancelled-en.html"
+  },
+  {
+    "id": "T7-cancelled-or",
+    "caption": "T7 Sales - a sale cancelled: struck through, \"cancelled\", and \"Enter it again correctly\" - or, comfort",
+    "file": "reports\\contact-sheet\\T7-cancelled-or.html"
+  },
+  {
+    "id": "T7-cancel-linked-en",
+    "caption": "T7 Sales - a returned sale: \"Cancel the return first\", no cancel button - en, comfort",
+    "file": "reports\\contact-sheet\\T7-cancel-linked-en.html"
+  },
+  {
+    "id": "T7-cancel-linked-or",
+    "caption": "T7 Sales - a returned sale: \"Cancel the return first\", no cancel button - or, comfort",
+    "file": "reports\\contact-sheet\\T7-cancel-linked-or.html"
+  },
+  {
+    "id": "T9-five-modes-en",
+    "caption": "T9 Expense - five modes on two rows, Udhar chosen - en, comfort",
+    "file": "reports\\contact-sheet\\T9-five-modes-en.html"
+  },
+  {
+    "id": "T9-five-modes-or",
+    "caption": "T9 Expense - five modes on two rows, Udhar chosen - or, comfort",
+    "file": "reports\\contact-sheet\\T9-five-modes-or.html"
+  },
+  {
+    "id": "P1-supplier-advance-en",
+    "caption": "P1 Ledger - suppliers paid in advance: \"Advance to suppliers\", no minus - en, comfort",
+    "file": "reports\\contact-sheet\\P1-supplier-advance-en.html"
+  },
+  {
+    "id": "P1-supplier-advance-or",
+    "caption": "P1 Ledger - suppliers paid in advance: \"Advance to suppliers\", no minus - or, comfort",
+    "file": "reports\\contact-sheet\\P1-supplier-advance-or.html"
+  },
+  {
+    "id": "T7-returned-en",
+    "caption": "T7 Sales - a sale returned in full and one in part, each line says so - en, comfort",
+    "file": "reports\\contact-sheet\\T7-returned-en.html"
+  },
+  {
+    "id": "T7-returned-or",
+    "caption": "T7 Sales - a sale returned in full and one in part, each line says so - or, comfort",
+    "file": "reports\\contact-sheet\\T7-returned-or.html"
   },
   {
     "id": "A6-canonical",
@@ -588,6 +838,51 @@
     "id": "A8-saved",
     "caption": "A8 Log out - everything synced",
     "file": "reports\\contact-sheet\\A8-saved.html"
+  },
+  {
+    "id": "A9-canonical",
+    "caption": "A9 Book found - ready to restore - canonical shop, English, Comfort",
+    "file": "reports\\contact-sheet\\A9-canonical.html"
+  },
+  {
+    "id": "A9-adversarial",
+    "caption": "A9 Book found - ready to restore - adversarial shop, Odia, Comfort",
+    "file": "reports\\contact-sheet\\A9-adversarial.html"
+  },
+  {
+    "id": "A9-restoring",
+    "caption": "A9 Book found - restoring",
+    "file": "reports\\contact-sheet\\A9-restoring.html"
+  },
+  {
+    "id": "A9-waiting",
+    "caption": "A9 Book found - server asked to wait",
+    "file": "reports\\contact-sheet\\A9-waiting.html"
+  },
+  {
+    "id": "A9-waiting-unknown",
+    "caption": "A9 Book found - waiting, no seconds given",
+    "file": "reports\\contact-sheet\\A9-waiting-unknown.html"
+  },
+  {
+    "id": "A9-interrupted",
+    "caption": "A9 Book found - did not finish",
+    "file": "reports\\contact-sheet\\A9-interrupted.html"
+  },
+  {
+    "id": "A9-failed",
+    "caption": "A9 Book found - failed",
+    "file": "reports\\contact-sheet\\A9-failed.html"
+  },
+  {
+    "id": "A10-canonical",
+    "caption": "A10 Get help - canonical shop, English, Comfort",
+    "file": "reports\\contact-sheet\\A10-canonical.html"
+  },
+  {
+    "id": "A10-adversarial",
+    "caption": "A10 Get help - adversarial shop, Odia, Comfort",
+    "file": "reports\\contact-sheet\\A10-adversarial.html"
   },
   {
     "id": "T1-named",
@@ -666,8 +961,63 @@
   },
   {
     "id": "T11-folded-hindi",
-    "caption": "T11 Cash check - large text: the pad folded, the working list whole, Hindi",
+    "caption": "T11 Cash check - large text: the pad folded, the count still blind, Hindi",
     "file": "reports\\contact-sheet\\T11-folded-hindi.html"
+  },
+  {
+    "id": "T11-blind-en",
+    "caption": "T11 Cash check - the blind count, English, 1.0",
+    "file": "reports\\contact-sheet\\T11-blind-en.html"
+  },
+  {
+    "id": "T11-saved-short-en",
+    "caption": "T11 Cash check - saved, short by 50.00, English, 1.0",
+    "file": "reports\\contact-sheet\\T11-saved-short-en.html"
+  },
+  {
+    "id": "T11-saved-short-or",
+    "caption": "T11 Cash check - saved, short, Odia, 1.0",
+    "file": "reports\\contact-sheet\\T11-saved-short-or.html"
+  },
+  {
+    "id": "T11-saved-matched-en",
+    "caption": "T11 Cash check - saved, matched, English, 1.0",
+    "file": "reports\\contact-sheet\\T11-saved-matched-en.html"
+  },
+  {
+    "id": "T12-reason-short-en",
+    "caption": "T12 Reason - short by 50.00, typed adjustments, English, 1.0",
+    "file": "reports\\contact-sheet\\T12-reason-short-en.html"
+  },
+  {
+    "id": "T12-reason-over-or",
+    "caption": "T12 Reason - over by 50.00, Odia, 1.0",
+    "file": "reports\\contact-sheet\\T12-reason-over-or.html"
+  },
+  {
+    "id": "T12-review-hi",
+    "caption": "T12 Review - left unexplained, Money out line, Hindi, 1.0",
+    "file": "reports\\contact-sheet\\T12-review-hi.html"
+  },
+  {
+    "id": "T19-count-empty-en",
+    "caption": "T19 Adjustment from the count - the difference above an empty field, English, 1.0",
+    "file": "reports\\contact-sheet\\T19-count-empty-en.html"
+  },
+  {
+    "id": "T19-count-hi",
+    "caption": "T19 Adjustment from the count - over, Hindi, 1.0",
+    "file": "reports\\contact-sheet\\T19-count-hi.html"
+  },
+  {
+    "id": "T14-details-closed-en",
+    "caption": "T14 Day closed - Details closed, Money out with its parts, English, 1.0",
+    "file": "reports\\contact-sheet\\T14-details-closed-en.html"
+  },
+  {
+    "id": "T14-details-open-or",
+    "caption": "T14 Day closed - Details open, arrow turned, Odia, 1.0",
+    "file": "reports\\contact-sheet\\T14-details-open-or.html"
   },
   {
     "id": "P1-hindi",
@@ -678,6 +1028,71 @@
     "id": "T6-back",
     "caption": "T6 Opening cash - with back, nothing typed yet",
     "file": "reports\\contact-sheet\\T6-back.html"
+  },
+  {
+    "id": "T1-stale",
+    "caption": "T1 Today - the book is still open for yesterday: a warning banner, \"Close it now\"",
+    "file": "reports\\contact-sheet\\T1-stale.html"
+  },
+  {
+    "id": "T1-future",
+    "caption": "T1 Today - phone date behind the book, with \"Open date settings\"",
+    "file": "reports\\contact-sheet\\T1-future.html"
+  },
+  {
+    "id": "T1-loading",
+    "caption": "T1 Today - opening the book: three static rows, no spinner",
+    "file": "reports\\contact-sheet\\T1-loading.html"
+  },
+  {
+    "id": "T1-exit",
+    "caption": "T1 Today - hardware Back: \"Exit the app?\", two equal answers",
+    "file": "reports\\contact-sheet\\T1-exit.html"
+  },
+  {
+    "id": "X0-manage-withdrawn",
+    "caption": "X0 What you agreed to - one switch turned off, in effect now, no Save",
+    "file": "reports\\contact-sheet\\X0-manage-withdrawn.html"
+  },
+  {
+    "id": "S3-large",
+    "caption": "S3 Language and screen - text size Large, the live preview",
+    "file": "reports\\contact-sheet\\S3-large.html"
+  },
+  {
+    "id": "S13-canonical",
+    "caption": "S13 Your data - canonical shop, English, Comfort",
+    "file": "reports\\contact-sheet\\S13-canonical.html"
+  },
+  {
+    "id": "S13-adversarial",
+    "caption": "S13 Your data - adversarial shop, Odia, Comfort",
+    "file": "reports\\contact-sheet\\S13-adversarial.html"
+  },
+  {
+    "id": "S13-offline",
+    "caption": "S13 Your data - no signal, nothing downloaded",
+    "file": "reports\\contact-sheet\\S13-offline.html"
+  },
+  {
+    "id": "S14-canonical",
+    "caption": "S14 Signed-in phones - canonical shop, English, Comfort",
+    "file": "reports\\contact-sheet\\S14-canonical.html"
+  },
+  {
+    "id": "S14-adversarial",
+    "caption": "S14 Signed-in phones - adversarial shop, Odia, Comfort",
+    "file": "reports\\contact-sheet\\S14-adversarial.html"
+  },
+  {
+    "id": "S14-confirm",
+    "caption": "S14 Signed-in phones - \"Sign out that phone?\"",
+    "file": "reports\\contact-sheet\\S14-confirm.html"
+  },
+  {
+    "id": "S14-error",
+    "caption": "S14 Signed-in phones - the list could not be loaded",
+    "file": "reports\\contact-sheet\\S14-error.html"
   },
   {
     "id": "T18-canonical",
@@ -728,6 +1143,26 @@
     "id": "T16-held",
     "caption": "T16 Post a correction - held for the next day, Odia",
     "file": "reports\\contact-sheet\\T16-held.html"
+  },
+  {
+    "id": "T16-check-en",
+    "caption": "T16 Check before posting - posted today, payable before and after - en, comfort",
+    "file": "reports\\contact-sheet\\T16-check-en.html"
+  },
+  {
+    "id": "T16-check-or",
+    "caption": "T16 Check before posting - posted today, payable before and after - or, comfort",
+    "file": "reports\\contact-sheet\\T16-check-or.html"
+  },
+  {
+    "id": "T16-check-held-en",
+    "caption": "T16 Check before posting - today closed, held for the next day - en, comfort",
+    "file": "reports\\contact-sheet\\T16-check-held-en.html"
+  },
+  {
+    "id": "T16-check-held-or",
+    "caption": "T16 Check before posting - today closed, held for the next day - or, comfort",
+    "file": "reports\\contact-sheet\\T16-check-held-or.html"
   },
   {
     "id": "C1-canonical",

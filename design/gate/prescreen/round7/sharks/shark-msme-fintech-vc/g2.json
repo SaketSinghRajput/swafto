@@ -1,0 +1,39 @@
+{
+ "images": [
+  "J6-04-supplier-bought-saved-en-s1.png",
+  "J6-06-supplier-paid-owed-en-s1.png",
+  "J6-07-supplier-paid-excess-en-s1.png",
+  "NAV-19-ledger-suppliers-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "J6-06-supplier-paid-owed-en-s1.png",
+   "quote": "Saved ₹300.00. Settles ₹300.00 of the ₹600.00 you owe Mahesh Traders.",
+   "what": "The copy is correct per Item 2 (N11), but it hides the 'Advance' logic that is critical for cash flow management. The user pays ₹300, owes ₹600. They are paying down debt. But what if they owe ₹400 and pay ₹300? They are in arrears. This copy doesn't clarify the state of their balance.",
+   "severity": 2
+  },
+  {
+   "file": "J6-07-supplier-paid-excess-en-s1.png",
+   "quote": "Saved ₹900.00. Settles ₹600.00 of the ₹600.00 you owe Mahesh Traders, and an advance of ₹300.00.",
+   "what": "This is good, but it's visually dense. The 'Advance' part is a new concept for many shopkeepers. It needs to be highlighted more than just appended text. The visual hierarchy here treats 'advance' the same as 'settles', which may lead to confusion about cash flow.",
+   "severity": 3
+  },
+  {
+   "file": "NAV-19-ledger-suppliers-en-s1.png",
+   "quote": "Suppliers you owe\nMahesh Traders\nYou owe\n₹600.00",
+   "what": "The 'Ledger' tab is functional but lacks a visual summary of total dues. It just lists one supplier without showing the aggregate amount owed across all suppliers. This makes it harder to assess overall working capital needs at a glance.",
+   "severity": 3
+  },
+  {
+   "file": "J6-06-supplier-paid-owed-en-s1.png",
+   "quote": "Choose Cash, UPI or Other",
+   "what": "The payment mode selection is buried at the bottom of the screen. For a fast-paced shopkeeper, this should be more prominent to reduce friction during transactions.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 27.2,
+  "prompt_tokens": 7310,
+  "output_tokens": 486
+ }
+}

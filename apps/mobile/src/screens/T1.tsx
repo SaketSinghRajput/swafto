@@ -58,7 +58,6 @@ import {
   Observation,
   CollectToday,
   EmptyNote,
-  SectionLabel,
   dateLine,
   fill,
   progressOf,
@@ -97,6 +96,16 @@ export interface TodayProps {
   readonly onOpenParty?: (partyId: string) => void;
   readonly onRetry?: () => void;
   /**
+   * O-1: THE BOOK FIGURE IS HIDDEN UNTIL HE ASKS. "In the box now" is the one
+   * number a shopkeeper can glance at before he has counted the drawer, and a
+   * count made after seeing it is not a count. So the hero starts as a single
+   * quiet line with Show; Show opens the figure and its working, Hide puts it
+   * away. The session holds the choice (`Session.boxShown`) so it survives a
+   * visit to another screen and resets with a new day's session.
+   */
+  readonly boxShown?: boolean;
+  readonly onToggleBox?: () => void;
+  /**
    * When the shop closes, 'HH:MM'. The store holds no closing time (only the
    * day's start), so this defaults to `DEFAULT_CLOSES_AT` - a reversible CTO
    * default, logged where it is defined.
@@ -113,6 +122,23 @@ export interface TodayProps {
    * only while the question is up; the session decides when, Root does the exit.
    */
   readonly exitPrompt?: ExitPrompt | undefined;
+  /**
+   * RTI-7: ANOTHER PHONE SIGNED IN TO THIS SHOP in the last 72 hours, as the
+   * host derived it from the server's device list. `date` is the local
+   * 'YYYY-MM-DD' it happened on. Absent draws nothing.
+   */
+  readonly newPhone?: { readonly id: string; readonly date: string } | undefined;
+  /** RTI-7: to Signed-in phones (S14, C-21), where it can be signed out. */
+  readonly onOpenDevices?: () => void;
+  /** RTI-7: "It was me" - this notice goes, on this phone, for that device. */
+  readonly onDismissNewPhone?: () => void;
+  /**
+   * F1: THE SERVER SAYS THIS SHOP'S ACCOUNT IS SET TO BE ERASED. `date` is the
+   * local 'YYYY-MM-DD' of the server's own `erasesAt`. Absent draws nothing.
+   */
+  readonly pendingErasure?: { readonly date: string } | undefined;
+  /** F1: "Keep my account" - the server's cancel route, through the host. */
+  readonly onCancelErasure?: () => void;
 }
 
 export function Today({
@@ -128,14 +154,21 @@ export function Today({
   onOpenChat = () => {},
   onOpenParty = () => {},
   onRetry = () => {},
+  boxShown = false,
+  onToggleBox = () => {},
   closesAt = DEFAULT_CLOSES_AT,
   onOpenDateSettings,
   exitPrompt,
+  newPhone,
+  onOpenDevices = () => {},
+  onDismissNewPhone = () => {},
+  pendingErasure,
+  onCancelErasure = () => {},
 }: TodayProps) {
   const t = tokens(display);
   const s = strings(language);
 
-  const entries = store.state.entries;
+  const entries = store.live;
   const progress = progressOf(store);
   const unlocked = cashCheckUnlocked(store.input);
   // C-17 / C-19: derived on read from the clock, like every other figure here.
@@ -155,7 +188,7 @@ export function Today({
        * - so a voice user saying the word he can see reaches the tile, and a
        * screen reader still hears which ledger row it opens.
        */
-      accessibleLabel={s(('section.' + a.section) as StringKey)}
+      accessibleLabel={a.section === 'supplier' ? s('sup.pickTitle') : s(('section.' + a.section) as StringKey)}
       kind={a.kind}
       icon={a.icon}
       display={display}
@@ -185,10 +218,36 @@ export function Today({
         current ? (
           <View style={{ paddingHorizontal: t.space.sm }}>
             <ActionGrid testID="t1-act" display={display}>
-              {ACT_SECTIONS.filter((a) => a.tier === 'main').map((a) => tile(a, true))}
+              {ACT_SECTIONS.map((a) => tile(a, a.kind !== 'more'))}
             </ActionGrid>
           </View>
         ) : undefined
+      }
+      /*
+       * HT-02 (device test 2026-11-29): THE CLOSE IS PINNED ABOVE THE BOTTOM NAV, as the
+       * prototype draws it (J2-01, J8-03). It sat at the foot of the scroll, under the
+       * progress card, and a shopkeeper looking for how to close the day did not find it.
+       * The "Ready" pill beside the title is a status, not an action: the prototype has
+       * no such chip, so it is left untapped rather than given a target it does not draw.
+       */
+      footer={
+        <View style={{ paddingHorizontal: t.space.md, paddingVertical: t.space.sm }}>
+          {/*
+            ITEM 1: TONAL UNTIL CLOSING TIME, MARIGOLD FROM IT. All day the job is
+            recording sales, and the one marigold thing on Today was the close -
+            done once, at night. Before closing time it is a plain secondary
+            button, always there; from closing time (or once the day has ended)
+            it becomes the screen's one primary action.
+          */}
+          <PrimaryButton
+            testID="t1-close-day"
+            label={s('t1.continueClose')}
+            display={display}
+            variant={closing ? 'primary' : 'tonal'}
+            size="lg"
+            onPress={onCloseDay}
+          />
+        </View>
       }
       nav={<BottomNav active="today" onSelect={onSelectTab} s={s} display={display} />}
       // M3: "Exit the app?" after a hardware Back (Sheet.tsx says why it asks).
@@ -245,8 +304,77 @@ export function Today({
         />
       ) : null}
 
+      {/*
+        RTI-7: A NEW PHONE SIGNED IN. A fact from the server's own list, said
+        once and kept until he answers it: the way to sign it out, or "It was
+        me". Warning, not refused - nothing was refused, and a second phone of
+        his own is the usual reason. First on the page, because a forwarded
+        recovery code is the one thing on Today he cannot afford to scroll past.
+      */}
+      {/*
+        F1: A DELETION IS PENDING FOR THIS SHOP. Said on every phone still signed
+        in, first on the page, because one asked for on a lost or borrowed phone
+        is only stopped by the owner seeing it here. Warning, not refused: it may
+        well be his own request, and keeping the account is one tap.
+      */}
+      {pendingErasure === undefined ? null : (
+        <Banner
+          testID="t1-erasure"
+          textTestID="t1-erasure-body"
+          kind="warning"
+          icon="alert"
+          text={fill(s('t1.erasure.body'), { date: dateLine(pendingErasure.date, s) })}
+          display={display}
+          action={{ testID: 't1-erasure-keep', label: s('t1.erasure.keep'), onPress: onCancelErasure }}
+        />
+      )}
+
+      {newPhone === undefined ? null : (
+        <View testID="t1-new-phone">
+          <Banner
+            testID="t1-new-phone-banner"
+            kind="warning"
+            icon="alert"
+            text={fill(s('t1.newPhone.body'), { date: dateLine(newPhone.date, s) })}
+            display={display}
+            action={{ testID: 't1-new-phone-open', label: s('s14.title'), onPress: onOpenDevices }}
+          />
+          <PrimaryButton
+            testID="t1-new-phone-dismiss"
+            label={s('t1.newPhone.dismiss')}
+            onPress={onDismissNewPhone}
+            variant="ghost"
+            size="md"
+            display={display}
+          />
+        </View>
+      )}
+
       {/* Item 3: the one figure, with its working. */}
-      <CashInBox id="t1" store={store} s={s} display={display} />
+      {boxShown ? (
+        <>
+          <CashInBox id="t1" store={store} s={s} display={display} />
+          <PrimaryButton
+            testID="t1-box-hide"
+            label={s('box.hide')}
+            display={display}
+            variant="ghost"
+            size="md"
+            onPress={onToggleBox}
+          />
+        </>
+      ) : (
+        <Card testID="t1-box-hidden" display={display} title={s('box.hidden')}>
+          <PrimaryButton
+            testID="t1-box-show"
+            label={s('box.show')}
+            display={display}
+            variant="tonal"
+            size="md"
+            onPress={onToggleBox}
+          />
+        </Card>
+      )}
       {/*
         BEFORE THE FIRST ENTRY, A NOTE THAT SAYS WHERE TO START. Drawn here
         rather than by `Shell`, which would replace the whole body - and the
@@ -277,37 +405,7 @@ export function Today({
             display={display}
           />
         }
-      >
-        {/*
-          ITEM 1: TONAL UNTIL CLOSING TIME, MARIGOLD FROM IT. All day the job is
-          recording sales, and the one marigold thing on Today was the close -
-          done once, at night. Before closing time it is a plain secondary
-          button, always there; from closing time (or once the day has ended)
-          it becomes the screen's one primary action.
-        */}
-        <PrimaryButton
-          testID="t1-close-day"
-          label={s('t1.continueClose')}
-          display={display}
-          variant={closing ? 'primary' : 'tonal'}
-          size="lg"
-          onPress={onCloseDay}
-        />
-      </ProgressCard>
-
-      {/* Item 1: the weekly jobs, under "More" and below the day. */}
-      {!current ? null : (
-        <>
-          <View style={{ paddingHorizontal: t.space.md, paddingTop: t.space.lg }}>
-            <SectionLabel testID="t1-more" text={s('t1.more')} display={display} />
-          </View>
-          <View style={{ paddingHorizontal: t.space.sm }}>
-            <ActionGrid testID="t1-more-act" display={display}>
-              {ACT_SECTIONS.filter((a) => a.tier === 'more').map((a) => tile(a, false))}
-            </ActionGrid>
-          </View>
-        </>
-      )}
+      />
 
       {/*
         THE QUIET LINKS. The reference has no settings or privacy route on

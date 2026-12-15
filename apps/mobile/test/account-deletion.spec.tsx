@@ -5,7 +5,7 @@
  * request; offline or refused, nothing is deleted anywhere and the banner says
  * so; a phone with no session wipes only itself and says so before the press.
  * The wipe is checked against the real SQLite port, tokens and account row
- * included, because they share the ledger's `meta` table (storage.tsx).
+ * included: the session lives in its own file (swafto-session.db, F3), the account row in the ledger `meta` table (storage.tsx).
  */
 import { describe, it, expect } from 'vitest';
 import { DatabaseSync } from 'node:sqlite';
@@ -70,9 +70,11 @@ function phone(signedIn: boolean, answer: (path: string) => Answer) {
   account.write(JSON.stringify({ phone: '9876543210', shopId: TOKENS.shopId }));
 
   const calls: string[] = [];
+  const bodies: Record<string, unknown>[] = [];
   const doFetch: FetchLike = async (url, init) => {
     const path = url.replace('https://api.example.test', '');
     calls.push(init.method + ' ' + path);
+    bodies.push(init.body === undefined ? {} : (JSON.parse(init.body) as Record<string, unknown>));
     const a = answer(path);
     if (a === 'offline') throw new TypeError('Network request failed');
     return { status: a.status, text: async () => JSON.stringify(a.body) };
@@ -89,7 +91,7 @@ function phone(signedIn: boolean, answer: (path: string) => Answer) {
   host.session.goTo('S8');
   /** What a cold start would find in the same file. */
   const reopened = () => new Store(sqlitePort(open(file), () => DAY), () => T0);
-  return { host, storage, account, calls, reopened };
+  return { host, storage, account, calls, bodies, reopened };
 }
 
 const SCHEDULED = (path: string): Answer =>
@@ -113,7 +115,9 @@ describe('F-22 - deleting the account, signed in', () => {
     const p = phone(true, SCHEDULED);
     await p.host.deleteAccount();
 
-    expect(p.calls[0]).toBe('POST /v1/me/erase');
+    // F1: invite mode (the code request answers without `sent: true`) - no code step, straight on.
+    expect(p.calls.slice(0, 2)).toEqual(['POST /v1/me/erase/code', 'POST /v1/me/erase']);
+    expect(p.bodies[1]).toEqual({ confirm: 'DELETE' });
     expect(p.calls).toContain('POST /v1/auth/devices/' + TOKENS.deviceId + '/revoke');
     const after = p.reopened();
     expect(after.state.entries).toEqual([]);
@@ -251,5 +255,188 @@ describe('F-23 - About links to the hosted pages', () => {
       WEB_PAGE_URLS.deleteAccount,
     ]);
     expect(text(tree)).toContain(WEB_PAGE_URLS.deleteAccount);
+  });
+});
+
+/*
+ * F1 (ASVS 3.7.1): A SESSION ALONE DOES NOT DELETE THE SHOP. In sms mode the
+ * server sends a code to the registered number and wants it with the erase;
+ * the phone asks for it on S8 and sends it only on "Delete everything".
+ */
+const CODE = '482109';
+const SMS = (path: string, body: Record<string, unknown>): Answer => {
+  if (path === '/v1/me/erase/code') return { status: 202, body: { sent: true } };
+  if (path === '/v1/me/erase') {
+    if (body.code === undefined) return { status: 403, body: { error: 'code_required' } };
+    if (body.code !== CODE) return { status: 403, body: { error: 'code_invalid' } };
+  }
+  return SCHEDULED(path);
+};
+
+function smsPhone(answer = SMS) {
+  let last: Record<string, unknown> = {};
+  const p = phone(true, (path) => answer(path, last));
+  // the answer sees the body of the request it is answering
+  const push = p.bodies.push.bind(p.bodies);
+  p.bodies.push = (...b: Record<string, unknown>[]) => {
+    last = b[b.length - 1] ?? {};
+    return push(...b);
+  };
+  return p;
+}
+const typeCode = (p: ReturnType<typeof phone>, code: string) => {
+  for (const d of code) p.host.pressEraseCode(d as never);
+};
+
+describe('F1 - S8 asks for the deletion code before anything is deleted', () => {
+  it('the first press only asks for a code, in his language; nothing is deleted and S8 asks for it', async () => {
+    const p = smsPhone();
+    p.host.session.chooseLanguage('hi');
+    p.host.session.goTo('S8');
+    await p.host.deleteAccount();
+    expect(p.calls).toEqual(['POST /v1/me/erase/code']);
+    expect(p.bodies[0]?.language).toBeDefined();
+    untouched(p);
+    expect(p.host.session.state.eraseCode).toEqual({ code: '', busy: false, problem: null });
+    const tree = render(<App session={p.host.session} auth={p.host} />);
+    expect(text(byTestId(tree, 's8-code-sent'))).toBe(phrase('s8.codeSent', 'hi'));
+    expect(byTestId(tree, 's8-keypad')).toBeTruthy();
+    // HT-A: the pad lives in the footer with the buttons. In the scrolling body its bottom row (the 0 key) collapsed to zero height on a device.
+    expect(all(byTestId(tree, 's8-actions')).some((n) => n.props?.testID === 's8-keypad')).toBe(true);
+    expect(all(byTestId(tree, 's8-actions')).some((n) => n.props?.testID === 'keypad-0')).toBe(true);
+    // NEW-1: the typed digits sit with the pad, not hidden beneath it.
+    expect(all(byTestId(tree, 's8-actions')).some((n) => n.props?.testID === 's8-code-boxes')).toBe(true);
+    // a half code cannot be sent
+    expect(byTestId(tree, 's8-confirm').props.disabled).toBe(true);
+  });
+
+  it('the typed code goes with the erase, and only then is the phone wiped', async () => {
+    const p = smsPhone();
+    await p.host.deleteAccount();
+    typeCode(p, CODE + '7'); // a seventh digit is ignored
+    expect(p.host.session.state.eraseCode?.code).toBe(CODE);
+    expect(p.calls).toEqual(['POST /v1/me/erase/code']); // the last digit does not send
+    const tree = () => render(<App session={p.host.session} auth={p.host} />);
+    byTestId(tree(), 's8-confirm').props.onPress();
+    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(p.calls[1]).toBe('POST /v1/me/erase');
+    expect(p.bodies[1]).toEqual({ confirm: 'DELETE', code: CODE });
+    expect(p.reopened().state.entries).toEqual([]);
+    expect(p.host.session.state.deletion).toEqual({ kind: 'scheduled', erasesAt: ERASES_AT });
+    expect(p.host.session.state.eraseCode ?? null).toBeNull();
+  });
+
+  it('a wrong code: nothing is deleted, the boxes empty, and S8 says so calmly', async () => {
+    const p = smsPhone();
+    await p.host.deleteAccount();
+    typeCode(p, '111111');
+    await p.host.confirmEraseCode();
+    untouched(p);
+    expect(p.host.signedIn).toBe(true);
+    expect(p.host.session.state.eraseCode).toEqual({ code: '', busy: false, problem: 'invalid' });
+    const tree = render(<App session={p.host.session} auth={p.host} />);
+    expect(text(byTestId(tree, 's8-code-problem'))).toBe(phrase('s8.codeInvalid', 'en'));
+    expect(all(tree).some((n) => n.props?.testID === 'refusal')).toBe(false);
+  });
+
+  it('no live code (403 code_required): nothing is deleted, and he is told to start again', async () => {
+    const p = smsPhone((path, body) =>
+      path === '/v1/me/erase' && body.code !== undefined
+        ? { status: 403, body: { error: 'code_required' } }
+        : SMS(path, body),
+    );
+    await p.host.deleteAccount();
+    typeCode(p, CODE);
+    await p.host.confirmEraseCode();
+    untouched(p);
+    expect(p.host.session.state.eraseCode?.problem).toBe('required');
+    const tree = render(<App session={p.host.session} auth={p.host} />);
+    expect(text(byTestId(tree, 's8-code-problem'))).toBe(phrase('s8.codeRequired', 'en'));
+  });
+
+  it('offline with the code typed: nothing is deleted, the code is kept, and the banner says offline', async () => {
+    let offline = false;
+    const p = smsPhone((path, body) => (offline ? 'offline' : SMS(path, body)));
+    await p.host.deleteAccount();
+    typeCode(p, CODE);
+    offline = true;
+    await p.host.confirmEraseCode();
+    untouched(p);
+    expect(p.host.session.state.eraseCode).toEqual({ code: CODE, busy: false, problem: null });
+    expect(p.host.session.state.lastRefusal?.field).toBe('eraseOffline');
+  });
+
+  it('leaving S8 drops the code; coming back asks again', async () => {
+    const p = smsPhone();
+    await p.host.deleteAccount();
+    typeCode(p, '48');
+    p.host.session.back();
+    p.host.session.goTo('S8');
+    expect(p.host.session.state.eraseCode ?? null).toBeNull();
+  });
+
+  it('the code copy exists in all three languages', () => {
+    for (const language of ['en', 'hi', 'or'] as const) {
+      for (const key of ['s8.codeSent', 's8.codeInvalid', 's8.codeRequired', 't1.erasure.body', 't1.erasure.keep'] as const) {
+        expect(phrase(key, language).length).toBeGreaterThan(0);
+      }
+      expect(phrase('t1.erasure.body', language)).toContain('{date}');
+    }
+  });
+});
+
+describe('F1 - a pending erasure is shown on every signed-in phone, with Cancel', () => {
+  const PENDING = { requestedAt: T0, erasesAt: ERASES_AT };
+  const status = (deletion: unknown) => (path: string): Answer =>
+    path === '/v1/devices'
+      ? { status: 200, body: { devices: [{ id: TOKENS.deviceId, platform: 'android', current: true }], deletion } }
+      : path === '/v1/me/erase/cancel'
+        ? { status: 200, body: { cancelled: true } }
+        : { status: 200, body: {} };
+
+  it('the launch/foreground check reads it from GET /v1/devices, and Today shows it with Keep', async () => {
+    const p = phone(true, status(PENDING));
+    await p.host.checkNewPhone();
+    expect(p.calls).toEqual(['GET /v1/devices']);
+    expect(p.host.session.state.pendingErasure).toEqual(PENDING);
+    p.host.session.goTo('T1');
+    const tree = render(<App session={p.host.session} auth={p.host} />);
+    // the server's own date, on this phone's calendar
+    expect(text(byTestId(tree, 't1-erasure-body'))).toContain('19 November');
+    expect(text(byTestId(tree, 't1-erasure-keep'))).toBe(phrase('t1.erasure.keep', 'en'));
+  });
+
+  it('Keep my account calls the cancel route, and the notice goes', async () => {
+    const p = phone(true, status(PENDING));
+    await p.host.checkNewPhone();
+    p.host.session.goTo('T1');
+    byTestId(render(<App session={p.host.session} auth={p.host} />), 't1-erasure-keep').props.onPress();
+    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(p.calls).toContain('POST /v1/me/erase/cancel');
+    expect(p.host.session.state.pendingErasure).toBeNull();
+    const tree = render(<App session={p.host.session} auth={p.host} />);
+    expect(all(tree).some((n) => n.props?.testID === 't1-erasure')).toBe(false);
+  });
+
+  it('cancel offline: the notice stays, and the banner says the deletion is still set', async () => {
+    let offline = false;
+    const p = phone(true, (path) => (offline ? 'offline' : status(PENDING)(path)));
+    await p.host.checkNewPhone();
+    p.host.session.goTo('T1');
+    offline = true;
+    await p.host.cancelErasure();
+    expect(p.host.session.state.pendingErasure).toEqual(PENDING);
+    const tree = render(<App session={p.host.session} auth={p.host} />);
+    expect(text(byTestId(tree, 'refusal'))).toContain(phrase('refusal.eraseCancelOffline', 'en'));
+  });
+
+  it('nothing pending (or an older server that does not say): no notice', async () => {
+    for (const deletion of [null, undefined]) {
+      const p = phone(true, status(deletion));
+      await p.host.checkNewPhone();
+      expect(p.host.session.state.pendingErasure ?? null).toBeNull();
+    }
   });
 });

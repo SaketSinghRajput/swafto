@@ -146,6 +146,12 @@ export const refersToNotInShop = (id: string) =>
     'entry ' + id + ' is not an entry of this shop. Sync the sale before its return.',
   );
 
+export const cancelsNotInShop = (id: string) =>
+  new WriteRefused(
+    'entries_cancels_fk',
+    'entry ' + id + ' is not an entry of this shop, so it cannot be cancelled.',
+  );
+
 /**
  * RT-W3-8 · a row a push did not get to because the push was too hard to apply in one go (too many
  * refused rows, or too many needing individual handling). It is RETRYABLE, not a verdict on the row:
@@ -239,6 +245,29 @@ export function assertUuid(value: string, what: string): void {
  */
 export type EntryOutcome = { readonly inserted: boolean } | { readonly error: unknown };
 
+/**
+ * D4 · what a restore pulls, one kind per request, in dependency order: a party before the entries
+ * that name it, an entry before the lines and confirmations that hang off it.
+ */
+export const PULL_KINDS = [
+  'days',
+  'parties',
+  'items',
+  'entries',
+  'itemLines',
+  'upiConfirmations',
+  'adjustments',
+  'creditLimits',
+] as const;
+export type PullKind = (typeof PULL_KINDS)[number];
+
+/** The most rows one pull page may carry. A schema maximum, not a clamp. */
+export const PULL_MAX_LIMIT = 200;
+
+/** `entries` pages by (createdAt, id) so a restore keeps the order the shop typed them in. */
+export const pullCursorOf = (kind: PullKind, row: { id?: string; date?: string; createdAt?: string }): string =>
+  kind === 'days' ? String(row.date) : kind === 'entries' ? String(row.createdAt) + '|' + String(row.id) : String(row.id);
+
 export interface Repo {
   /* ---- identity ------------------------------------------------------- */
   findUserByPhone(phone: string): Promise<UserRow | null>;
@@ -274,6 +303,12 @@ export interface Repo {
   rotateRefreshGen(shopId: string, id: string, tokenGen: number, nowIso: string): Promise<RotateOutcome>;
   /** Every device of this shop, newest first, revoked ones included (they are evidence). */
   listDevices(shopId: string): Promise<readonly DeviceRow[]>;
+  /**
+   * F1 (ASVS 3.7.1) · THE SESSION'S OWN USER, read inside the shop's scope. Null for a user id of
+   * another shop: the shop is part of the predicate. The erase step-up uses it to find the number
+   * the code goes to - the number comes from the account, never from the request.
+   */
+  findUserOfShop(shopId: string, userId: string): Promise<UserRow | null>;
 
   /**
    * ARCH-06 · RUN SEVERAL READS OF ONE SHOP IN ONE SCOPED TRANSACTION. Every repo call made inside
@@ -319,6 +354,14 @@ export interface Repo {
   findEntry(shopId: string, id: string): Promise<Entry | null>;
   /** Every entry of this shop whose `refersToEntryId` is this id. */
   entriesReferringTo(shopId: string, id: string): Promise<readonly Entry[]>;
+  /** RT-C5: the entries of this shop with these ids, in ONE query (a push judges its links from this, not per row). */
+  findEntries(shopId: string, ids: readonly string[]): Promise<readonly Entry[]>;
+  /** RT-C5: every entry of this shop that refers to any of these ids, in one query. */
+  entriesReferringToAny(shopId: string, ids: readonly string[]): Promise<readonly Entry[]>;
+  /** RT-C5: every cancel row of this shop whose target is any of these ids, in one query. */
+  entriesCancellingAny(shopId: string, ids: readonly string[]): Promise<readonly Entry[]>;
+  /** The cancel row of this shop that cancels entry `id` (`cancelsEntryId === id`), or null. At most one exists. */
+  entryCancelling(shopId: string, id: string): Promise<Entry | null>;
   entriesFor(shopId: string, date: IsoDate): Promise<readonly Entry[]>;
   /**
    * DECISION 3: "this UPI receipt arrived". Refused unless it names a UPI
@@ -346,6 +389,18 @@ export interface Repo {
   /** Every item line of this shop, oldest first. */
   itemLinesFor(shopId: string): Promise<readonly ItemLine[]>;
   entriesBefore(shopId: string, date: IsoDate): Promise<readonly Entry[]>;
+  /**
+   * D4 · ONE PAGE OF THIS SHOP'S BOOK, for a restore on a new phone. Read-only. Rows are the facts as
+   * stored, with no shop id and no derived figure; `next` is the cursor for the page after, or null at
+   * the end. Keyset, not OFFSET. `after` is a position within THIS shop's rows: a cursor naming a row
+   * of another shop is just a position that matches nothing, never a read of that row (S-11).
+   */
+  pullPage(
+    shopId: string,
+    kind: PullKind,
+    after: string | null,
+    limit: number,
+  ): Promise<{ readonly rows: readonly unknown[]; readonly next: string | null }>;
   /**
    * C-12 · every day of this shop strictly before `date`, oldest first, with its state.
    * The read fold needs the list of days (to take closed ones from the memo) without

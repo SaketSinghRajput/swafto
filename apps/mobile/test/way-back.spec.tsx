@@ -56,16 +56,19 @@ const REACH: Record<string, (s: Session) => void> = {
     s.goTo('T11');
     type(s, '999');
     s.confirmCount();
+    s.continueFromCount();
   },
   T13: (s) => {
     s.goTo('T11');
     type(s, '1000');
     s.confirmCount();
+    s.continueFromCount();
   },
   T14: (s) => {
     s.goTo('T11');
     type(s, '1000');
     s.confirmCount();
+    s.continueFromCount();
     s.closeDay();
   },
   P2: (s) => s.openParty(partyOf('customer').id),
@@ -108,7 +111,8 @@ describe('F-9: every one of these screens draws a way back, and it works', () =>
     const ids = all(tree(s))
       .filter((n) => n.type === 'Pressable' && n.props?.testID !== 'refusal')
       .map((n) => n.props?.testID);
-    expect(ids.sort()).toEqual(['t14-back', 't14-done']);
+    // WP-S3: the Details disclosure is the third control; it shows or hides figures and writes nothing.
+    expect(ids.sort()).toEqual(['t14-back', 't14-details-toggle', 't14-done']);
   });
 });
 
@@ -119,9 +123,8 @@ describe('P2/P3 actions open the right form with the party already named', () =>
     s.openParty(supplier.id);
     press(s, 'p3-action-pay');
     type(s, '700');
+    // WP-S2: a supplier payment saves at once; the saved line states any advance.
     press(s, 't8-commit');
-    // QA-03: nothing is owed, so Add asks first; the test is about the section, so say yes.
-    press(s, 't8-advance-yes');
 
     const e = s.store.state.entries[0];
     expect(e?.section).toBe('party_payment');
@@ -198,6 +201,27 @@ describe('HT-1 - "Continue day close" opens the day-close list, so withdrawal is
     expect(s.state.screen).toBe('T5');
     s.openSection('withdrawal');
     expect(s.state.screen).toBe('T10');
+    expect(s.back()).toBe(true);
+    expect(s.state.screen).toBe('T5');
+  });
+});
+
+describe('HT-01 (device test 2026-11-29) - a form opened from a Today tile goes back to Today', () => {
+  for (const section of ['withdrawal', 'purchase', 'expense', 'cash_sales', 'udhar_sales'] as const) {
+    it(`Today tile ${section} -> Back lands on Today`, () => {
+      const s = session();
+      s.goTo('T1');
+      expect(s.openSection(section, true)).toBe(true);
+      expect(s.state.screen).not.toBe('T1');
+      expect(s.back()).toBe(true);
+      expect(s.state.screen).toBe('T1');
+    });
+  }
+
+  it('the same form opened from the day-close list still goes back to that list', () => {
+    const s = session();
+    s.goTo('T5');
+    s.openSection('withdrawal');
     expect(s.back()).toBe(true);
     expect(s.state.screen).toBe('T5');
   });

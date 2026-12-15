@@ -175,6 +175,57 @@ export const STRINGS = {
   'advance.no': { en: 'No, go back', hi: 'नहीं, पीछे जाएँ', or: 'ନା, ପଛକୁ ଯାଆନ୍ତୁ' },
   'advance.label': { en: 'Advance', hi: 'अग्रिम', or: 'ଅଗ୍ରୀମ' },
   /*
+   * CANCEL THIS ENTRY (docs/design/CANCEL-ENTRY-GATE.md section 4). An entry on
+   * an open day, undone by a new row; the original stays, struck through. hi /
+   * or are a DRAFT (H13) - not reviewed by a native reader.
+   */
+  'cancel.action': { en: 'Cancel this entry', hi: 'यह एंट्री रद्द करें', or: 'ଏହି ଏଣ୍ଟ୍ରି ବାତିଲ କରନ୍ତୁ' },
+  'cancel.title': { en: 'Cancel this entry?', hi: 'यह एंट्री रद्द करें?', or: 'ଏହି ଏଣ୍ଟ୍ରି ବାତିଲ କରିବେ?' },
+  'cancel.body': {
+    en: 'It stays in the book, struck through, and no longer counts in any total.',
+    hi: 'यह बही में कटी हुई दिखेगी और किसी जोड़ में नहीं गिनी जाएगी।',
+    or: 'ଏହା ଖାତାରେ କଟା ହୋଇ ରହିବ, ଏବଂ କୌଣସି ମୋଟରେ ଗଣାଯିବ ନାହିଁ।',
+  },
+  'cancel.keep': { en: 'Keep it', hi: 'रहने दें', or: 'ରହିବାକୁ ଦିଅନ୍ତୁ' },
+  'cancel.cancelled': { en: 'cancelled', hi: 'रद्द', or: 'ବାତିଲ' },
+  'cancel.done': {
+    en: 'Cancelled {amount}. It no longer counts.',
+    hi: '{amount} रद्द हुआ। अब यह नहीं गिना जाएगा।',
+    or: '{amount} ବାତିଲ ହେଲା। ଏହା ଆଉ ଗଣାଯିବ ନାହିଁ।',
+  },
+  'cancel.enterAgain': {
+    en: 'Enter it again correctly',
+    hi: 'फिर से सही डालें',
+    or: 'ପୁଣି ଠିକ୍ ଭାବରେ ଦିଅନ୍ତୁ',
+  },
+  'cancel.linkedTitle': {
+    en: 'Cancel the return first',
+    hi: 'पहले वापसी रद्द करें',
+    or: 'ପ୍ରଥମେ ଫେରସ୍ତ ବାତିଲ କରନ୍ତୁ',
+  },
+  'cancel.linkedFirst': {
+    en: 'A return or a correction is linked to this entry, so it cannot be cancelled. Cancel the return first.',
+    hi: 'इस एंट्री से एक वापसी या सुधार जुड़ा है, इसलिए यह रद्द नहीं हो सकती। पहले वापसी रद्द करें।',
+    or: 'ଏହି ଏଣ୍ଟ୍ରି ସହ ଫେରସ୍ତ କିମ୍ବା ସଂଶୋଧନ ଯୋଡ଼ା ଅଛି, ତେଣୁ ଏହା ବାତିଲ ହୋଇପାରିବ ନାହିଁ। ପ୍ରଥମେ ଫେରସ୍ତ ବାତିଲ କରନ୍ତୁ।',
+  },
+  'cancel.refusal.already': {
+    en: 'This entry is already cancelled.',
+    hi: 'यह एंट्री पहले ही रद्द है।',
+    or: 'ଏହି ଏଣ୍ଟ୍ରି ଆଗରୁ ବାତିଲ ଅଛି।',
+  },
+  'cancel.refusal.cannot': {
+    en: 'This entry cannot be cancelled. Enter the right figure as a new entry instead.',
+    hi: 'यह एंट्री रद्द नहीं हो सकती। इसके बदले सही रकम नई एंट्री में डालें।',
+    or: 'ଏହି ଏଣ୍ଟ୍ରି ବାତିଲ ହୋଇପାରିବ ନାହିଁ। ଏହା ବଦଳରେ ଠିକ୍ ରାଶି ନୂଆ ଏଣ୍ଟ୍ରିରେ ଦିଅନ୍ତୁ।',
+  },
+  'refusal.partyKind': {
+    en: 'That person is the wrong kind for this entry. Choose again.',
+    hi: 'यह व्यक्ति इस एंट्री के लिए सही नहीं है। फिर से चुनें।',
+    or: 'ଏହି ବ୍ୟକ୍ତି ଏହି ଏଣ୍ଟ୍ରି ପାଇଁ ଠିକ୍ ନୁହେଁ। ପୁଣି ବାଛନ୍ତୁ।',
+  },
+  /* LIVE DEMO S3-1: a sale that came back in full. Its line stays (D1). hi / or DRAFT (H13). */
+  'entry.returned': { en: 'returned', hi: 'लौटा', or: 'ଫେରିଛି' },
+  /*
    * C-09: THE PER-ENTRY CEILING (Rs 1 crore). The figure is in the words rather
    * than filled in, so the string cannot disagree with ENTRY_MAX_PAISE by
    * formatting. hi / or are a DRAFT (H13) - not reviewed by a native reader.
@@ -207,6 +258,24 @@ export const STRINGS = {
     or: 'ଏହି ଫୋନର ତାରିଖ ଭୁଲ ଲାଗୁଛି। ଆପଣଙ୍କ ଖାତା {date} ରେ ଅଛି, ଯାହା ଆଜିଠାରୁ ଆଗରେ। କିଛି ହଜିନାହିଁ। ଫୋନର ତାରିଖ ଓ ସମୟ ଯାଞ୍ଚ କରନ୍ତୁ।',
   },
   // C-19: a closed day saved under a wrong phone date. hi / or DRAFT, H13.
+  /*
+   * RTI-7: another phone signed in to this shop in the last 72 hours. Said as a
+   * fact to check, never an alarm; the action is the existing screen's own name
+   * (s14.title). hi / or are a DRAFT (H13).
+   */
+  't1.newPhone.body': {
+    en: "A new phone signed in to your shop on {date}. If this wasn't you, open Signed-in phones and sign it out.",
+    hi: '{date} को आपकी दुकान में एक नया फ़ोन साइन इन हुआ। अगर यह आप नहीं थे, तो साइन-इन फ़ोन खोलें और उसे साइन आउट करें।',
+    or: '{date} ରେ ଆପଣଙ୍କ ଦୋକାନରେ ଏକ ନୂଆ ଫୋନ୍ ସାଇନ୍ ଇନ୍ କଲା। ଏହା ଆପଣ ନ ଥିଲେ, ସାଇନ୍-ଇନ୍ ଫୋନ ଖୋଲି ତାକୁ ସାଇନ୍ ଆଉଟ୍ କରନ୍ତୁ।',
+  },
+  /* F1: the pending-erasure notice on every signed-in phone. hi / or are a DRAFT (H13). */
+  't1.erasure.body': {
+    en: "This shop's account is set to be deleted on {date}. If you did not ask for this, keep it.",
+    hi: 'इस दुकान का खाता {date} को मिटाया जाना तय है। अगर आपने यह नहीं माँगा, तो इसे रखें।',
+    or: 'ଏହି ଦୋକାନର ଖାତା {date} ରେ ମିଟାଯିବା ସ୍ଥିର ହୋଇଛି। ଆପଣ ଏହା ମାଗି ନ ଥିଲେ, ଏହାକୁ ରଖନ୍ତୁ।',
+  },
+  't1.erasure.keep': { en: 'Keep my account', hi: 'मेरा खाता रखें', or: 'ମୋ ଖାତା ରଖନ୍ତୁ' },
+  't1.newPhone.dismiss': { en: 'It was me', hi: 'यह मैं ही था', or: 'ଏହା ମୁଁ ହିଁ ଥିଲି' },
   't1.misdated.body': {
     en: 'One day was saved under a wrong phone date ({date}). It is kept as recorded.',
     hi: 'एक दिन फ़ोन की गलत तारीख़ ({date}) के साथ सहेजा गया था। वह जैसा दर्ज हुआ वैसा ही रखा गया है।',
@@ -259,6 +328,17 @@ export const STRINGS = {
     en: 'Your sign-in has expired, so nothing was deleted. Sign in again, then delete.',
     hi: 'आपका साइन इन खत्म हो गया है, इसलिए कुछ नहीं मिटा। फिर से साइन इन करें, फिर मिटाएँ।',
     or: 'ଆପଣଙ୍କ ସାଇନ୍ ଇନ୍ ଶେଷ ହୋଇଯାଇଛି, ତେଣୁ କିଛି ମିଟିଲା ନାହିଁ। ପୁଣି ସାଇନ୍ ଇନ୍ କରି ତା ପରେ ମିଟାନ୍ତୁ।',
+  },
+  /* F1: "Keep my account" did not reach the server. hi / or are a DRAFT (H13). */
+  'refusal.eraseCancel': {
+    en: 'The server did not accept this, so the deletion is still set. Try again later.',
+    hi: 'सर्वर ने इसे स्वीकार नहीं किया, इसलिए मिटाना अभी भी तय है। बाद में फिर कोशिश करें।',
+    or: 'ସର୍ଭର ଏହାକୁ ଗ୍ରହଣ କଲା ନାହିଁ, ତେଣୁ ମିଟାଇବା ଏବେ ବି ସ୍ଥିର ଅଛି। ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
+  },
+  'refusal.eraseCancelOffline': {
+    en: 'No connection, so the deletion is still set. Try again with signal.',
+    hi: 'नेटवर्क नहीं है, इसलिए मिटाना अभी भी तय है। नेटवर्क मिलने पर फिर कोशिश करें।',
+    or: 'ନେଟୱର୍କ ନାହିଁ, ତେଣୁ ମିଟାଇବା ଏବେ ବି ସ୍ଥିର ଅଛି। ନେଟୱର୍କ ମିଳିଲେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
   },
   'refusal.eraseLocal': {
     en: 'The book on this phone could not be cleared, so it is still here. Press Delete everything again.',
@@ -441,12 +521,6 @@ export const STRINGS = {
     hi: '1. अपना UPI या पेमेंट ऐप खोलें। क्या वहाँ का हर भुगतान यहाँ भी लिखा है - UPI में, नकद में नहीं?',
     or: '1. ଆପଣଙ୍କ UPI ବା ପେମେଣ୍ଟ ଆପ୍ ଖୋଲନ୍ତୁ। ସେଠାର ପ୍ରତ୍ୟେକ ପେମେଣ୍ଟ ଏଠାରେ ବି ଲେଖାଯାଇଛି କି - UPI ରେ, ନଗଦରେ ନୁହେଁ?',
   },
-  't12.check.count': {
-    en: '2. Count the cash in the drawer again.',
-    hi: '2. दराज़ का नकद फिर से गिनें।',
-    or: '2. ଡ୍ରୟରର ନଗଦ ପୁଣି ଗଣନ୍ତୁ।',
-  },
-  't12.recount': { en: 'Count again', hi: 'फिर से गिनें', or: 'ପୁଣି ଗଣନ୍ତୁ' },
   't12.markLoss': {
     en: "Still short - record as today's loss",
     hi: 'अब भी कम है - आज का नुकसान दर्ज करें',
@@ -636,7 +710,45 @@ export const STRINGS = {
     hi: 'ज़रूरी नहीं। छोड़ दें तो "आज" पहली बिक्री से पहले पूछेगा।',
     or: 'ବାଧ୍ୟତାମୂଳକ ନୁହେଁ। ଛାଡ଼ିଦେଲେ "ଆଜି" ପ୍ରଥମ ବିକ୍ରି ପୂର୍ବରୁ ପଚାରିବ।',
   },
+  /* J1-10..12: the business-day row. hi / or are a DRAFT (H13). */
+  'x1.dayStart': { en: 'Business day', hi: 'व्यापार का दिन', or: 'ବ୍ୟବସାୟ ଦିନ' },
+  'x1.dayStartRow': {
+    en: 'Starts at {time}',
+    hi: '{time} बजे शुरू',
+    or: '{time} ରେ ଆରମ୍ଭ',
+  },
+  'x1.dayStartHelp': {
+    en: 'Midnight unless you change it. You can change it later in Settings.',
+    hi: 'जब तक आप न बदलें, आधी रात। बाद में सेटिंग में बदल सकते हैं।',
+    or: 'ଆପଣ ନ ବଦଳାଇଲେ ମଧ୍ୟରାତ୍ରି। ପରେ ସେଟିଂସରେ ବଦଳାଇ ପାରିବେ।',
+  },
+  'x1.change': { en: 'Change', hi: 'बदलें', or: 'ବଦଳାନ୍ତୁ' },
   'x1.start': { en: 'Start the day', hi: 'दिन शुरू करें', or: 'ଦିନ ଆରମ୍ଭ କରନ୍ତୁ' },
+
+  /*
+   * X4 - THE APP-LOCK OFFER at the end of setup (Saket, 2026-11-20). The lock is
+   * the phone's own screen lock, so nothing here says PIN. hi / or are a DRAFT
+   * (H13), built from the S1 lock strings already in use.
+   */
+  'x4.title': { en: 'App lock', hi: 'ऐप लॉक', or: 'ଆପ୍ ଲକ୍' },
+  'x4.question': {
+    en: "Lock SWAFTO with your phone's screen lock?",
+    hi: 'SWAFTO को फ़ोन के स्क्रीन लॉक से लॉक करें?',
+    or: 'SWAFTO କୁ ଫୋନର ସ୍କ୍ରୀନ୍ ଲକ୍ ଦେଇ ଲକ୍ କରିବେ?',
+  },
+  'x4.why': {
+    en: 'Then nobody else can open your book on this phone. You can change this later in Settings.',
+    hi: 'तब इस फ़ोन पर कोई और आपका खाता नहीं खोल पाएगा। इसे बाद में सेटिंग में बदल सकते हैं।',
+    or: 'ତାହାହେଲେ ଏହି ଫୋନରେ ଆଉ କେହି ଆପଣଙ୍କ ଖାତା ଖୋଲିପାରିବେ ନାହିଁ। ଏହାକୁ ପରେ ସେଟିଂରେ ବଦଳାଇପାରିବେ।',
+  },
+  'x4.turnOn': { en: 'Turn on', hi: 'चालू करें', or: 'ଚାଲୁ କରନ୍ତୁ' },
+  'x4.notNow': { en: 'Not now', hi: 'अभी नहीं', or: 'ଏବେ ନୁହେଁ' },
+  'x4.noScreenLock': {
+    en: 'This phone has no screen lock. You can set one in the phone settings later, then turn on the app lock in Settings.',
+    hi: 'इस फ़ोन में स्क्रीन लॉक नहीं है। बाद में फ़ोन की सेटिंग में लगा सकते हैं, फिर सेटिंग में ऐप लॉक चालू करें।',
+    or: 'ଏହି ଫୋନରେ ସ୍କ୍ରୀନ୍ ଲକ୍ ନାହିଁ। ପରେ ଫୋନ୍ ସେଟିଂରେ ଲଗାଇପାରିବେ, ତା’ପରେ ସେଟିଂରେ ଆପ୍ ଲକ୍ ଚାଲୁ କରନ୍ତୁ।',
+  },
+  'x4.continue': { en: 'Continue', hi: 'आगे बढ़ें', or: 'ଆଗକୁ ବଢ଼ନ୍ତୁ' },
   'x1.refusal.shopName': {
     en: 'Type the shop name first.',
     hi: 'पहले दुकान का नाम लिखें।',
@@ -647,6 +759,21 @@ export const STRINGS = {
   'p1.title': { en: 'Ledger', hi: 'खाता', or: 'ଖାତା' },
   'p1.toCollect': { en: 'Udhar to collect', hi: 'वसूली बाकी', or: 'ଆଦାୟ ବାକି' },
   'p1.youOwe': { en: 'You owe suppliers', hi: 'आपको देना है', or: 'ଆପଣଙ୍କୁ ଦେବାର' },
+  /*
+   * LIVE DEMO S3-6: the same two totals below zero - money paid ahead, said as
+   * an advance rather than a minus sign. hi / or are a DRAFT (H13), built from
+   * `advance.label` and the party words already in use.
+   */
+  'p1.advanceToSuppliers': {
+    en: 'Advance to suppliers',
+    hi: 'आपूर्तिकर्ताओं को अग्रिम',
+    or: 'ଯୋଗାଣକାରୀଙ୍କୁ ଅଗ୍ରୀମ',
+  },
+  'p1.advanceFromCustomers': {
+    en: 'Advance from customers',
+    hi: 'ग्राहकों से अग्रिम',
+    or: 'ଗ୍ରାହକଙ୍କଠାରୁ ଅଗ୍ରୀମ',
+  },
   'p1.customers': { en: 'Customers', hi: 'ग्राहक', or: 'ଗ୍ରାହକ' },
   'p1.suppliers': { en: 'Suppliers', hi: 'आपूर्तिकर्ता', or: 'ଯୋଗାଣକାରୀ' },
   'p1.changeToday': { en: 'Change today', hi: 'आज का बदलाव', or: 'ଆଜିର ପରିବର୍ତ୍ତନ' },
@@ -1319,6 +1446,22 @@ export const STRINGS = {
     or: 'ଏହି ଫୋନର ଖାତା ମିଟାଇ ଦିଆଗଲା। ଏଥିରୁ ଆମ ସର୍ଭରକୁ କୌଣସି ମିଟାଇବା ଅନୁରୋଧ ଯାଇନାହିଁ।',
   },
   's8.done': { en: 'Done', hi: 'ठीक है', or: 'ଠିକ ଅଛି' },
+  /* F1: the deletion code sent to the registered number. hi / or are a DRAFT (H13). */
+  's8.codeSent': {
+    en: 'We sent a code to your registered number. Type it below, then press Delete everything.',
+    hi: 'हमने आपके दर्ज नंबर पर एक कोड भेजा है। उसे नीचे लिखें, फिर "सब कुछ मिटाएँ" दबाएँ।',
+    or: 'ଆମେ ଆପଣଙ୍କ ପଞ୍ଜୀକୃତ ନମ୍ବରକୁ ଏକ କୋଡ୍ ପଠାଇଛୁ। ତାହା ତଳେ ଲେଖି "ସବୁ ମିଟାନ୍ତୁ" ଦବାନ୍ତୁ।',
+  },
+  's8.codeInvalid': {
+    en: 'That code did not match, so nothing was deleted. Check the message and type it again.',
+    hi: 'यह कोड मेल नहीं खाया, इसलिए कुछ नहीं मिटा। संदेश देखें और फिर से लिखें।',
+    or: 'ଏହି କୋଡ୍ ମେଳ ଖାଇଲା ନାହିଁ, ତେଣୁ କିଛି ମିଟିଲା ନାହିଁ। ମେସେଜ୍ ଦେଖି ପୁଣି ଲେଖନ୍ତୁ।',
+  },
+  's8.codeRequired': {
+    en: 'That code can no longer be used, so nothing was deleted. Go back and start again for a new code.',
+    hi: 'यह कोड अब काम नहीं करेगा, इसलिए कुछ नहीं मिटा। वापस जाएँ और नए कोड के लिए फिर से शुरू करें।',
+    or: 'ଏହି କୋଡ୍ ଆଉ ବ୍ୟବହାର ହୋଇପାରିବ ନାହିଁ, ତେଣୁ କିଛି ମିଟିଲା ନାହିଁ। ପଛକୁ ଯାଇ ନୂଆ କୋଡ୍ ପାଇଁ ପୁଣି ଆରମ୍ଭ କରନ୍ତୁ।',
+  },
 
   /* ---- the party picker, and the reason a commit is not yet reachable ---- */
   /*
@@ -1416,6 +1559,26 @@ export const STRINGS = {
     or: 'ଭାରତୀୟ ମୋବାଇଲ୍ ନମ୍ବର 6, 7, 8 କିମ୍ବା 9 ରେ ଆରମ୍ଭ ହୁଏ। ପ୍ରଥମ ଅଙ୍କ ଯାଞ୍ଚ କରନ୍ତୁ।',
   },
   'a3.send': { en: 'Send code', hi: 'कोड भेजें', or: 'କୋଡ୍ ପଠାନ୍ତୁ' },
+  /*
+   * LIVE DEMO S3-4: before the server has said SMS or invite, no digit count and
+   * no promise of an SMS. hi / or are a DRAFT (H13), built from the phrases the
+   * two lines above already use.
+   */
+  'a3.neutral.help': {
+    en: 'Type your number. Then type the code that confirms it is you.',
+    hi: 'अपना नंबर डालें। फिर वह कोड डालें जो पक्का करे कि यह आप ही हैं।',
+    or: 'ଆପଣଙ୍କ ନମ୍ବର ଦିଅନ୍ତୁ। ତା’ପରେ ଏହା ଆପଣ ବୋଲି ନିଶ୍ଚିତ କରିବାକୁ କୋଡ୍ ଦିଅନ୍ତୁ।',
+  },
+  /*
+   * INVITE GATE: no SMS is sent in invite mode, so nothing here says one is.
+   * The code is the one SWAFTO handed over. hi / or are a DRAFT (H13).
+   */
+  'a3.invite.help': {
+    en: 'Type your number, then the {digits}-digit code SWAFTO gave you.',
+    hi: 'अपना नंबर डालें, फिर SWAFTO का दिया {digits} अंकों का कोड डालें।',
+    or: 'ଆପଣଙ୍କ ନମ୍ବର ଦିଅନ୍ତୁ, ତା’ପରେ SWAFTO ଦେଇଥିବା {digits} ଅଙ୍କର କୋଡ୍ ଦିଅନ୍ତୁ।',
+  },
+  'a3.next': { en: 'Next', hi: 'आगे', or: 'ଆଗକୁ' },
   'a3.sending': { en: 'Sending…', hi: 'भेज रहे हैं…', or: 'ପଠାଉଛୁ…' },
   'a3.changed': {
     en: 'I changed my number.',
@@ -1431,6 +1594,14 @@ export const STRINGS = {
     or: '+91 {phone} କୁ ପଠାଗଲା',
   },
   'a4.edit': { en: 'Edit', hi: 'बदलें', or: 'ବଦଳାନ୍ତୁ' },
+  // INVITE GATE: in place of "Sent to" - nothing was sent. hi / or DRAFT (H13).
+  'a4.invite.for': {
+    en: 'Type the code SWAFTO gave you for +91 {phone}',
+    hi: '+91 {phone} के लिए SWAFTO का दिया कोड डालें',
+    or: '+91 {phone} ପାଇଁ SWAFTO ଦେଇଥିବା କୋଡ୍ ଦିଅନ୍ତୁ',
+  },
+  // F-1: the code from the clipboard, cleaned to its digits. hi / or DRAFT (H13).
+  'a4.paste': { en: 'Paste code', hi: 'कोड पेस्ट करें', or: 'କୋଡ୍ ପେଷ୍ଟ କରନ୍ତୁ' },
   'a4.checking': { en: 'Checking…', hi: 'जाँच रहे हैं…', or: 'ଯାଞ୍ଚ କରୁଛୁ…' },
   'a4.resend': { en: 'Resend code', hi: 'कोड दोबारा भेजें', or: 'କୋଡ୍ ପୁଣି ପଠାନ୍ତୁ' },
   'a4.trouble': {
@@ -1438,7 +1609,8 @@ export const STRINGS = {
     hi: 'दिक्कत? मैंने अपना नंबर बदल लिया है।',
     or: 'ଅସୁବିଧା? ମୁଁ ମୋ ନମ୍ବର ବଦଳାଇଛି।',
   },
-  'a5.bar': { en: 'OTP problems', hi: 'OTP में दिक्कत', or: 'OTP ସମସ୍ୟା' },
+  // LIVE DEMO S3-4: "OTP" is a word a shopkeeper may not know; the rest of sign-in says "code". hi / or DRAFT (H13).
+  'a5.bar': { en: 'Problem with the code', hi: 'कोड में दिक्कत', or: 'କୋଡ୍ ସମସ୍ୟା' },
   'a5.mismatch.title': {
     en: "That code doesn't match.",
     hi: 'यह कोड मेल नहीं खाता।',
@@ -1449,17 +1621,24 @@ export const STRINGS = {
     hi: '{digits} अंक जाँचें और फिर कोशिश करें।',
     or: '{digits}ଟି ଅଙ୍କ ଯାଞ୍ଚ କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
   },
+  // HT-C: this card also shows after the 5-attempt limit (the server discards the code), so it must not claim the code ran out of time. hi / or DRAFT (H13).
   'a5.expired.title': {
-    en: 'This code expired.',
-    hi: 'इस कोड का समय खत्म हो गया।',
-    or: 'ଏହି କୋଡ୍‌ର ସମୟ ସରିଗଲା।',
+    en: "This code can't be used any more.",
+    hi: 'यह कोड अब काम नहीं करेगा।',
+    or: 'ଏହି କୋଡ୍ ଆଉ କାମ କରିବ ନାହିଁ।',
   },
   'a5.expired.body': {
-    en: "Codes are valid for {minutes} minutes. We'll send a new one.",
-    hi: 'कोड {minutes} मिनट तक चलता है। हम नया भेज देंगे।',
-    or: 'କୋଡ୍ {minutes} ମିନିଟ୍ ପର୍ଯ୍ୟନ୍ତ ଚାଲେ। ଆମେ ନୂଆ ପଠାଇଦେବୁ।',
+    en: 'It ran out of time ({minutes} minutes) or had too many wrong tries. We will send a new one.',
+    hi: 'इसका समय ({minutes} मिनट) खत्म हो गया या गलत कोशिशें ज़्यादा हो गईं। हम नया भेज देंगे।',
+    or: 'ଏହାର ସମୟ ({minutes} ମିନିଟ୍) ସରିଗଲା କିମ୍ବା ଭୁଲ ଚେଷ୍ଟା ବେଶି ହେଲା। ଆମେ ନୂଆ ପଠାଇବୁ।',
   },
   'a5.expired.cta': { en: 'Send a new code', hi: 'नया कोड भेजें', or: 'ନୂଆ କୋଡ୍ ପଠାନ୍ତୁ' },
+  // INVITE GATE: the app cannot send an invite; only SWAFTO can issue one. hi / or DRAFT (H13).
+  'a5.invite.ask': {
+    en: 'Ask SWAFTO for a new code.',
+    hi: 'SWAFTO से नया कोड माँगें।',
+    or: 'SWAFTO ଠାରୁ ନୂଆ କୋଡ୍ ମାଗନ୍ତୁ।',
+  },
   'a5.locked.title': { en: 'Too many tries.', hi: 'बहुत बार कोशिश हुई।', or: 'ବହୁତ ଥର ଚେଷ୍ଟା ହେଲା।' },
   'a5.locked.body': {
     en: 'For your safety, try again in {minutes} minutes.',
@@ -1551,6 +1730,71 @@ export const STRINGS = {
   },
   'a8.stay': { en: 'Stay signed in', hi: 'साइन इन रहें', or: 'ସାଇନ୍ ଇନ୍ ରୁହନ୍ତୁ' },
   'a8.logout': { en: 'Log out', hi: 'लॉग आउट', or: 'ଲଗ୍ ଆଉଟ୍' },
+  /*
+   * ---- A9 · BOOK FOUND, A10 · GET HELP (WP-S1, J1-07 / J1-08) ----------------
+   * D-4 is built, so this screen no longer says "this version cannot bring it back": the main action
+   * really restores. It states only what the server stated (a count, a day) and what each button does.
+   * hi / or are a DRAFT (H13) - not reviewed by a native reader.
+   */
+  'a9.bar': { en: 'Book found', hi: 'बही मिली', or: 'ଖାତା ମିଳିଲା' },
+  'a9.title': { en: 'Your book is on our server', hi: 'आपकी बही हमारे सर्वर पर है', or: 'ଆପଣଙ୍କ ଖାତା ଆମ ସର୍ଭରରେ ଅଛି' },
+  'a9.shop': { en: 'Shop: {shop}', hi: 'दुकान: {shop}', or: 'ଦୋକାନ: {shop}' },
+  'a9.facts': {
+    en: 'On the server for this number: {n} entries, the last on {day}.',
+    hi: 'इस नंबर के लिए सर्वर पर: {n} एंट्री, आखिरी {day} की।',
+    or: 'ଏହି ନମ୍ବର ପାଇଁ ସର୍ଭରରେ: {n} ଏଣ୍ଟ୍ରି, ଶେଷଟି {day} ର।',
+  },
+  'a9.factsNoDay': {
+    en: 'On the server for this number: {n} entries.',
+    hi: 'इस नंबर के लिए सर्वर पर: {n} एंट्री।',
+    or: 'ଏହି ନମ୍ବର ପାଇଁ ସର୍ଭରରେ: {n} ଏଣ୍ଟ୍ରି।',
+  },
+  'a9.body': {
+    en: 'You can bring it onto this phone now. Nothing on the server is changed or deleted.',
+    hi: 'आप इसे अभी इस फ़ोन पर ला सकते हैं। सर्वर पर कुछ बदला या मिटाया नहीं जाता।',
+    or: 'ଆପଣ ଏହାକୁ ବର୍ତ୍ତମାନ ଏହି ଫୋନକୁ ଆଣିପାରିବେ। ସର୍ଭରରେ କିଛି ବଦଳିବ କି ମିଟିବ ନାହିଁ।',
+  },
+  'a9.restore': { en: 'Bring my book to this phone', hi: 'मेरी बही इस फ़ोन पर लाएँ', or: 'ମୋ ଖାତା ଏହି ଫୋନକୁ ଆଣନ୍ତୁ' },
+  'a9.resume': { en: 'Continue bringing my book', hi: 'बही लाना जारी रखें', or: 'ଖାତା ଆଣିବା ଜାରି ରଖନ୍ତୁ' },
+  'a9.working': { en: 'Bringing your book over…', hi: 'आपकी बही लाई जा रही है…', or: 'ଆପଣଙ୍କ ଖାତା ଆଣାଯାଉଛି…' },
+  'a9.step': { en: 'Part {i} of {n}', hi: 'हिस्सा {i} / {n}', or: 'ଅଂଶ {i} / {n}' },
+  'a9.saved': {
+    en: '{n} records saved on this phone so far.',
+    hi: 'अब तक {n} रिकॉर्ड इस फ़ोन पर सहेजे गए।',
+    or: 'ଏପର୍ଯ୍ୟନ୍ତ {n} ରେକର୍ଡ ଏହି ଫୋନରେ ସଞ୍ଚିତ।',
+  },
+  'a9.waitSeconds': {
+    en: 'The server asked us to wait. Try again in {n} seconds. What arrived is saved.',
+    hi: 'सर्वर ने रुकने को कहा है। {n} सेकंड बाद फिर कोशिश करें। जो आ चुका है वह सहेजा है।',
+    or: 'ସର୍ଭର ଅପେକ୍ଷା କରିବାକୁ କହିଲା। {n} ସେକେଣ୍ଡ ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ। ଯାହା ଆସିଛି ତାହା ସଞ୍ଚିତ।',
+  },
+  'a9.waitAWhile': {
+    en: 'The server asked us to wait. Try again in a little while. What arrived is saved.',
+    hi: 'सर्वर ने रुकने को कहा है। थोड़ी देर बाद फिर कोशिश करें। जो आ चुका है वह सहेजा है।',
+    or: 'ସର୍ଭର ଅପେକ୍ଷା କରିବାକୁ କହିଲା। କିଛି ସମୟ ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ। ଯାହା ଆସିଛି ତାହା ସଞ୍ଚିତ।',
+  },
+  'a9.interrupted': {
+    en: 'Bringing your book over did not finish. What arrived is saved on this phone. Continue when you have signal.',
+    hi: 'बही लाना पूरा नहीं हुआ। जो आ चुका है वह इस फ़ोन पर सहेजा है। सिग्नल आने पर जारी रखें।',
+    or: 'ଖାତା ଆଣିବା ସମ୍ପୂର୍ଣ୍ଣ ହେଲା ନାହିଁ। ଯାହା ଆସିଛି ତାହା ଏହି ଫୋନରେ ସଞ୍ଚିତ। ସିଗ୍ନାଲ୍ ଆସିଲେ ଜାରି ରଖନ୍ତୁ।',
+  },
+  'a9.failed': {
+    en: 'The book could not be brought over this time. Nothing was lost. Try again.',
+    hi: 'इस बार बही नहीं आ सकी। कुछ खोया नहीं। फिर कोशिश करें।',
+    or: 'ଏଥର ଖାତା ଆସିପାରିଲା ନାହିଁ। କିଛି ହଜିନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
+  },
+  'a9.new': { en: 'Start a new book on this phone', hi: 'इस फ़ोन पर नई बही शुरू करें', or: 'ଏହି ଫୋନରେ ନୂଆ ଖାତା ଆରମ୍ଭ କରନ୍ତୁ' },
+  'a9.newWarn': {
+    en: 'The book on the server is not deleted. Its entries and udhar will not show on this phone.',
+    hi: 'सर्वर की बही मिटाई नहीं जाती। उसकी एंट्री और उधार इस फ़ोन पर नहीं दिखेंगे।',
+    or: 'ସର୍ଭରର ଖାତା ମିଟାଯାଏ ନାହିଁ। ତାହାର ଏଣ୍ଟ୍ରି ଓ ଉଧାର ଏହି ଫୋନରେ ଦେଖାଯିବ ନାହିଁ।',
+  },
+  'a9.help': { en: 'Get help', hi: 'मदद लें', or: 'ସାହାଯ୍ୟ ନିଅନ୍ତୁ' },
+  'a10.body': {
+    en: 'Your book is on our server and nothing has been deleted. If bringing it to this phone keeps failing, it stays safe there. You can go back and try again at any time.',
+    hi: 'आपकी बही हमारे सर्वर पर है और कुछ मिटाया नहीं गया है। अगर उसे इस फ़ोन पर लाना बार-बार विफल हो, तो वह वहाँ सुरक्षित रहती है। आप कभी भी पीछे जाकर फिर कोशिश कर सकते हैं।',
+    or: 'ଆପଣଙ୍କ ଖାତା ଆମ ସର୍ଭରରେ ଅଛି ଓ କିଛି ମିଟାଯାଇନାହିଁ। ଏହାକୁ ଏହି ଫୋନକୁ ଆଣିବା ବାରମ୍ବାର ବିଫଳ ହେଲେ, ତାହା ସେଠାରେ ସୁରକ୍ଷିତ ରହେ। ଆପଣ ଯେକୌଣସି ସମୟରେ ପଛକୁ ଯାଇ ପୁଣି ଚେଷ୍ଟା କରିପାରିବେ।',
+  },
   'auth.offline': {
     en: "You're offline — a code can't be sent or checked without signal. Nothing you typed is lost. Try again when you're back.",
     hi: 'आप ऑफ़लाइन हैं — सिग्नल के बिना कोड भेजा या जाँचा नहीं जा सकता। आपने जो लिखा वह नहीं खोया। सिग्नल आने पर फिर कोशिश करें।',
@@ -2684,6 +2928,357 @@ export const STRINGS = {
     hi: 'फ़ोन की सूची नहीं खुल सकी। सिग्नल आने पर फिर कोशिश करें।',
     or: 'ଫୋନ ତାଲିକା ଖୋଲିପାରିଲା ନାହିଁ। ସିଗନାଲ ଆସିଲେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
   },
+
+  /* ==========================================================================
+   * WP-S0 · SHARED VOCABULARY (verified design, round 7). English, Hindi and Odia
+   * are copied from `design/proposals/prototype.html`'s string tables. Hindi and
+   * Odia are DRAFTS awaiting a native reader (H13); nothing here is reviewed.
+   * Three Odia drafts that dropped the party name are mended and so noted.
+   *
+   * EACH AREA OWNS ONE BLOCK BETWEEN ITS BEGIN AND END MARKERS. A package
+   * appends only inside its own markers, so the merge never touches a neighbour.
+   * ========================================================================== */
+
+  // <<S0-TILES BEGIN>> the six Today tiles and their pay/bought/paid words
+  'tile.sale': { en: 'Sale', hi: 'बिक्री', or: 'ବିକ୍ରି' },
+  'tile.udhar': { en: 'Udhar sale', hi: 'उधार बिक्री', or: 'ଉଧାର ବିକ୍ରି' },
+  'tile.collect': { en: 'Collect', hi: 'वसूली', or: 'ଆଦାୟ' },
+  'tile.expense': { en: 'Expense', hi: 'खर्च', or: 'ଖର୍ଚ୍ଚ' },
+  'tile.supplier': { en: 'Supplier', hi: 'सप्लायर', or: 'ଯୋଗାଣକାରୀ' },
+  'tile.took': { en: 'Money you took', hi: 'आपने पैसे निकाले', or: 'ଆପଣ ନେଇଥିବା ଟଙ୍କା' },
+  'tile.paySupplier': { en: 'Pay supplier', hi: 'सप्लायर को भुगतान', or: 'ଯୋଗାଣକାରୀଙ୍କୁ ଦେୟ' },
+  // <<S0-TILES END>>
+
+  // <<S0-SUPPLIER BEGIN>> "You owe ..." and "owes you" forms, Bought / Paid
+  'sup.bought': { en: 'Bought', hi: 'खरीदा', or: 'କିଣିଲେ' },
+  'sup.boughtSub': { en: 'Goods you got from them', hi: 'उनसे लिया सामान', or: 'ସେମାନଙ୍କଠାରୁ ଆସିଥିବା ସାମଗ୍ରୀ' },
+  'sup.paid': { en: 'Paid', hi: 'भुगतान किया', or: 'ଦେଲେ' },
+  'sup.paidSub': { en: 'Money you gave them', hi: 'उन्हें दिया पैसा', or: 'ସେମାନଙ୍କୁ ଦେଇଥିବା ଟଙ୍କା' },
+  'sup.chooseFirst': { en: 'Choose a supplier first', hi: 'पहले सप्लायर चुनें', or: 'ପ୍ରଥମେ ଯୋଗାଣକାରୀ ବାଛନ୍ତୁ' },
+  'sup.owes': { en: 'You owe {p} {x}', hi: 'आपको {p} को {x} देना है', or: 'ଆପଣ {p} ଙ୍କୁ {x} ଦେବେ' },
+  'sup.owesNone': {
+    en: 'You owe {p} nothing',
+    hi: 'आपको {p} को कुछ नहीं देना',
+    or: 'ଆପଣ {p} ଙ୍କୁ କିଛି ଦେବେ ନାହିଁ',
+  },
+  'sup.youOwe': { en: 'You owe {x}', hi: 'आप पर {x} बकाया', or: 'ଆପଣ {x} ଦେବେ' },
+  'sup.noneDue': {
+    en: 'You owe no supplier anything',
+    hi: 'किसी सप्लायर का कुछ बकाया नहीं',
+    or: 'କୌଣସି ଯୋଗାଣକାରୀଙ୍କୁ କିଛି ଦେବାର ନାହିଁ',
+  },
+  'ledger.customers': {
+    en: 'Customers who owe you',
+    hi: 'ग्राहक, जिन पर आपका बकाया है',
+    or: 'ଯେଉଁ ଗ୍ରାହକ ଆପଣଙ୍କୁ ଦେବେ',
+  },
+  'ledger.suppliers': {
+    en: 'Suppliers you owe',
+    hi: 'सप्लायर, जिनका आप पर बकाया है',
+    or: 'ଯେଉଁ ଯୋଗାଣକାରୀଙ୍କୁ ଆପଣ ଦେବେ',
+  },
+  // <<S0-SUPPLIER END>>
+
+  // <<S0-SAVED BEGIN>> the saved line (components/SavedLine.tsx); {x} amount, {p} party
+  'saved.plain': { en: 'Saved {x}.', hi: '{x} सहेजा गया।', or: '{x} ସେଭ୍ ହେଲା।' },
+  'saved.for': { en: 'Saved {x} for {p}.', hi: '{p} के लिए {x} सहेजा गया।', or: '{p} ପାଇଁ {x} ସେଭ୍ ହେଲା।' },
+  'saved.upi': {
+    en: 'Saved {x} (UPI, not in the drawer).',
+    hi: '{x} सहेजा गया (UPI, दराज़ में नहीं)।',
+    or: '{x} ସେଭ୍ ହେଲା (UPI, ଡ୍ରୟରରେ ନାହିଁ)।',
+  },
+  // DRAFT composed from the two phrases above for a mode that is neither cash nor UPI.
+  'saved.notDrawer': {
+    en: 'Saved {x} (not in the drawer).',
+    hi: '{x} सहेजा गया (दराज़ में नहीं)।',
+    or: '{x} ସେଭ୍ ହେଲା (ଡ୍ରୟରରେ ନାହିଁ)।',
+  },
+  'saved.udhar': {
+    en: 'Saved {x} owed by {p}, nothing in the drawer.',
+    hi: '{p} पर {x} उधार सहेजा गया, दराज़ में कुछ नहीं।',
+    or: '{p} ଙ୍କ ଉଧାର {x} ସେଭ୍ ହେଲା, ଡ୍ରୟରରେ କିଛି ନାହିଁ।',
+  },
+  'saved.purchaseCredit': {
+    en: 'Saved {x} owed to {p}, nothing from the drawer.',
+    hi: '{p} को देना है: {x} सहेजा गया, दराज़ से कुछ नहीं गया।',
+    or: '{p} ଙ୍କୁ ଦେବାକୁ {x} ସେଭ୍ ହେଲା, ଡ୍ରୟରରୁ କିଛି ଯାଇନାହିଁ।',
+  },
+  // DRAFT, not in the prototype: a cash purchase leaves the drawer. Composed from its words.
+  'saved.purchaseCash': {
+    en: 'Saved {x} bought, paid from the drawer.',
+    hi: 'खरीद: {x} सहेजा गया, दराज़ से दिया।',
+    or: 'କିଣା: {x} ସେଭ୍ ହେଲା, ଡ୍ରୟରରୁ ଦିଆଗଲା।',
+  },
+  'saved.purchaseCashFor': {
+    en: 'Saved {x} bought from {p}, paid from the drawer.',
+    hi: '{p} से खरीद: {x} सहेजा गया, दराज़ से दिया।',
+    or: '{p} ଠାରୁ କିଣା: {x} ସେଭ୍ ହେଲା, ଡ୍ରୟରରୁ ଦିଆଗଲା।',
+  },
+  'saved.payWithin': {
+    en: 'Saved {x}. Settles {s} of the {y} you owe {p}.',
+    hi: '{x} सहेजा गया। {p} को देय {y} में से {s} चुकता।',
+    // The prototype's Odia omitted {p}; "{p} ଙ୍କୁ" is added here (draft).
+    or: '{x} ସେଭ୍ ହେଲା। {p} ଙ୍କୁ ଦେୟ {y} ମଧ୍ୟରୁ {s} ଶୁଝାଗଲା।',
+  },
+  'saved.payExcess': {
+    en: 'Saved {x}. Settles {s} of the {y} you owe {p}, and an advance of {a}.',
+    hi: '{x} सहेजा गया। {p} को देय {y} में से {s} चुकता, और {a} अग्रिम।',
+    or: '{x} ସେଭ୍ ହେଲା। {p} ଙ୍କୁ ଦେୟ {y} ମଧ୍ୟରୁ {s} ଶୁଝାଗଲା, ଆଉ {a} ଅଗ୍ରିମ।',
+  },
+  'saved.payNone': {
+    en: 'Saved {x}. You owe {p} nothing, so this is an advance of {a}.',
+    hi: '{x} सहेजा गया। {p} को कुछ देय नहीं था, इसलिए {a} अग्रिम है।',
+    or: '{x} ସେଭ୍ ହେଲା। {p} ଙ୍କୁ କିଛି ଦେୟ ନଥିଲା, ତେଣୁ {a} ଅଗ୍ରିମ।',
+  },
+  'saved.took': {
+    en: 'Not an expense. Not counted against profit.',
+    hi: 'खर्च नहीं। मुनाफ़े में नहीं गिना जाता।',
+    or: 'ଖର୍ଚ୍ଚ ନୁହେଁ। ଲାଭରେ ଗଣାଯାଏ ନାହିଁ।',
+  },
+  // <<S0-SAVED END>>
+
+  // <<S0-SYNC BEGIN>> the six sync states: chip (short) and full (sheet) wording
+  'syncState.none': {
+    en: 'Nothing sent yet',
+    hi: 'अभी कुछ भेजा नहीं गया',
+    or: 'ଏପର୍ଯ୍ୟନ୍ତ କିଛି ପଠାଯାଇନାହିଁ',
+  },
+  'syncState.onServer': { en: 'On the server · {t}', hi: 'सर्वर पर · {t}', or: 'ସର୍ଭରରେ · {t}' },
+  'syncState.sending': { en: 'Sending {n} now', hi: '{n} अभी भेजे जा रहे हैं', or: '{n} ଏବେ ପଠାଯାଉଛି' },
+  'syncState.waitChip': { en: '{n} on this phone only', hi: '{n} केवल इस फ़ोन पर', or: '{n} କେବଳ ଏହି ଫୋନରେ' },
+  'syncState.waitFull': {
+    en: '{n} on this phone only. Will send when there is signal',
+    hi: '{n} केवल इस फ़ोन पर हैं। सिग्नल आने पर भेजे जाएँगे',
+    or: '{n} କେବଳ ଏହି ଫୋନରେ ଅଛି। ସିଗ୍ନାଲ୍ ଆସିଲେ ପଠାଯିବ',
+  },
+  'syncState.failChip': { en: '{n} not sent', hi: '{n} नहीं भेजे गए', or: '{n} ପଠାଯାଇନାହିଁ' },
+  'syncState.failFull': {
+    en: '{n} not sent. Last try {t}. Next try {t2}',
+    hi: '{n} नहीं भेजे गए। पिछली कोशिश {t}। अगली कोशिश {t2}',
+    or: '{n} ପଠାଯାଇନାହିଁ। ଶେଷ ଚେଷ୍ଟା {t}। ପରବର୍ତ୍ତୀ ଚେଷ୍ଟା {t2}',
+  },
+  'syncState.refused': { en: '{n} not accepted', hi: '{n} स्वीकार नहीं हुए', or: '{n} ଗୃହୀତ ହୋଇନାହିଁ' },
+  // <<S0-SYNC END>>
+
+  // <<S1 BEGIN>> first run, consent, Book found, setup (WP-S1 appends here)
+  // <<S1 END>>
+  // <<S2 BEGIN>> Today, entries, Supplier flow (WP-S2 appends here)
+  // Odia and Hindi below are DRAFTS awaiting a native reader (H13); never mark reviewed.
+  'box.hidden': { en: 'The box figure is hidden', hi: 'बॉक्स की रकम छिपी है', or: 'ବାକ୍ସର ପରିମାଣ ଲୁଚିଛି' },
+  'box.show': { en: 'Show', hi: 'दिखाएँ', or: 'ଦେଖାନ୍ତୁ' },
+  'box.hide': { en: 'Hide', hi: 'छिपाएँ', or: 'ଲୁଚାନ୍ତୁ' },
+  'entry.done': { en: 'Done', hi: 'हो गया', or: 'ହୋଇଗଲା' },
+  'entry.addAnother': { en: 'Add another', hi: 'और जोड़ें', or: 'ଆଉ ଗୋଟିଏ ଯୋଡ଼ନ୍ତୁ' },
+  'entry.chooseMode': { en: 'Choose Cash or UPI', hi: 'नकद या UPI चुनें', or: 'ନଗଦ କିମ୍ବା UPI ବାଛନ୍ତୁ' },
+  'entry.chooseModeSale': {
+    en: 'Choose Cash, UPI or Udhar',
+    hi: 'नकद, UPI या उधार चुनें',
+    or: 'ନଗଦ, UPI କିମ୍ବା ଉଧାର ବାଛନ୍ତୁ',
+  },
+  'entry.chooseModePurchase': {
+    en: 'Choose Cash, UPI or On credit',
+    hi: 'नकद, UPI या उधार चुनें',
+    or: 'ନଗଦ, UPI କିମ୍ବା ଉଧାର ବାଛନ୍ତୁ',
+  },
+  'entry.chooseModeExpense': {
+    en: 'Choose how it was paid',
+    hi: 'चुनें कि भुगतान कैसे हुआ',
+    or: 'ଦେୟ କିପରି ହେଲା ବାଛନ୍ତୁ',
+  },
+  'mode.onCredit': { en: 'On credit', hi: 'उधार', or: 'ଉଧାର' },
+  'party.dupWarn': {
+    en: 'You already have {p}',
+    hi: 'आपके पास {p} पहले से है',
+    or: 'ଆପଣଙ୍କ ପାଖରେ {p} ପୂର୍ବରୁ ଅଛି',
+  },
+  'party.useExisting': { en: 'Use {p}', hi: '{p} चुनें', or: '{p} ବ୍ୟବହାର କରନ୍ତୁ' },
+  'party.useExistingOwes': { en: 'Use {p} (owes {x})', hi: '{p} चुनें ({x} बाकी)', or: '{p} ବ୍ୟବହାର କରନ୍ତୁ ({x} ବାକି)' },
+  'party.useExistingClear': { en: 'Use {p}', hi: '{p} चुनें', or: '{p} ବ୍ୟବହାର କରନ୍ତୁ' },
+  'party.saveAnother': {
+    en: 'Save a new one with the same name',
+    hi: 'इसी नाम से नया सहेजें',
+    or: 'ସେହି ନାମରେ ନୂଆ ସଞ୍ଚୟ କରନ୍ତୁ',
+  },
+  'sup.pickTitle': { en: 'Choose a supplier', hi: 'सप्लायर चुनें', or: 'ଯୋଗାଣକାରୀ ବାଛନ୍ତୁ' },
+  'sup.pickOwed': { en: 'you owe {x}', hi: '{x} देना है', or: '{x} ଦେବେ' },
+  'sup.pickClear': { en: 'nothing owed', hi: 'कुछ बकाया नहीं', or: 'କିଛି ବାକି ନାହିଁ' },
+  'sup.chooseTitle': { en: 'Supplier', hi: 'सप्लायर', or: 'ଯୋଗାଣକାରୀ' },
+  'sup.boughtFrom': { en: 'Bought from {p}', hi: '{p} से खरीदा', or: '{p} ଠାରୁ କିଣିଲେ' },
+  'sup.paidTo': { en: 'Paid to {p}', hi: '{p} को भुगतान', or: '{p} ଙ୍କୁ ଦେଲେ' },
+  't3.yesterday': { en: 'Yesterday', hi: 'कल', or: 'ଗତକାଲି' },
+  't15.title': { en: 'Day detail', hi: 'दिन का ब्योरा', or: 'ଦିନର ବିବରଣୀ' },
+  // <<S2 END>>
+  // <<S3 BEGIN>> day close, count, reasons, Details (WP-S3 appends here)
+  // DRAFT Hindi and Odia (H13): never reviewed by a native reader.
+  'j8.countIntro': {
+    en: 'Count the notes and coins in the drawer.',
+    hi: 'दराज़ में रखे नोट और सिक्के गिनें।',
+    or: 'ଡ୍ରୟରରେ ଥିବା ନୋଟ୍ ଓ ମୁଦ୍ରା ଗଣନ୍ତୁ।',
+  },
+  'j8.countType': {
+    en: 'Type what you counted.',
+    hi: 'जो गिना वह लिखें।',
+    or: 'ଆପଣ ଯାହା ଗଣିଲେ ତାହା ଲେଖନ୍ତୁ।',
+  },
+  'j8.saveCount': { en: 'Save the count', hi: 'गिनती सहेजें', or: 'ଗଣନା ସାଇତନ୍ତୁ' },
+  'j8.usedForClose': {
+    en: 'You counted · Used for the close',
+    hi: 'आपने गिना · दिन बंद में यही लगेगा',
+    or: 'ଆପଣ ଗଣିଲେ · ଦିନ ବନ୍ଦରେ ଏହା ବ୍ୟବହୃତ',
+  },
+  'j8.book': { en: 'Book', hi: 'बही', or: 'ଖାତା' },
+  'j8.byBook': { en: 'By your book', hi: 'आपकी बही के अनुसार', or: 'ଆପଣଙ୍କ ଖାତା ଅନୁସାରେ' },
+  'j8.shortBy': { en: 'Short by', hi: 'कम है', or: 'କମ୍ ଅଛି' },
+  'j8.overBy': { en: 'Over by', hi: 'ज़्यादा है', or: 'ଅଧିକ ଅଛି' },
+  'j8.upiNotYet': {
+    en: 'UPI not confirmed yet.',
+    hi: 'UPI अभी पक्का नहीं किया।',
+    or: 'UPI ଏପର୍ଯ୍ୟନ୍ତ ନିଶ୍ଚିତ ହୋଇନାହିଁ।',
+  },
+  'j8.upiNone': { en: 'No UPI received today.', hi: 'आज कोई UPI नहीं आया।', or: 'ଆଜି କୌଣସି UPI ଆସିନାହିଁ।' },
+  'j8.upiConfirmed': {
+    en: 'UPI you confirmed today:',
+    hi: 'आज आपने पक्का किया UPI:',
+    or: 'ଆଜି ଆପଣ ନିଶ୍ଚିତ କରିଥିବା UPI:',
+  },
+  'j8.explainClose': { en: 'Explain {x} and close', hi: '{x} का कारण बताकर बंद करें', or: '{x} ର କାରଣ କହି ବନ୍ଦ କରନ୍ତୁ' },
+  'j8.continue': { en: 'Continue', hi: 'आगे बढ़ें', or: 'ଆଗକୁ ଯାଆନ୍ତୁ' },
+  'j8.reasonTitle': { en: 'Why is the cash different?', hi: 'नकद अलग क्यों है?', or: 'ନଗଦ ଭିନ୍ନ କାହିଁକି?' },
+  'j8.leaveUnexplained': { en: 'Leave it unexplained', hi: 'बिना कारण छोड़ें', or: 'କାରଣ ବିନା ଛାଡ଼ନ୍ତୁ' },
+  'j8.leaveUnexplainedNote': {
+    en: 'The cash is not adjusted. The difference stays in the record as unexplained.',
+    hi: 'नकद नहीं बदलता। अंतर बिना कारण के रिकॉर्ड में रहता है।',
+    or: 'ନଗଦ ବଦଳେ ନାହିଁ। ପାର୍ଥକ୍ୟ କାରଣ ବିନା ରେକର୍ଡରେ ରହେ।',
+  },
+  'j8.adjAmountTitle': {
+    en: 'Type the amount of this adjustment',
+    hi: 'इस समायोजन की रकम लिखें',
+    or: 'ଏହି ସମନ୍ୱୟର ପରିମାଣ ଲେଖନ୍ତୁ',
+  },
+  'j8.typeAmount': { en: 'Type the amount', hi: 'रकम लिखें', or: 'ପରିମାଣ ଲେଖନ୍ତୁ' },
+  'j8.details': { en: 'Details', hi: 'ब्योरा', or: 'ବିବରଣୀ' },
+  'j8.moneyOut': { en: 'Money out', hi: 'बाहर गया पैसा', or: 'ବାହାରକୁ ଯାଇଥିବା ଟଙ୍କା' },
+  'j8.moLead': { en: 'Money out =', hi: 'बाहर गया पैसा =', or: 'ବାହାରକୁ ଯାଇଥିବା ଟଙ୍କା =' },
+  'j8.moPur': { en: 'cash purchases', hi: 'नकद खरीद', or: 'ନଗଦ କିଣା' },
+  'j8.moExp': { en: 'cash expenses', hi: 'नकद खर्च', or: 'ନଗଦ ଖର୍ଚ୍ଚ' },
+  'j8.moSup': { en: 'cash supplier payments', hi: 'नकद सप्लायर भुगतान', or: 'ନଗଦ ଯୋଗାଣକାରୀ ଦେୟ' },
+  'j8.moOth': { en: 'other cash paid', hi: 'अन्य नकद भुगतान', or: 'ଅନ୍ୟ ନଗଦ ଦେୟ' },
+  'j8.leftUnexplained': { en: 'Left unexplained', hi: 'बिना कारण', or: 'କାରଣ ବିନା' },
+  // <<S3 END>>
+  // <<S4 BEGIN>> reports, past days, corrections (WP-S4 appends here)
+  // hi / or below are DRAFTS awaiting a native reader (H13). Not reviewed.
+  's4.period.day': { en: 'Day', hi: 'दिन', or: 'ଦିନ' },
+  's4.period.week': { en: 'This week', hi: 'इस सप्ताह', or: 'ଏହି ସପ୍ତାହ' },
+  's4.period.month': { en: 'This month', hi: 'इस महीने', or: 'ଏହି ମାସ' },
+  's4.period.custom': { en: 'Custom', hi: 'अपनी अवधि', or: 'ନିଜ ସମୟ' },
+  's4.from': { en: 'From', hi: 'से', or: 'ଠାରୁ' },
+  's4.to': { en: 'To', hi: 'तक', or: 'ପର୍ଯ୍ୟନ୍ତ' },
+  's4.max': { en: 'Up to {n} days', hi: 'अधिकतम {n} दिन', or: 'ସର୍ବାଧିକ {n} ଦିନ' },
+  's4.earlier': { en: 'Earlier day', hi: 'पहले का दिन', or: 'ଆଗର ଦିନ' },
+  's4.later': { en: 'Later day', hi: 'बाद का दिन', or: 'ପରର ଦିନ' },
+  's4.closedDays': { en: 'Closed days: {n}', hi: 'बंद दिन: {n}', or: 'ବନ୍ଦ ଦିନ: {n}' },
+  's4.noClosed': {
+    en: 'No closed days in this period.',
+    hi: 'इस अवधि में कोई बंद दिन नहीं।',
+    or: 'ଏହି ସମୟରେ କୌଣସି ବନ୍ଦ ଦିନ ନାହିଁ।',
+  },
+  's4.pastDays': { en: 'Past days', hi: 'बीते दिन', or: 'ଅତୀତ ଦିନ' },
+  's4.matched': { en: 'Matched', hi: 'हिसाब मिला', or: 'ହିସାବ ମିଳିଲା' },
+  's4.notCounted': { en: 'Not counted', hi: 'गिना नहीं', or: 'ଗଣାଯାଇନାହିଁ' },
+  's4.profit': { en: '= Estimated profit', hi: '= अनुमानित लाभ', or: '= ଆନୁମାନିକ ଲାଭ' },
+  's4.notInProfit': {
+    en: 'Money you took · Not in profit',
+    hi: 'आपने पैसे निकाले · लाभ में नहीं',
+    or: 'ଆପଣ ନେଇଥିବା ଟଙ୍କା · ଲାଭରେ ନାହିଁ',
+  },
+  's4.supNote': {
+    en: 'Supplier payments settle what you owed. They are not in profit.',
+    hi: 'सप्लायर को भुगतान से पुराना बकाया चुकता होता है। यह लाभ में नहीं है।',
+    or: 'ଯୋଗାଣକାରୀଙ୍କୁ ଦେୟ ପୁରୁଣା ବାକି ଶୁଝେ। ଏହା ଲାଭରେ ନାହିଁ।',
+  },
+  's4.readOnly': {
+    en: 'Read only. This day is closed.',
+    hi: 'केवल देखने के लिए। यह दिन बंद है।',
+    or: 'କେବଳ ଦେଖିବା ପାଇଁ। ଏହି ଦିନ ବନ୍ଦ।',
+  },
+  's4.entries': { en: 'Entries', hi: 'प्रविष्टियाँ', or: 'ଏଣ୍ଟ୍ରି' },
+  's4.tapToCorrect': {
+    en: 'Tap an entry to post a correction for it.',
+    hi: 'किसी प्रविष्टि का सुधार दर्ज करने के लिए उसे दबाएँ।',
+    or: 'କୌଣସି ଏଣ୍ଟ୍ରିର ସଂଶୋଧନ ଲେଖିବାକୁ ତାହାକୁ ଦବାନ୍ତୁ।',
+  },
+  's4.corrTag': { en: 'correction', hi: 'सुधार', or: 'ସଂଶୋଧନ' },
+  's4.corrPosted': {
+    en: 'Correction posted on {p}: +{x} to {w}.',
+    hi: '{p} को सुधार दर्ज हुआ: {w} में +{x}।',
+    or: '{p} ରେ ସଂଶୋଧନ ଲେଖାଗଲା: {w} ରେ +{x}।',
+  },
+  's4.check.title': { en: 'Check before posting', hi: 'दर्ज करने से पहले जाँचें', or: 'ଲେଖିବା ଆଗରୁ ଯାଞ୍ଚ କରନ୍ତୁ' },
+  's4.check.stays': {
+    en: '{d} stays closed and does not change.',
+    hi: '{d} बंद रहेगा और नहीं बदलेगा।',
+    or: '{d} ବନ୍ଦ ରହିବ ଏବଂ ବଦଳିବ ନାହିଁ।',
+  },
+  's4.check.postedOn': {
+    en: 'The +{x} is posted on {d}.',
+    hi: '+{x} {d} को दर्ज होगा।',
+    or: '+{x} {d} ରେ ଲେଖାଯିବ।',
+  },
+  's4.check.held': {
+    en: 'The +{x} is posted on {d}, when that day opens.',
+    hi: '+{x} {d} को दर्ज होगा, जब वह दिन खुलेगा।',
+    or: '+{x} {d} ରେ ଲେଖାଯିବ, ସେହି ଦିନ ଖୋଲିଲେ।',
+  },
+  's4.check.entry': {
+    en: '{d} entry, with this correction',
+    hi: '{d} की प्रविष्टि, इस सुधार के साथ',
+    or: '{d} ର ଏଣ୍ଟ୍ରି, ଏହି ସଂଶୋଧନ ସହିତ',
+  },
+  's4.check.section': { en: '{w} on {d}', hi: '{d} को {w}', or: '{d} ରେ {w}' },
+  's4.check.cash': {
+    en: 'Cash by your book on {d}',
+    hi: '{d} को आपकी बही के अनुसार नकद',
+    or: '{d} ରେ ଆପଣଙ୍କ ଖାତା ଅନୁସାରେ ନଗଦ',
+  },
+  's4.check.owe': { en: 'You owe {name}', hi: 'आपको {name} को देना है', or: 'ଆପଣ {name} ଙ୍କୁ ଦେବାକୁ ଅଛି' },
+  's4.check.owes': { en: '{name} owes you', hi: '{name} से लेना है', or: '{name} ଙ୍କଠାରୁ ପାଇବାକୁ ଅଛି' },
+  's4.check.before': { en: 'Before {x}', hi: 'पहले {x}', or: 'ପୂର୍ବରୁ {x}' },
+  's4.check.note': {
+    en: 'Nothing posted is ever deleted. A correction can only add what was missed.',
+    hi: 'दर्ज किया कुछ भी कभी मिटाया नहीं जाता। सुधार केवल छूटा हुआ जोड़ सकता है।',
+    or: 'ଲେଖାଯାଇଥିବା କିଛି କେବେ ବି ଲିଭାଯାଏ ନାହିଁ। ସଂଶୋଧନ କେବଳ ଛୁଟିଯାଇଥିବା ଯୋଡ଼ିପାରେ।',
+  },
+  's4.check.post': { en: 'Post this correction', hi: 'यह सुधार दर्ज करें', or: 'ଏହି ସଂଶୋଧନ ଲେଖନ୍ତୁ' },
+  's4.p1.customers': { en: 'Customers who owe you', hi: 'जिन ग्राहकों से लेना है', or: 'ଯେଉଁ ଗ୍ରାହକଙ୍କଠାରୁ ପାଇବାକୁ ଅଛି' },
+  's4.p1.suppliers': { en: 'Suppliers you owe', hi: 'जिन सप्लायरों को देना है', or: 'ଯେଉଁ ଯୋଗାଣକାରୀଙ୍କୁ ଦେବାକୁ ଅଛି' },
+  // <<S4 END>>
+  // <<S5 BEGIN>> settings, plan, app lock (WP-S5 appends here)
+  // hi / or below are DRAFTS awaiting a native reader (H13). Not reviewed.
+  's5.preview.judgement': {
+    en: 'The price is our own judgement, not yet tested with shops. Buying is not open yet.',
+    hi: 'यह कीमत हमारा अपना अनुमान है, अभी दुकानों के साथ परखी नहीं गई। खरीदना अभी शुरू नहीं हुआ है।',
+    or: 'ଏହି ମୂଲ୍ୟ ଆମର ନିଜ ଅନୁମାନ, ଏପର୍ଯ୍ୟନ୍ତ ଦୋକାନଗୁଡ଼ିକ ସହ ପରୀକ୍ଷା ହୋଇନାହିଁ। କିଣିବା ଏପର୍ଯ୍ୟନ୍ତ ଖୋଲିନାହିଁ।',
+  },
+  's5.lock.onBody': {
+    en: "Then nobody else can open your book on this phone. The phone's own screen lock is asked first.",
+    hi: 'तब इस फ़ोन पर कोई और आपका खाता नहीं खोल पाएगा। पहले फ़ोन का अपना स्क्रीन लॉक माँगा जाएगा।',
+    or: 'ତାହାହେଲେ ଏହି ଫୋନରେ ଆଉ କେହି ଆପଣଙ୍କ ଖାତା ଖୋଲିପାରିବେ ନାହିଁ। ପ୍ରଥମେ ଫୋନର ନିଜ ସ୍କ୍ରୀନ୍ ଲକ୍ ମାଗାଯିବ।',
+  },
+  's5.lock.offBody': {
+    en: 'Anyone who picks up this phone will be able to open your book.',
+    hi: 'जो भी यह फ़ोन उठाएगा, वह आपका खाता खोल सकेगा।',
+    or: 'ଯିଏ ଏହି ଫୋନ୍ ଉଠାଇବ, ସେ ଆପଣଙ୍କ ଖାତା ଖୋଲିପାରିବ।',
+  },
+  's5.lock.turnOff': { en: 'Turn off', hi: 'बंद करें', or: 'ବନ୍ଦ କରନ୍ତୁ' },
+  // <<S5 END>>
+  // <<HT BEGIN>> device-test fixes, 2026-11-29. hi / or are a DRAFT (H13), awaiting a native reader.
+  // HT-03: the second shortage check. It replaces "Count the cash again": no recount path exists (decision 18).
+  't12.check.entries': {
+    en: '2. Check that every cash sale, expense and payment is written here.',
+    hi: '2. जाँचें कि नकद की हर बिक्री, खर्च और भुगतान यहाँ लिखा है।',
+    or: '2. ନଗଦର ପ୍ରତ୍ୟେକ ବିକ୍ରି, ଖର୍ଚ୍ଚ ଓ ପେମେଣ୍ଟ ଏଠାରେ ଲେଖାଯାଇଛି କି ଯାଞ୍ଚ କରନ୍ତୁ।',
+  },
+  // <<HT END>>
 } as const satisfies Record<string, Phrase>;
 
 export type StringKey = keyof typeof STRINGS;

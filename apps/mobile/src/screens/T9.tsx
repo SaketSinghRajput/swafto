@@ -9,7 +9,7 @@
  *
  * THE HEADLINE IS P6, what the day has cost him so far.
  */
-import { EntryForm, type CommitOption } from '../components/EntryForm.tsx';
+import { EntryForm, type CancelControls, type CommitOption } from '../components/EntryForm.tsx';
 import type { LoadStatus } from '../components/Shell.tsx';
 import type { Mode as DisplayMode } from '../theme/tokens.ts';
 import type { RenderLanguage } from '../i18n/strings.ts';
@@ -72,13 +72,19 @@ export interface FormCProps {
   readonly entryPartyId?: string | null;
   /** USABILITY item 6: the entry this form just saved - said, and shown first. */
   readonly savedId?: string | null;
+  /** Round 7b: after a save the footer is Done / Add another. */
+  readonly onDone?: () => void;
+  readonly onAddAnother?: () => void;
+  /** What the saved entry's party was owed BEFORE it, for the saved line. */
+  readonly savedOwedBefore?: Paise | null;
   readonly pickingParty?: boolean;
   readonly onOpenPartyPicker?: () => void;
   readonly onChooseParty?: (partyId: string) => void;
   readonly onCancelPartyPicker?: () => void;
   /** F-10: add a party from inside the picker. */
   readonly newParty?: NewPartyControls | undefined;
-  readonly selectedCommit?: number;
+  /** O-3: null is "not chosen yet" - the default, and what a tile tap opens with. */
+  readonly selectedCommit?: number | null;
   readonly onSelectCommit?: (index: number) => void;
   /**
    * Which face of Form C this is. Defaults to `expense`, so every existing
@@ -87,6 +93,8 @@ export interface FormCProps {
   readonly section?: 'expense' | 'purchase';
   /** Explicit `| undefined`: the project runs `exactOptionalPropertyTypes`. */
   readonly onBack?: (() => void) | undefined;
+  /** Cancel this entry: the session's half (EntryForm's CancelControls). */
+  readonly cancel?: CancelControls | undefined;
   readonly onRetry?: () => void;
 }
 
@@ -100,15 +108,19 @@ export function FormC({
   onCommit = () => {},
   entryPartyId = null,
   savedId = null,
+  onDone = () => {},
+  onAddAnother = () => {},
+  savedOwedBefore = null,
   pickingParty = false,
   onOpenPartyPicker = () => {},
   onChooseParty = () => {},
   onCancelPartyPicker = () => {},
   newParty,
-  selectedCommit = 0,
+  selectedCommit = null,
   onSelectCommit = () => {},
   section = 'expense',
   onBack,
+  cancel,
   onRetry = () => {},
 }: FormCProps) {
   const face = FACE[section];
@@ -133,6 +145,9 @@ export function FormC({
       onCommit={onCommit}
       entryPartyId={entryPartyId}
       savedId={savedId}
+      onDone={onDone}
+      onAddAnother={onAddAnother}
+      savedOwedBefore={savedOwedBefore}
       pickingParty={pickingParty}
       onOpenPartyPicker={onOpenPartyPicker}
       onChooseParty={onChooseParty}
@@ -141,6 +156,7 @@ export function FormC({
       selectedCommit={selectedCommit}
       onSelectCommit={onSelectCommit}
       onBack={onBack}
+      cancel={cancel}
       onRetry={onRetry}
     />
   );

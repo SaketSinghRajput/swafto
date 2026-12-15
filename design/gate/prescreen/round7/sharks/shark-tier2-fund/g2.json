@@ -1,0 +1,39 @@
+{
+ "images": [
+  "J6-04-supplier-bought-saved-en-s1.png",
+  "J6-06-supplier-paid-owed-en-s1.png",
+  "J6-07-supplier-paid-excess-en-s1.png",
+  "NAV-19-ledger-suppliers-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "J6-06-supplier-paid-owed-en-s1.png",
+   "quote": "Saved ₹300.00. Settles ₹300.00 of the ₹600.00 you owe Mahesh Traders.",
+   "what": "The copy is correct for this state (partial payment).",
+   "severity": 2
+  },
+  {
+   "file": "J6-07-supplier-paid-excess-en-s1.png",
+   "quote": "Saved ₹900.00. Settles ₹600.00 of the ₹600.00 you owe Mahesh Traders, and an advance of ₹300.00.",
+   "what": "The copy is correct for this state (overpayment).",
+   "severity": 2
+  },
+  {
+   "file": "NAV-19-ledger-suppliers-en-s1.png",
+   "quote": "Mahesh Traders You owe ₹600.00",
+   "what": "Ledger copy is clean and matches the engine state.",
+   "severity": 1
+  },
+  {
+   "file": "J6-06-supplier-paid-owed-en-s1.png",
+   "quote": "Choose Cash, UPI or Other",
+   "what": "The payment mode selector has changed from 'Cash / UPI / On credit' to 'Cash / UPI / Other'. The 'On credit' option is no longer visible here.",
+   "severity": 3
+  }
+ ],
+ "_stats": {
+  "secs": 22.2,
+  "prompt_tokens": 7322,
+  "output_tokens": 332
+ }
+}

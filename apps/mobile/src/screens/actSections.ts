@@ -24,9 +24,16 @@ import type { IconName } from '../ui/Icon.tsx';
  * "Nothing entered yet today. Start with a sale." and named an action the
  * screen did not offer.
  *
- * `withdrawal` is deliberately absent. Taking money out of the shop is not a
- * daily counter action, and D3 keeps it outside profit; it stays reachable
- * through its summary row once it has happened.
+ * THE SIX TILES (verified design, round 7; WP-S2): Sale, Udhar sale, Collect,
+ * Expense, Supplier, Money you took - in one tier, no "More". `purchase` and
+ * `party_payment` are no longer tiles of their own: the Supplier tile opens the
+ * supplier picker and its Bought / Paid choice (J6), which records exactly those
+ * two sections. `withdrawal` returns as "Money you took": D3 keeps it outside
+ * profit, and the tile is neutral (no in or out edge) because it is neither a
+ * sale nor an expense.
+ *
+ * `supplier` is NOT an engine section. It is a destination, which is why it is a
+ * string here and why T1 hands it to `Session.openSupplier`, not `openSection`.
  *
  * Order follows the day as it is actually worked: money in, then money out,
  * then the credit book.
@@ -54,17 +61,16 @@ import type { IconName } from '../ui/Icon.tsx';
  * reaches for them, not the order of the paper sheet.
  */
 export const ACT_SECTIONS = [
-  { section: 'cash_sales', labelKey: 'act.sale', direction: 'in', tier: 'main', kind: 'sale', icon: 'sale' },
-  { section: 'udhar_sales', labelKey: 'act.credit', direction: 'in', tier: 'main', kind: 'udhar', icon: 'udhar' },
-  { section: 'udhar_collection', labelKey: 'act.collect', direction: 'in', tier: 'main', kind: 'collect', icon: 'collect' },
-  { section: 'expense', labelKey: 'act.expense', direction: 'out', tier: 'main', kind: 'expense', icon: 'expense' },
-  { section: 'purchase', labelKey: 'act.purchase', direction: 'out', tier: 'more', kind: 'more', icon: 'out' },
-  { section: 'party_payment', labelKey: 'act.pay', direction: 'out', tier: 'more', kind: 'more', icon: 'out' },
+  { section: 'cash_sales', labelKey: 'tile.sale', direction: 'in', kind: 'sale', icon: 'sale' },
+  { section: 'udhar_sales', labelKey: 'tile.udhar', direction: 'in', kind: 'udhar', icon: 'udhar' },
+  { section: 'udhar_collection', labelKey: 'tile.collect', direction: 'in', kind: 'collect', icon: 'collect' },
+  { section: 'expense', labelKey: 'tile.expense', direction: 'out', kind: 'expense', icon: 'expense' },
+  { section: 'supplier', labelKey: 'tile.supplier', direction: 'out', kind: 'more', icon: 'out' },
+  { section: 'withdrawal', labelKey: 'tile.took', direction: 'out', kind: 'more', icon: 'out' },
 ] as const satisfies readonly {
   section: string;
   labelKey: StringKey;
   direction: 'in' | 'out';
-  tier: 'main' | 'more';
   /** v2: which tint and ink the tile wears (DESIGN-SYSTEM-V2 3.3). Decoration only. */
   kind: TileKind;
   icon: IconName;

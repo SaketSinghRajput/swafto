@@ -1,0 +1,213 @@
+<title>Retail Desk Round 7</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Layout: a contact sheet of phone screens, grouped by journey, captions in the shop's own words */
+  :root { --bg:#f6f7f4; --fg:#1d2420; --muted:#56605a; --card:#ffffff; --border:#d5dbd4; --accent:#1f6f4a; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#121614; --fg:#eef2ee; --muted:#a9b3ac; --card:#1b201d; --border:#323a35; --accent:#6fc79a; color-scheme:dark } }
+  :root[data-theme="dark"] { --bg:#121614; --fg:#eef2ee; --muted:#a9b3ac; --card:#1b201d; --border:#323a35; --accent:#6fc79a; color-scheme:dark }
+  body { background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif; font-size:16px; line-height:1.45;
+         padding-block:24px 40px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+  .wrap { max-width:1180px; margin:0 auto; display:flex; flex-direction:column; gap:32px; }
+  header h1 { font-size:24px; margin:0 0 6px; text-wrap:balance; }
+  header p { margin:0; color:var(--muted); max-width:65ch; }
+  .pill { display:inline-block; margin-top:10px; padding:3px 10px; border-radius:999px; border:1px solid var(--accent); color:var(--accent); font-size:13px; font-weight:600; letter-spacing:.02em; }
+  section h2 { font-size:15px; text-transform:uppercase; letter-spacing:.06em; color:var(--accent); margin:0 0 12px; padding-bottom:6px; border-bottom:1px solid var(--border); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:16px; }
+  figure { margin:0; min-width:0; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:8px; display:flex; flex-direction:column; gap:8px; }
+  figure img { display:block; width:100%; max-width:100%; height:auto; border-radius:6px; }
+  figcaption { font-size:14px; color:var(--fg); }
+  figcaption strong { display:block; font-weight:650; font-variant-numeric:tabular-nums; color:var(--muted); font-size:12px; letter-spacing:.04em; }
+  footer { font-size:13px; color:var(--muted); }
+</style>
+<div class="wrap">
+
+<header>
+  <h1>Retail Desk Round 7</h1>
+  <p>The SWAFTO Retail Desk redesign as it passed the round-7 design gate on 28 Nov 2026: the clickable prototype, running the real formula engine on one seeded 9-day shop. Hindi and Odia copy is a draft awaiting native review.</p>
+  <span class="pill">Synthetic gate: PASS 4 of 4</span>
+</header>
+
+<section>
+  <h2>Today and first run</h2>
+  <div class="grid">
+    <figure>
+      <img src="shots/J1-01-splash-language-en-s1.png" width="240" loading="lazy" alt="J1-01 language choice at first launch">
+      <figcaption><strong>J1-01</strong>Language choice at first launch.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/J1-07-book-found-en-s1.png" width="240" loading="lazy" alt="J1-07 book found on the server">
+      <figcaption><strong>J1-07</strong>Book found on the server: it is safe there, and this version cannot bring it back to this phone yet.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/J1-13-today-first-run-en-s1.png" width="240" loading="lazy" alt="J1-13 Today on the first run">
+      <figcaption><strong>J1-13</strong>Today on the first run, before any entries.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/J2-01-today-en-s1.png" width="240" loading="lazy" alt="J2-01 Today">
+      <figcaption><strong>J2-01</strong>Today: the six action tiles and the cash box.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/J2-04-sale-cash-typed-en-s1.png" width="240" loading="lazy" alt="J2-04 sale with cash typed in">
+      <figcaption><strong>J2-04</strong>Sale entry with the cash amount typed in.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/J2-05-sale-saved-en-s1.png" width="240" loading="lazy" alt="J2-05 sale saved">
+      <figcaption><strong>J2-05</strong>Sale saved.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2>Supplier (new)</h2>
+  <div class="grid">
+    <figure>
+      <img src="shots/J6-01-supplier-picker-en-s1.png" width="240" loading="lazy" alt="J6-01 supplier picker">
+      <figcaption><strong>J6-01</strong>Supplier picker; no owed amount shown yet.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/J6-02-supplier-owed-choices-en-s1.png" width="240" loading="lazy" alt="J6-02 supplier owed choices">
+      <figcaption><strong>J6-02</strong>"You owe" the supplier, then Bought or Paid.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/J6-03-supplier-bought-en-s1.png" width="240" loading="lazy" alt="J6-03 supplier bought entry">
+      <figcaption><strong>J6-03</strong>Bought entry: the mode is chosen explicitly.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/J6-04-supplier-bought-saved-en-s1.png" width="240" loading="lazy" alt="J6-04 bought saved">
+      <figcaption><strong>J6-04</strong>Bought saved: a short confirmation.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/J6-06-supplier-paid-owed-en-s1.png" width="240" loading="lazy" alt="J6-06 supplier paid">
+      <figcaption><strong>J6-06</strong>Paid: settles the amount owed to the supplier.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/J6-07-supplier-paid-excess-en-s1.png" width="240" loading="lazy" alt="J6-07 supplier paid above the amount owed">
+      <figcaption><strong>J6-07</strong>Paid above the amount owed: the advance is named.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/NAV-19-ledger-suppliers-en-s1.png" width="240" loading="lazy" alt="NAV-19 ledger with suppliers you owe">
+      <figcaption><strong>NAV-19</strong>Ledger: customers who owe you, and suppliers you owe.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2>Close the day</h2>
+  <div class="grid">
+    <figure>
+      <img src="shots/J8-01-dayclose-start-en-s1.png" width="240" loading="lazy" alt="J8-01 day close start">
+      <figcaption><strong>J8-01</strong>Day-close step list.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/J8-06-count-result-after-save-en-s1.png" width="240" loading="lazy" alt="J8-06 count result after save">
+      <figcaption><strong>J8-06</strong>Count result after the cash count is saved.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/J8-10-review-en-s1.png" width="240" loading="lazy" alt="J8-10 review">
+      <figcaption><strong>J8-10</strong>Review of the day before the close.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/J8-11-reason-screen-en-s1.png" width="240" loading="lazy" alt="J8-11 reason screen">
+      <figcaption><strong>J8-11</strong>Reason for a difference, from a fixed list.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/J8-12-adjustment-amount-en-s1.png" width="240" loading="lazy" alt="J8-12 adjustment amount">
+      <figcaption><strong>J8-12</strong>Adjustment amount: typed, with no figure shown yet.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/J8-14-review-with-adjustment-en-s1.png" width="240" loading="lazy" alt="J8-14 review with adjustment">
+      <figcaption><strong>J8-14</strong>Review with the adjustment included.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/J8-16-day-closed-en-s1.png" width="240" loading="lazy" alt="J8-16 day closed">
+      <figcaption><strong>J8-16</strong>Day closed.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2>Corrections</h2>
+  <div class="grid">
+    <figure>
+      <img src="shots/J9-03-closed-today-locked-en-s1.png" width="240" loading="lazy" alt="J9-03 closed day locked">
+      <figcaption><strong>J9-03</strong>Closed day: entries are locked; tap one to add what was missed.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/J9-06-correction-typed-en-s1.png" width="240" loading="lazy" alt="J9-06 correction amount typed">
+      <figcaption><strong>J9-06</strong>Missed amount typed for a correction.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/J9-07-correction-preview-en-s1.png" width="240" loading="lazy" alt="J9-07 correction preview">
+      <figcaption><strong>J9-07</strong>Check before posting: what the correction changes.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/J9-08-correction-confirm-en-s1.png" width="240" loading="lazy" alt="J9-08 correction confirm">
+      <figcaption><strong>J9-08</strong>Post this correction.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/NAV-20-day-detail-correction-fri20-en-s1.png" width="240" loading="lazy" alt="NAV-20 Day detail with Post a correction">
+      <figcaption><strong>NAV-20</strong>Day detail for Fri 20 Nov: "Post a correction" on each entry.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/NAV-21-day-detail-correction-fri20-posted-en-s1.png" width="240" loading="lazy" alt="NAV-21 correction posted">
+      <figcaption><strong>NAV-21</strong>Correction posted on Sat 21 Nov, with its amount and day.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2>Reports</h2>
+  <div class="grid">
+    <figure>
+      <img src="shots/NAV-02-reports-week-en-s1.png" width="240" loading="lazy" alt="NAV-02 reports week">
+      <figcaption><strong>NAV-02</strong>Reports for the week.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/NAV-03-past-days-scrolled-en-s1.png" width="240" loading="lazy" alt="NAV-03 past days">
+      <figcaption><strong>NAV-03</strong>Past days: one row per closed day.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/NAV-17-reports-bridge-week-en-s1.png" width="240" loading="lazy" alt="NAV-17 profit bridge for the week">
+      <figcaption><strong>NAV-17</strong>Profit bridge for the week, with money you took beside it.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/NAV-18-reports-custom-picked-en-s1.png" width="240" loading="lazy" alt="NAV-18 custom range picked">
+      <figcaption><strong>NAV-18</strong>Custom range picked: 14 to 19 Nov.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <h2>Languages and large text</h2>
+  <div class="grid">
+    <figure>
+      <img src="shots/J2-01-today-od-s1.png" width="240" loading="lazy" alt="J2-01 Today in Odia at scale 1.0">
+      <figcaption><strong>J2-01 (od-s1)</strong>Today in Odia, draft copy.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/J2-01-today-hi-s1.png" width="240" loading="lazy" alt="J2-01 Today in Hindi at scale 1.0">
+      <figcaption><strong>J2-01 (hi-s1)</strong>Today in Hindi, draft copy.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/J2-01-today-hi-s2.png" width="240" loading="lazy" alt="J2-01 Today in Hindi at scale 2.0">
+      <figcaption><strong>J2-01 (hi-s2)</strong>Today in Hindi at large text (2.0).</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/J2-01-today-en-s2.png" width="240" loading="lazy" alt="J2-01 Today in English at scale 2.0">
+      <figcaption><strong>J2-01 (en-s2)</strong>Today in English at large text (2.0).</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/J8-16-day-closed-od-s1.png" width="240" loading="lazy" alt="J8-16 day closed in Odia">
+      <figcaption><strong>J8-16 (od-s1)</strong>Day closed in Odia, draft copy.</figcaption>
+    </figure>
+    <figure>
+      <img src="shots/J8-16-day-closed-hi-s2.png" width="240" loading="lazy" alt="J8-16 day closed in Hindi at scale 2.0">
+      <figcaption><strong>J8-16 (hi-s2)</strong>Day closed in Hindi at large text (2.0), draft copy.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<footer>
+  Synthetic panel and shark results; every figure is role-played. Screens are 468 PNGs in shots/.
+</footer>
+</div>

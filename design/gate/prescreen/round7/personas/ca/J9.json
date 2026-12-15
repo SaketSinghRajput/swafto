@@ -1,0 +1,47 @@
+{
+ "journey": "J9",
+ "images": [
+  "J9-01-cancel-sheet-en-s1.png",
+  "J9-03-closed-today-locked-en-s1.png",
+  "J9-04-locked-sheet-en-s1.png",
+  "J9-06-correction-typed-en-s1.png",
+  "J9-08-correction-confirm-en-s1.png",
+  "NAV-09-day-detail-correction-en-s1.png"
+ ],
+ "result": "N",
+ "first_tap": "Undo this entry (in the open day sheet)",
+ "reason": "J9-01: 'Tap an entry to cancel or correct it.'",
+ "quote": "Tap an entry to cancel or correct it.",
+ "file": "J9-01-cancel-sheet-en-s1.png",
+ "frictions": [
+  {
+   "file": "J9-03-closed-today-locked-en-s1.png",
+   "quote": "Today is closed. Post a correction",
+   "what": "Correction flow on open day vs closed day",
+   "severity": 2
+  },
+  {
+   "file": "J9-04-locked-sheet-en-s1.png",
+   "quote": "This day is closed and does not change.",
+   "what": "Confusing message for correction on open day",
+   "severity": 3
+  },
+  {
+   "file": "J9-06-correction-typed-en-s1.png",
+   "quote": "It is added as a new entry on your next business day.",
+   "what": "Correction posts to next day, not current",
+   "severity": 4
+  },
+  {
+   "file": "NAV-09-day-detail-correction-en-s1.png",
+   "quote": "Correction posted on Sun 22 Nov: +₹150.00",
+   "what": "Correction posts to next day, not current",
+   "severity": 4
+  }
+ ],
+ "_stats": {
+  "secs": 27.2,
+  "prompt_tokens": 9711,
+  "output_tokens": 362
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "journey": "J3",
+ "images": [
+  "J3-01-upi-typed-en-s1.png",
+  "J3-02-upi-saved-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "UPI tab (top toggle)",
+ "reason": "s1.png: 'Cash' is pre-selected; I tap UPI to clear it before entering the amount.",
+ "quote": "'Cash'",
+ "file": "J3-01-upi-typed-en-s1.png",
+ "frictions": [
+  {
+   "file": "J3-01-upi-typed-en-s1.png",
+   "quote": "'Cash' is pre-selected",
+   "what": "Wrong payment mode starts the entry.",
+   "severity": 2
+  },
+  {
+   "file": "J3-02-upi-saved-en-s1.png",
+   "quote": "'Saved ₹400.00 (UPI, not in the drawer).'",
+   "what": "Clear confirmation that UPI does not touch drawer balance.",
+   "severity": 0
+  },
+  {
+   "file": "J3-02-upi-saved-en-s1.png",
+   "quote": "'Undo this entry'",
+   "what": "Easy correction if I mis-typed the amount.",
+   "severity": 0
+  }
+ ],
+ "_stats": {
+  "secs": 28.6,
+  "prompt_tokens": 5224,
+  "output_tokens": 283
+ }
+}

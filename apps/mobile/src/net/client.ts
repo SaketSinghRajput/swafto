@@ -26,8 +26,8 @@
  * this client handles is money, a customer name or a phone number, and logcat on
  * Android is readable by more than people think.
  */
-import type { OutboxRow } from '../store/index.ts';
-import type { ConsentPurpose } from '@swafto/values';
+import type { OutboxRow, RestoreKind } from '../store/index.ts';
+import { OTP_DIGITS, INVITE_CODE_DIGITS, type ConsentPurpose } from '@swafto/values';
 import type { PlanAnswer } from '../app/plan.ts';
 
 /* ---- the ports -------------------------------------------------------- */
@@ -158,6 +158,33 @@ export interface PushResult {
  */
 const wireLocale = (locale: 'en' | 'hi' | 'or'): 'en' | 'hi' | 'od' =>
   locale === 'or' ? 'od' : locale;
+
+/**
+ * INVITE GATE: WHAT A CODE REQUEST CAME TO. `sms` sent a code by SMS; `invite`
+ * sent nothing, and the code is the one SWAFTO handed over (INVITE-CODES-GATE
+ * section 4, the frozen contract). A missing or unknown `mode` is `sms`, so an
+ * older server reads exactly as before. `digits` is believed only when it is
+ * one of the two lengths this app has boxes for; anything else is the six-digit
+ * OTP, because a box count the server got wrong is a code nobody can finish.
+ */
+export interface CodeRequestAnswer {
+  readonly mode: 'sms' | 'invite';
+  readonly digits: number;
+  /** SMS mode only: the server's own lifetime for the code it sent. */
+  readonly expiresInSeconds?: number;
+}
+
+export function codeRequestAnswer(body: unknown): CodeRequestAnswer {
+  const b = (body ?? {}) as { mode?: unknown; digits?: unknown; expiresInSeconds?: unknown };
+  const digits = b.digits === INVITE_CODE_DIGITS ? INVITE_CODE_DIGITS : OTP_DIGITS;
+  return {
+    mode: b.mode === 'invite' ? 'invite' : 'sms',
+    digits,
+    ...(typeof b.expiresInSeconds === 'number' && Number.isFinite(b.expiresInSeconds)
+      ? { expiresInSeconds: b.expiresInSeconds }
+      : {}),
+  };
+}
 
 export class ApiClient {
   readonly #transport: Transport;
@@ -323,7 +350,7 @@ export class ApiClient {
     locale: 'en' | 'hi' | 'or' = 'en',
     /** F-24: this install's id, the key of the server's per-device send limit. */
     deviceId?: string,
-  ): Promise<{ expiresInSeconds: number }> {
+  ): Promise<CodeRequestAnswer> {
     const body = await this.#unwrap(
       await this.#send({
         method: 'POST',
@@ -332,7 +359,7 @@ export class ApiClient {
         headers: {},
       }),
     );
-    return body as { expiresInSeconds: number };
+    return codeRequestAnswer(body);
   }
 
   /**
@@ -423,14 +450,33 @@ export class ApiClient {
     readonly {
       readonly id: string;
       readonly platform: string;
+      /** RTI-7: when the server first signed this device in. Null from an older server. */
+      readonly createdAt: string | null;
       readonly lastSeenAt: string | null;
       readonly revokedAt: string | null;
       readonly current: boolean;
     }[]
   > {
-    const body = (await this.#authed('GET', '/v1/devices')) as { devices?: unknown };
+    return (await this.accountStatus()).devices;
+  }
+
+  /**
+   * F1 (ASVS 3.7.1): the device list AND the shop's pending erasure, from the one reply every phone
+   * already polls on launch and foreground. `deletion` is null when nothing is pending - and from an
+   * older server that does not send it.
+   */
+  async accountStatus(): Promise<{
+    readonly devices: Awaited<ReturnType<ApiClient['listDevices']>>;
+    readonly deletion: { readonly requestedAt: string; readonly erasesAt: string } | null;
+  }> {
+    const body = (await this.#authed('GET', '/v1/devices')) as { devices?: unknown; deletion?: unknown };
     if (!Array.isArray(body?.devices)) throw new Error('device list: unexpected answer');
-    return body.devices.map((raw) => {
+    const del = body.deletion as { requestedAt?: unknown; erasesAt?: unknown } | null | undefined;
+    const deletion =
+      del && typeof del.requestedAt === 'string' && typeof del.erasesAt === 'string'
+        ? { requestedAt: del.requestedAt, erasesAt: del.erasesAt }
+        : null;
+    const devices = body.devices.map((raw) => {
       const d = raw as Record<string, unknown>;
       if (typeof d.id !== 'string' || typeof d.platform !== 'string') {
         throw new Error('device list: a row without an id or platform');
@@ -438,11 +484,13 @@ export class ApiClient {
       return {
         id: d.id,
         platform: d.platform,
+        createdAt: typeof d.createdAt === 'string' ? d.createdAt : null,
         lastSeenAt: typeof d.lastSeenAt === 'string' ? d.lastSeenAt : null,
         revokedAt: typeof d.revokedAt === 'string' ? d.revokedAt : null,
         current: d.current === true,
       };
     });
+    return { devices, deletion };
   }
 
   /** Sign out this handset from another one. */
@@ -563,6 +611,19 @@ export class ApiClient {
     };
   }
 
+  /**
+   * D4 · ONE PAGE OF THE SESSION SHOP'S BOOK, for a restore. Read-only. The shop is the session's; the
+   * request names only a kind, a cursor and a size, and the server refuses anything else.
+   */
+  async pullPage(
+    kind: 'shop' | RestoreKind,
+    after: string | null,
+    limit: number,
+  ): Promise<{ kind: string; rows: readonly unknown[]; next: string | null }> {
+    const q = 'kind=' + kind + (after === null ? '' : '&after=' + encodeURIComponent(after)) + '&limit=' + limit;
+    return (await this.#authed('GET', '/v1/sync/pull?' + q)) as { kind: string; rows: readonly unknown[]; next: string | null };
+  }
+
   /* ---- reads ----------------------------------------------------------- */
 
   /** The server's own derivation, for reconciliation. Screens do not use it. */
@@ -661,21 +722,33 @@ export class ApiClient {
    * changes his mind, and throwing them away here would take that with them.
    *
    * The host confirms first. This does not ask.
+   *
+   * F1: in sms mode the server also wants a fresh deletion `code` (see `requestEraseCode`); a missing
+   * or wrong one is a 403 `code_required` / `code_invalid`, never a 401, so the session survives it.
    */
-  async erase(confirmation: string): Promise<{
+  async erase(confirmation: string, code?: string): Promise<{
     requestedAt: string;
     erasesAt: string;
     graceDays: number;
     liveDataErased: boolean;
     message: string;
   }> {
-    return (await this.#authed('POST', '/v1/me/erase', { confirm: confirmation })) as {
+    return (await this.#authed('POST', '/v1/me/erase', { confirm: confirmation, ...(code === undefined ? {} : { code }) })) as {
       requestedAt: string;
       erasesAt: string;
       graceDays: number;
       liveDataErased: boolean;
       message: string;
     };
+  }
+
+  /**
+   * F1: send the deletion code to the account's registered number. The number is the server's to
+   * know; nothing here names it. `sent: false` in invite mode, where no message channel exists.
+   */
+  async requestEraseCode(locale: 'en' | 'hi' | 'or'): Promise<{ sent: boolean }> {
+    const body = (await this.#authed('POST', '/v1/me/erase/code', { language: wireLocale(locale) })) as { sent?: unknown };
+    return { sent: body?.sent === true };
   }
 
   /** Changed his mind inside the grace period. */

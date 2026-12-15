@@ -33,6 +33,7 @@ import { tokens, type Mode as DisplayMode } from '../theme/tokens.ts';
 import type { Strings, StringKey } from '../i18n/strings.ts';
 import type { Store } from '../store/index.ts';
 import { formatPaise, subtract, type Paise } from '@swafto/formula-engine';
+import { owedTo } from './SavedLine.tsx';
 import { fill } from './DayParts.tsx';
 
 /** Which side of the book to show. A collection names a customer, never a supplier. */
@@ -98,6 +99,27 @@ export function PartyPicker({
   const t = tokens(display);
   const people = store.state.parties.filter((p) => p.kind === kind);
   const draft = newParty?.draft ?? null;
+  /*
+   * WP-S2 (J6-01): A SUPPLIER ROW SHOWS WHAT IS OWED FROM THE ENGINE'S `duesByAge`
+   * - the same fold the Ledger and Reports use - rather than a second sum made
+   * here. Where nothing is open the row falls back to `partyBalance`, which says
+   * "settled" or an advance in words.
+   */
+  const supplierDues = kind === 'supplier' ? store.basicReports().supplierDues : undefined;
+  const balanceOf = (partyId: string): Paise => {
+    const owed = supplierDues === undefined ? 0 : owedTo(supplierDues, partyId);
+    return owed > 0 ? owed : store.partyBalance(partyId);
+  };
+  /*
+   * J4-04: THE NAME HE TYPED IS ALREADY IN THE BOOK. An exact match, ignoring case
+   * and the spaces at either end - never a "similar" name, never offered while he
+   * is choosing a letter (nothing is suggested or completed). It is stated, with the
+   * person's balance, and "Use" is the primary action; saving a second one with the
+   * same name stays possible as the quiet one, because two shops can have two Sunitas.
+   */
+  const typed = draft === null ? '' : draft.name.trim().toLowerCase();
+  const existing = typed === '' ? undefined : people.find((p) => p.name.trim().toLowerCase() === typed);
+  const existingBalance = existing === undefined ? 0 : balanceOf(existing.id);
 
   /*
    * NO PREDICTION, AND THE PROPS SAY SO. The name is whatever he types: no
@@ -201,11 +223,41 @@ export function PartyPicker({
             value={draft.phone}
             onChangeText={newParty.onPhone}
           />
+          {existing === undefined ? null : (
+            <View testID={testID + '-new-dup'} style={{ paddingHorizontal: t.space.md, paddingBottom: t.space.sm }}>
+              <Text
+                testID={testID + '-new-dup-text'}
+                {...t.bodyText}
+                style={{
+                  fontFamily: t.font.medium,
+                  fontSize: t.type.body,
+                  lineHeight: t.leadingUncapped(t.type.body),
+                  color: t.color.ink,
+                }}
+              >
+                {fill(s('party.dupWarn'), { p: existing.name })}
+              </Text>
+            </View>
+          )}
           <View style={{ paddingHorizontal: t.space.sm }}>
+            {existing === undefined ? null : (
+              <PrimaryButton
+                testID={testID + '-new-use'}
+                label={
+                  existingBalance > 0
+                    ? fill(s('party.useExistingOwes'), { p: existing.name, x: formatPaise(existingBalance) })
+                    : fill(s('party.useExistingClear'), { p: existing.name })
+                }
+                display={display}
+                size="md"
+                onPress={() => onChoose(existing.id)}
+              />
+            )}
             <PrimaryButton
               testID={testID + '-new-save'}
-              label={s('party.save')}
+              label={s(existing === undefined ? 'party.save' : 'party.saveAnother')}
               display={display}
+              variant={existing === undefined ? 'primary' : 'ghost'}
               size="md"
               disabled={draft.name.trim() === ''}
               onPress={() => newParty.onSave(kind)}
@@ -327,7 +379,7 @@ export function PartyPicker({
                 testID={testID + '-' + p.id}
                 accessibilityRole="button"
                 // WCAG 4.1.2: "Ramesh, owes ₹450.00" - two Rameshes are two names.
-                accessibilityLabel={balanceName(s, p.name, kind, store.partyBalance(p.id))}
+                accessibilityLabel={balanceName(s, p.name, kind, balanceOf(p.id))}
                 onPress={() => onChoose(p.id)}
                 android_ripple={{ color: t.color.brandSoft }}
                 style={{
@@ -375,11 +427,11 @@ export function PartyPicker({
                       color: t.color.inkMuted,
                     }}
                   >
-                    {s(balanceWord(kind, store.partyBalance(p.id)))}
+                    {s(balanceWord(kind, balanceOf(p.id)))}
                   </Text>
                   <Money
                     testID={testID + '-' + p.id + '-amount'}
-                    amount={store.partyBalance(p.id) < 0 ? subtract(0, store.partyBalance(p.id)) : store.partyBalance(p.id)}
+                    amount={balanceOf(p.id) < 0 ? subtract(0, balanceOf(p.id)) : balanceOf(p.id)}
                     mode={display}
                     size="figure"
                   />

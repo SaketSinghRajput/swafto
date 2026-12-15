@@ -42,16 +42,24 @@
  * "the confirm screen also did the deletion" is the version of this flow in
  * which the back button becomes a second confirm.
  *
- * NO KEYPAD AND NO BOTTOM NAV - nothing is typed, and this is a place you go
- * from S7 and come back from.
+ * NO BOTTOM NAV - this is a place you go from S7 and come back from.
+ *
+ * F1 (ASVS 3.7.1): THE CODE STEP. Signed in, the first "Delete everything"
+ * asks the server to send a code to the registered number, and the screen then
+ * asks for it on the app's own keypad (no SMS autofill, no paste - he types
+ * what he reads). The last digit does NOT send: pressing "Delete everything"
+ * again does, because finishing a code is not consent to the one irreversible
+ * thing. A refused code is said in words and the boxes empty. In invite mode
+ * the server sends no code and this step never appears.
  */
 import { View, Text } from '@swafto/ui';
 import { Shell, Card, PrimaryButton, type LoadStatus } from '../components/Shell.tsx';
 import { Money } from '../components/Money.tsx';
+import { Keypad, type KeypadKey } from '../components/Keypad.tsx';
 import { tokens, type Mode as DisplayMode } from '../theme/tokens.ts';
 import { strings, type RenderLanguage } from '../i18n/strings.ts';
 import type { Store } from '../store/index.ts';
-import type { DeletionOutcome } from '../app/session.tsx';
+import { digitsForMode, type DeletionOutcome, type EraseCodeStep } from '../app/session.tsx';
 
 export interface ConfirmDeleteProps {
   readonly store: Store;
@@ -72,6 +80,10 @@ export interface ConfirmDeleteProps {
   /** F-22: what the deletion did. Set, the screen reports it instead of asking. */
   readonly outcome?: DeletionOutcome | null;
   readonly onDone?: () => void;
+  /** F1: the deletion code being typed. Null: no code has been asked for (or none is needed). */
+  readonly codeStep?: EraseCodeStep | null;
+  /** F1: one key into the code. */
+  readonly onKey?: (key: KeypadKey) => void;
 }
 
 const bodyText = (t: ReturnType<typeof tokens>, colour: string) => ({
@@ -93,6 +105,8 @@ export function ConfirmDelete({
   signedIn = true,
   outcome = null,
   onDone = () => {},
+  codeStep = null,
+  onKey = () => {},
 }: ConfirmDeleteProps) {
   const t = tokens(display);
   const s = strings(language);
@@ -172,6 +186,9 @@ export function ConfirmDelete({
    * being wrong about that is unrecoverable.
    */
   const outstanding = store.primary().p7CreditOutstanding.value;
+  const digits = digitsForMode('sms');
+  // F1: with a code asked for, the press sends it - so only a whole code, and never twice.
+  const confirmDisabled = codeStep !== null && (codeStep.busy || codeStep.code.length !== digits);
 
   return (
     <Shell
@@ -198,18 +215,78 @@ export function ConfirmDelete({
          * comes FIRST, under the thumb, before the other one.
          */
         <View testID="s8-actions">
+          {/* NEW-1: the boxes and the refusal sit WITH the pad, never under it. A plain View, not a Card: padding and the sentence cost a small screen the Delete button (the sentence is in the body, s8-code-sent). */}
+          {codeStep === null ? null : (
+            <View testID="s8-code-group" style={{ paddingHorizontal: t.space.md }}>
+              <View testID="s8-code-boxes" style={{ flexDirection: 'row' }}>
+                {Array.from({ length: digits }, (_, i) => (
+                  <View
+                    key={i}
+                    testID={'s8-code-box-' + i}
+                    style={{
+                      flex: 1,
+                      minHeight: t.control.md,
+                      margin: t.space.xs,
+                      borderRadius: t.radius.md,
+                      borderWidth: t.hairline * 2,
+                      borderColor: i === codeStep.code.length ? t.color.brand : t.color.inkMuted,
+                      backgroundColor: t.color.surface,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <Text
+                      maxFontSizeMultiplier={t.maxFontScale}
+                      style={{
+                        fontFamily: t.font.bold,
+                        fontSize: t.type.figure,
+                        lineHeight: t.leading(t.type.figure),
+                        color: t.color.ink,
+                        fontVariant: ['tabular-nums'],
+                      }}
+                    >
+                      {codeStep.code[i] ?? ''}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+              {codeStep.problem === null ? null : (
+                <Text
+                  testID="s8-code-problem"
+                  maxFontSizeMultiplier={t.maxFontScale}
+                  style={{ ...bodyText(t, t.color.ink), marginTop: t.space.xs }}
+                >
+                  {s(codeStep.problem === 'invalid' ? 's8.codeInvalid' : 's8.codeRequired')}
+                </Text>
+              )}
+              {codeStep.busy ? (
+                <Text
+                  testID="s8-deleting"
+                  maxFontSizeMultiplier={t.maxFontScale}
+                  style={{ ...bodyText(t, t.color.inkMuted), marginTop: t.space.xs }}
+                >
+                  {s('s8.deleting')}
+                </Text>
+              ) : null}
+            </View>
+          )}
+          {/* In the footer, like every other keypad: in the scrolling body its bottom row (0) collapsed to zero height on a device (HT-A). */}
+          {codeStep === null || codeStep.busy ? null : (
+            <Keypad onKey={onKey} s={s} mode={display} testID="s8-keypad" />
+          )}
           <PrimaryButton
             testID="s8-cancel"
             label={s('s8.cancel')}
             onPress={onCancel}
             display={display}
             variant="primary"
-            size="xl"
+            size={codeStep === null ? 'xl' : 'lg'}
           />
           <PrimaryButton
             testID="s8-confirm"
             label={s('s8.confirm')}
             onPress={onConfirm}
+            disabled={confirmDisabled}
             display={display}
             variant="tonal"
             size="lg"
@@ -228,6 +305,11 @@ export function ConfirmDelete({
         error that has already happened.
       */}
       <View style={{ flexGrow: 1, justifyContent: 'center' }}>
+        {codeStep === null ? null : (
+          <Text testID="s8-code-sent" maxFontSizeMultiplier={t.maxFontScale} style={{ ...bodyText(t, t.color.ink), marginBottom: t.space.sm, paddingHorizontal: t.space.md }}>
+            {s('s8.codeSent')}
+          </Text>
+        )}
         {/*
           WHAT IS LOST, IN THE SAME WORDS S7 USED.
 
@@ -303,6 +385,7 @@ export function ConfirmDelete({
             </View>
           </Card>
         ) : null}
+
       </View>
     </Shell>
   );

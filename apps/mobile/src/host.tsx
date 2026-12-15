@@ -15,8 +15,9 @@
  *
  * THE DRAIN IS THE ONLY LOOP IN THE PRODUCT, and it is deliberately dull. Send
  * what is queued, drop what the server took, keep what it did not, stop on the
- * first sign of being offline. No backoff schedule, no retry timer, no
- * queue-reordering: the phone is offline most of the day by design, and every
+ * first sign of being offline. Retries come only from `startAutoSync` (a
+ * reconnect, a foreground, or a capped doubling backoff), never from inside the
+ * drain, and there is no queue-reordering: the phone is offline most of the day by design, and every
  * clever thing a sync loop does is a way to lose a row a shopkeeper typed.
  */
 import { Store, type OutboxRow } from './store/index.ts';
@@ -25,8 +26,10 @@ import {
   type SessionOptions,
   type ConsentDecision,
   type AuthProblem,
+  type NewPhone,
+  digitsForMode,
 } from './app/session.tsx';
-import { OTP_LIMITS, OTP_DIGITS, type ConsentPurpose } from '@swafto/values';
+import { OTP_LIMITS, type ConsentPurpose } from '@swafto/values';
 import type { Section } from '@swafto/formula-engine';
 import type { KeypadKey } from './components/Keypad.tsx';
 import type { DeviceBridge, ConfirmResult } from './platform/device.ts';
@@ -42,21 +45,29 @@ import {
   type Transport,
   type PushRejection,
 } from './net/client.ts';
+import { findBook, restoreBook } from './net/restore.ts';
+import { bookFacts } from './net/bookFacts.ts';
 import type { PlayBilling } from './net/billing.ts';
 import { SyncBackoff } from './net/backoff.ts';
 import type { BasePlan, PlanAnswer } from './app/plan.ts';
 
 /**
- * Where the session tokens are kept between launches.
+ * One persisted value: the session tokens, the account record, prefs, the draft.
  *
- * ON A HANDSET THIS IS THE KEYSTORE, not AsyncStorage: the tokens are the
- * account. The port keeps that decision in the native host rather than here,
- * and keeps this module testable without either.
+ * NOT ENCRYPTED (security finding F3, MASVS-STORAGE-1). On a handset it is a
+ * row in an app-private SQLite file (platform/storage.tsx; the tokens have a
+ * file of their own with deleted bytes zeroed). This used to say "this is the
+ * Keystore", and the interface was called `SecureStorage`; neither was true.
+ * The Keystore step is specified in docs/security/F3-SESSION-KEYSTORE.md. The
+ * port keeps that decision in the native host and this module testable.
  */
-export interface SecureStorage {
+export interface KeyValueStorage {
   read(): string | null;
   write(value: string | null): void;
 }
+
+/** @deprecated The old name overstated it: nothing here is encrypted. Use `KeyValueStorage`. */
+export type SecureStorage = KeyValueStorage;
 
 /** A `fetch` as the platform supplies it. Narrowed to what the client needs. */
 export type FetchLike = (
@@ -125,6 +136,50 @@ export interface HostOptions {
   readonly device?: DeviceBridge;
   /** FE-10: the backoff's clock (ms) and dice, injected so a test fixes both. */
   readonly backoff?: SyncBackoff;
+  /**
+   * RTI-7: the device ids whose "new phone signed in" notice he dismissed on
+   * this phone, as a JSON array. Local only - the server is not told. Absent
+   * in tests that do not need it (a dismissal then lasts the run).
+   */
+  readonly notices?: SecureStorage;
+}
+
+/**
+ * RTI-7: HOW LONG A NEW PHONE IS NEWS. Seventy-two hours, from the invite gate
+ * (INVITE-CODES-GATE section 1). A DESIGN CHOICE, NOT A MEASUREMENT: the
+ * notice fires only if this phone is opened inside the window, which is the
+ * residual the gate states.
+ */
+export const NEW_PHONE_WINDOW_MS = 72 * 60 * 60 * 1000;
+
+/** RTI-7: dismissals kept, newest last. A shop has a handful of phones; this is a bound, not a budget. */
+const NOTICES_KEPT = 50;
+
+/**
+ * RTI-7: THE NEW PHONE TO TELL HIM ABOUT, from the server's list and nothing
+ * else. Not this phone, not one already signed out, signed in under 72 hours
+ * before `nowMs`, and not dismissed here. A stamp from the future (a phone
+ * clock behind the server's) still counts: hiding a sign-in because a clock
+ * is wrong is the wrong way to fail. The newest wins. Null when there is none.
+ */
+export function newPhoneOf(
+  devices: readonly {
+    readonly id: string;
+    readonly createdAt: string | null;
+    readonly revokedAt: string | null;
+    readonly current: boolean;
+  }[],
+  nowMs: number,
+  dismissed: ReadonlySet<string>,
+): NewPhone | null {
+  let found: NewPhone | null = null;
+  for (const d of devices) {
+    if (d.current || d.revokedAt !== null || d.createdAt === null || dismissed.has(d.id)) continue;
+    const at = Date.parse(d.createdAt);
+    if (Number.isNaN(at) || nowMs - at >= NEW_PHONE_WINDOW_MS) continue;
+    if (found === null || at > Date.parse(found.createdAt)) found = { id: d.id, createdAt: d.createdAt };
+  }
+  return found;
 }
 
 /** What `planCache` holds. */
@@ -143,14 +198,26 @@ interface PlanCache {
  */
 export const LOCK_AFTER_MS = 5 * 60 * 1000;
 
+/** Push refusals that mean "not yet", not "never": the row stays in the queue (docs/design/CANCEL-ENTRY-GATE.md section 7). */
+export const RETRYABLE_REFUSALS: ReadonlySet<string> = new Set(['cancel_target_missing']);
+
 /** HT-21: what `draft` holds. The digits are the keys he pressed, never a derived figure. */
 interface Draft {
   readonly dayId: string;
   readonly section: string;
-  readonly commit: number;
+  /** The mode chosen (an index), or null for O-3's "none chosen yet". Older drafts stored -1; read as null. */
+  readonly commit: number | null;
   readonly digits: string;
   readonly partyId: string | null;
+  /**
+   * LIVE DEMO S3-8: a correction being typed on T16, by the id of the entry it
+   * corrects. Present only when `section` is CORRECTION_DRAFT.
+   */
+  readonly originalId?: string;
 }
+
+/** Not a section: the marker for a T16 correction draft. */
+const CORRECTION_DRAFT = 'correction';
 
 const DRAFT_SECTIONS = [
   'cash_sales',
@@ -167,10 +234,12 @@ function readDraft(storage: SecureStorage | undefined): Draft | null {
   try {
     const raw = JSON.parse(storage?.read() ?? 'null') as Draft | null;
     if (raw === null || typeof raw !== 'object') return null;
-    if (!(DRAFT_SECTIONS as readonly string[]).includes(raw.section)) return null;
+    const correction = raw.section === CORRECTION_DRAFT && typeof raw.originalId === 'string';
+    if (!correction && !(DRAFT_SECTIONS as readonly string[]).includes(raw.section)) return null;
     if (typeof raw.digits !== 'string' || !/^[0-9]{1,8}$/.test(raw.digits)) return null;
-    if (!Number.isInteger(raw.commit) || typeof raw.dayId !== 'string') return null;
-    return raw;
+    if (typeof raw.dayId !== 'string') return null;
+    if (raw.commit !== null && !Number.isInteger(raw.commit)) return null;
+    return { ...raw, commit: raw.commit === null || raw.commit < 0 ? null : raw.commit };
   } catch {
     return null;
   }
@@ -182,6 +251,18 @@ interface Prefs {
   readonly appLock?: boolean;
   /** M3: kept only when it is not Normal, so an older prefs string is unchanged. */
   readonly textSize?: SessionOptions['textSize'];
+  /** INVITE GATE: the last code request said "invite", so A3 says so before the next one. */
+  readonly codeMode?: SessionOptions['codeMode'];
+}
+
+/** RTI-7: what `notices` holds - an array of device ids. Anything else is nothing dismissed. */
+function readDismissed(storage: SecureStorage | undefined): string[] {
+  try {
+    const raw = JSON.parse(storage?.read() ?? '[]') as unknown;
+    return Array.isArray(raw) ? raw.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
 }
 
 /** What `prefs` holds, or nothing - an unknown value is dropped, never rendered. */
@@ -193,6 +274,7 @@ function readPrefs(storage: SecureStorage | undefined): Prefs {
       ...(['comfort', 'focus'].includes(raw.display as string) ? { display: raw.display } : {}),
       ...(raw.appLock === true ? { appLock: true } : {}),
       ...(['large', 'xlarge'].includes(raw.textSize as string) ? { textSize: raw.textSize } : {}),
+      ...(raw.codeMode === 'invite' ? { codeMode: 'invite' as const } : {}),
     };
   } catch {
     return {};
@@ -291,7 +373,7 @@ export function fetchTransport(
   };
 }
 
-/** Tokens in the platform's secure storage, as one JSON blob. */
+/** Tokens in the platform's session storage (plain, app-private; see `KeyValueStorage`), as one JSON blob. */
 export function secureTokenStore(storage: SecureStorage): TokenStore {
   return {
     read() {
@@ -350,6 +432,24 @@ interface Account {
   readonly deviceId?: string;
 }
 
+/** What the native shell provides so the outbox can resume by itself. */
+export interface SyncTriggers {
+  /** Fires on an offline-to-online change. Returns an unsubscribe. */
+  onOnline(cb: () => void): () => void;
+  /** Fires when the app becomes active (AppState 'active'). */
+  onForeground(cb: () => void): () => void;
+  schedule(fn: () => void, ms: number): unknown;
+  cancel(handle: unknown): void;
+}
+
+const BACKOFF_FIRST_MS = 2_000;
+const BACKOFF_MAX_MS = 300_000;
+
+/** F-22 / F1: which refusal a failed deletion request is, in the banner's terms. */
+function eraseFailure(e: unknown): 'eraseOffline' | 'eraseSignIn' | 'erase' {
+  return e instanceof Offline ? 'eraseOffline' : e instanceof Unauthenticated ? 'eraseSignIn' : 'erase';
+}
+
 export class Host {
   readonly store: Store;
   readonly session: Session;
@@ -367,6 +467,9 @@ export class Host {
   /** Wrong codes typed against the current one. */
   #wrongCodes = 0;
   readonly #planCache: SecureStorage | undefined;
+  readonly #notices: SecureStorage | undefined;
+  /** RTI-7: dismissed new-phone notices, by device id. Read once; written on each dismissal. */
+  readonly #dismissed: string[];
   readonly #billing: PlayBilling | undefined;
   readonly #device: DeviceBridge | undefined;
   /** R5 FR-3: when the app went to the background, in ms. Null while in front. */
@@ -401,6 +504,9 @@ export class Host {
       ...(display ? { display } : {}),
       ...(prefs.appLock ? { appLock: true } : {}),
       ...(prefs.textSize ? { textSize: prefs.textSize } : {}),
+      ...(prefs.codeMode ? { codeMode: prefs.codeMode } : {}),
+      // X4: the lock is offered at the end of setup only where the phone can be asked.
+      ...(options.device ? { offerAppLock: true } : {}),
       ...(this.#readAccount() ? { phone: this.#readAccount()!.phone } : {}),
       /*
        * No tokens and no finished onboarding means a new install, so the
@@ -426,26 +532,34 @@ export class Host {
        * showing; it now reopens where Log out left him, on A3.
        */
       screen: this.client.session
-        ? this.store.state.shopName ? 'T1' : 'X1'
+        ? this.store.restoreIncomplete()
+          ? 'A9' // J1-07: a restore was cut short; offer to continue it, never open a part-book as if whole
+          : this.store.state.shopName ? 'T1' : 'X1'
         : this.#readAccount() ? 'A3' : this.store.state.shopName ? 'T1' : 'A1',
     });
     // HT-16: a language or display chosen in Settings used to revert on relaunch.
     let kept = JSON.stringify(prefs);
     this.session.subscribe(() => {
-      const { language: l, display: d, appLock: a, textSize: z } = this.session.state;
+      const { language: l, display: d, appLock: a, textSize: z, auth } = this.session.state;
       const now = JSON.stringify({
         language: l,
         display: d,
         ...(a ? { appLock: true } : {}),
         ...(z !== undefined && z !== 'normal' ? { textSize: z } : {}),
+        // INVITE GATE: kept only in invite mode, so an SMS-mode prefs string is unchanged.
+        ...(auth.codeMode === 'invite' ? { codeMode: 'invite' } : {}),
       });
       if (now !== kept) options.prefs?.write((kept = now));
     });
     this.#restoreDraft(options.draft);
     this.#planCache = options.planCache;
+    this.#notices = options.notices;
+    this.#dismissed = readDismissed(options.notices);
     this.#billing = options.billing;
     // PR-7: offline at launch, the plan is the last answer - and `planOf` ends it at its `until`.
     this.session.setPlanAnswer(this.#readPlan().answer);
+    // J1-07: reopened on A9 above; say it is a resumption, with the name the restore already wrote.
+    if (this.session.state.screen === 'A9') this.session.resumeOffered(this.store.state.shopName || null);
   }
 
   /* ---- PR-7 · the plan ------------------------------------------------- */
@@ -573,14 +687,32 @@ export class Host {
    * different day's form would be the app choosing a date he never chose. A
    * party that is no longer in the book is not named. Nothing is committed -
    * the shopkeeper still taps Add himself.
+   *
+   * LIVE DEMO S3-8: T16'S CORRECTION TOO. The A36 test typed 123 into a
+   * correction, the process was killed, and it came back to Today with nothing.
+   * A correction is typed most often on a CLOSED day - that is what it is for -
+   * so it returns onto the same business day whether open or closed, and only
+   * while the entry it corrects is still in the book. Posting it, or leaving
+   * T16, clears it, exactly as Add and Back clear an entry draft.
    */
   #restoreDraft(storage: SecureStorage | undefined): void {
     if (!storage) return;
     const day = this.store.state.day;
     const held = readDraft(storage);
-    if (held && this.session.state.screen === 'T1' && day.state === 'open' && held.dayId === day.date) {
-      this.session.openSection(held.section as Section);
-      this.session.selectCommit(held.commit);
+    if (
+      held &&
+      held.section === CORRECTION_DRAFT &&
+      this.session.state.screen === 'T1' &&
+      held.dayId === day.date &&
+      held.originalId !== undefined &&
+      this.store.findEntry(held.originalId) !== undefined
+    ) {
+      this.session.openCorrection();
+      this.session.chooseCorrectionTarget(held.originalId);
+      for (const d of held.digits) this.session.press(d as KeypadKey);
+    } else if (held && held.section !== CORRECTION_DRAFT && this.session.state.screen === 'T1' && day.state === 'open' && held.dayId === day.date) {
+      this.session.openSection(held.section as Section, held.commit === null);
+      if (held.commit !== null) this.session.selectCommit(held.commit);
       for (const d of held.digits) this.session.press(d as KeypadKey);
       if (held.partyId && this.store.state.parties.some((p) => p.id === held.partyId)) {
         this.session.chooseEntryParty(held.partyId);
@@ -589,11 +721,22 @@ export class Host {
     let kept = held ? JSON.stringify(held) : null;
     const keep = () => {
       const st = this.session.state;
+      const correcting = st.screen === 'T16' ? (st.correction?.originalId ?? null) : null;
       const now =
-        st.entrySection !== null && st.draftPaise !== null
+        correcting !== null && st.draftPaise !== null
+          ? JSON.stringify({
+              dayId: this.store.state.day.date,
+              section: CORRECTION_DRAFT,
+              commit: 0,
+              digits: this.session.typedDigits,
+              partyId: null,
+              originalId: correcting,
+            } satisfies Draft)
+          : st.entrySection !== null && st.draftPaise !== null
           ? JSON.stringify({
               dayId: this.store.state.day.date,
               section: st.entrySection,
+              // null is O-3's "no mode chosen yet"; restoring it must not invent one.
               commit: st.selectedCommit,
               digits: this.session.typedDigits,
               partyId: st.entryPartyId,
@@ -695,6 +838,19 @@ export class Host {
     }
   }
 
+  /**
+   * X4 "Turn on": the same enable flow as S1's switch - the phone's own lock is
+   * asked first. On, and setup goes on to Today. No screen lock: X4 says he can
+   * set one later and offers Continue. Cancelled: X4 stays, Not now is there.
+   * Setup is never blocked.
+   */
+  async turnOnLockFromSetup(): Promise<void> {
+    await this.setAppLock(true);
+    if (this.session.state.appLock === true && this.session.state.screen === 'X4') {
+      this.session.finishLockOffer();
+    }
+  }
+
   /* ---- sign-in -------------------------------------------------------- */
 
   #readAccount(): Account | null {
@@ -788,12 +944,68 @@ export class Host {
     s.authBusy();
     try {
       const sent = await this.client.requestOtp('+91' + phone, s.state.language, this.#readAccount()?.deviceId ?? this.#installId());
-      this.#codeExpiresAt = Date.parse(this.#now()) + sent.expiresInSeconds * 1000;
+      /*
+       * INVITE GATE: an invite reply carries no lifetime - the code's life is
+       * the operator's, not this request's - so only the attempt count can
+       * call it dead here. The server says `code_invalid` for both either way.
+       */
+      this.#codeExpiresAt =
+        sent.expiresInSeconds === undefined
+          ? Number.POSITIVE_INFINITY
+          : Date.parse(this.#now()) + sent.expiresInSeconds * 1000;
       this.#wrongCodes = 0;
-      s.codeSent(resend);
+      s.codeSent(resend, { mode: sent.mode, digits: sent.digits });
     } catch (e) {
       s.authFailed(...this.#problem(e));
     }
+  }
+
+  /** J1-07: the server's book for this session's shop, or null for none / not answerable. Read-only. */
+  async #lookForBook(): Promise<{ shopName: string | null; facts: { entries: number; last: string | null } | null } | null> {
+    try {
+      const found = await findBook(this.client);
+      if (!found.found) return null;
+      let facts: { entries: number; last: string | null } | null = null;
+      try {
+        facts = await bookFacts(this.client);
+      } catch {
+        facts = null; // the line is left out, never guessed
+      }
+      return { shopName: found.shopName ?? null, facts };
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * J1-07 · BRING THE SERVER'S BOOK ONTO THIS PHONE. The same call resumes an interrupted one
+   * (`restoreBook` keeps its cursor in the port). On success the store is re-read and he lands on Today;
+   * a stop is shown as what it was - waiting (the server's own seconds), interrupted, or failed.
+   */
+  async restoreBook(): Promise<void> {
+    const s = this.session;
+    if (s.state.book.phase === 'restoring') return;
+    s.restoreStarted();
+    try {
+      await this.store.restoreWith((port) =>
+        restoreBook(this.client, port, {
+          onProgress: (p) => s.restoreProgress({ kindIndex: p.kindIndex, kindCount: p.kindCount, rowsRestored: p.rowsRestored }),
+        }),
+      );
+      s.restoreDone();
+    } catch (e) {
+      // restore.ts gives up after its 5th consecutive 429 with a plain Error whose `cause` is the ApiError.
+      const limited = e instanceof ApiError ? e : e instanceof Error && e.cause instanceof ApiError ? e.cause : null;
+      if (limited && limited.status === 429) s.restoreStopped('waiting', limited.retryAfterSeconds ?? null);
+      else if (e instanceof Offline) s.restoreStopped('interrupted');
+      else s.restoreStopped('failed');
+    }
+  }
+
+  /** J1-07: "Start a new book". The server's book is untouched; setup begins on this phone. */
+  startNewBook(): void {
+    this.session.startNewBook();
+    void this.syncLatest(true);
   }
 
   /**
@@ -802,8 +1014,9 @@ export class Host {
    */
   async verifyCode(): Promise<void> {
     const s = this.session;
-    const { phone, code, busy } = s.state.auth;
-    if (busy || code.length !== OTP_DIGITS) return;
+    // F-1: `code` is ASCII digits already - every way into it (key, paste) goes through codeDigitsOf.
+    const { phone, code, busy, codeDigits } = s.state.auth;
+    if (busy || code.length !== codeDigits) return;
     s.authBusy();
     try {
       const shopName = this.store.state.shopName;
@@ -827,6 +1040,19 @@ export class Host {
         return;
       }
       this.#account?.write(JSON.stringify({ phone, shopId: tokens.shopId, deviceId: tokens.deviceId } satisfies Account));
+      /*
+       * J1-07 · A FIRST RUN ASKS WHETHER THE SERVER ALREADY HOLDS A BOOK. A phone with a saved shop
+       * name has its book already, so it never asks. If the question cannot be answered (offline, a
+       * server error) setup proceeds as it did before this screen existed; the book is not lost - it
+       * stays on the server - but he is not told it is there, and that is reported as a known gap.
+       */
+      if (!shopName) {
+        const found = await this.#lookForBook();
+        if (found) {
+          s.bookFound(found.shopName, found.facts);
+          return;
+        }
+      }
       s.signedIn(shopName ? 'T1' : 'X1');
       void this.syncLatest(true); // HT-9: what queued while signed out goes now
     } catch (e) {
@@ -938,11 +1164,70 @@ export class Host {
    * be sent"; it just stops costing a request on every drain.
    */
   #parkRefused(rejected: readonly { readonly id: string; readonly field: string; readonly message: string }[]): void {
-    if (rejected.length === 0) return;
-    this.store.parkOutbox(rejected.map((r) => ({ id: r.id, reason: (r.field + ': ' + r.message).slice(0, 200) })));
+    /*
+     * CANCEL THIS ENTRY: `cancel_target_missing` is the server not holding the
+     * entry yet (it is behind in the queue, or in a batch still to come). Not a
+     * refusal of the cancel: it stays queued and goes again on the next drain.
+     */
+    const parked = rejected.filter((r) => !RETRYABLE_REFUSALS.has(r.field));
+    if (parked.length === 0) return;
+    this.store.parkOutbox(parked.map((r) => ({ id: r.id, reason: (r.field + ': ' + r.message).slice(0, 200) })));
   }
 
-  async sync(): Promise<SyncOutcome> {
+  sync(): Promise<SyncOutcome> {
+    /*
+     * SINGLE-FLIGHT. A reconnect, a foreground and a retry timer can land
+     * together; they share one push. Rows are also idempotent on the server
+     * (client ids), so a re-send after a lost reply never double-posts.
+     */
+    this.#inflight ??= this.#sync().finally(() => {
+      this.#inflight = null;
+    });
+    return this.#inflight;
+  }
+
+  #inflight: Promise<SyncOutcome> | null = null;
+
+  /**
+   * D-1: nothing ever called `sync()` outside tests, so entries stayed
+   * "waiting" after reconnect. The native shell supplies the triggers (NetInfo,
+   * AppState, setTimeout) - injected so no dependency is added here.
+   *
+   * Offline-to-online and foreground each run a drain if anything is queued. A
+   * failed drain (offline, or a 5xx) retries on a doubling delay, capped. A
+   * refused row is NOT a failure: the server answered, so no timer is set.
+   */
+  startAutoSync(t: SyncTriggers): () => void {
+    let timer: unknown = null;
+    let delay = BACKOFF_FIRST_MS;
+    let stopped = false;
+    const clear = () => {
+      if (timer !== null) t.cancel(timer);
+      timer = null;
+    };
+    const run = () => {
+      clear();
+      if (stopped || this.store.pendingOutbox.length === 0) return;
+      const retry = () => {
+        if (stopped) return;
+        clear();
+        timer = t.schedule(run, delay);
+        delay = Math.min(delay * 2, BACKOFF_MAX_MS);
+      };
+      this.sync().then((o) => {
+        if (o.offline) retry();
+        else delay = BACKOFF_FIRST_MS;
+      }, retry);
+    };
+    const offs = [t.onOnline(run), t.onForeground(run)];
+    return () => {
+      stopped = true;
+      clear();
+      offs.forEach((off) => off());
+    };
+  }
+
+  async #sync(): Promise<SyncOutcome> {
     // Read BEFORE the name is sent: a 401 there clears the tokens, and A6 is
     // owed exactly when there WAS a session to lose.
     const held = this.client.session;
@@ -1030,21 +1315,79 @@ export class Host {
   async deleteAccount(): Promise<void> {
     const s = this.session;
     if (this.signedIn) {
-      let erasesAt: string;
+      /*
+       * F1 (ASVS 3.7.1): A FRESH CODE TO THE REGISTERED NUMBER FIRST. A session
+       * alone - a phone left unlocked on the counter - must not be enough to
+       * schedule the shop's erasure. In invite mode there is no SMS channel and
+       * the server says `sent: false`; the step is skipped, as the server does.
+       */
+      let sent: boolean;
       try {
-        erasesAt = (await this.client.erase('DELETE')).erasesAt;
+        sent = (await this.client.requestEraseCode(s.state.language)).sent;
       } catch (e) {
-        const field =
-          e instanceof Offline ? 'eraseOffline' : e instanceof Unauthenticated ? 'eraseSignIn' : 'erase';
-        s.refuse(field, (e as Error).message);
+        s.refuse(eraseFailure(e), (e as Error).message);
         return;
       }
-      await this.client.signOut();
-      if (!this.#wipe()) return;
-      s.accountDeleted({ kind: 'scheduled', erasesAt });
+      if (sent) {
+        s.eraseCodeSent();
+        return;
+      }
+      await this.#erase(undefined);
       return;
     }
     if (this.#wipe()) s.accountDeleted({ kind: 'local' });
+  }
+
+  /** F1: one key into S8's deletion code. It never sends - "Delete everything" does. */
+  pressEraseCode(key: KeypadKey): void {
+    this.session.pressEraseCode(key);
+  }
+
+  /**
+   * F1: "Delete everything" with the code typed. A short code is not sent: the
+   * server would only refuse it, and a refusal costs one of his attempts.
+   */
+  async confirmEraseCode(): Promise<void> {
+    const step = this.session.state.eraseCode;
+    if (!step || step.busy || step.code.length !== digitsForMode('sms')) return;
+    this.session.eraseCodeBusy(true);
+    await this.#erase(step.code);
+  }
+
+  /** The erase request itself; the phone is wiped only once the server has accepted it. */
+  async #erase(code: string | undefined): Promise<void> {
+    const s = this.session;
+    let erasesAt: string;
+    try {
+      erasesAt = (await this.client.erase('DELETE', code)).erasesAt;
+    } catch (e) {
+      // F1: a 403 on the code is said on S8 itself, in words; nothing was deleted.
+      if (e instanceof ApiError && e.status === 403 && (e.code === 'code_invalid' || e.code === 'code_required')) {
+        s.eraseCodeRefused(e.code === 'code_invalid' ? 'invalid' : 'required');
+        return;
+      }
+      s.eraseCodeBusy(false);
+      s.refuse(eraseFailure(e), (e as Error).message);
+      return;
+    }
+    await this.client.signOut();
+    if (!this.#wipe()) return;
+    s.accountDeleted({ kind: 'scheduled', erasesAt });
+  }
+
+  /**
+   * F1: "Keep my account" on the pending-erasure notice. The server's cancel
+   * route; the notice goes only once the server has said so. Offline or
+   * refused, the notice stays and the banner says why.
+   */
+  async cancelErasure(): Promise<void> {
+    try {
+      await this.client.cancelErase();
+    } catch (e) {
+      this.session.refuse(e instanceof Offline ? 'eraseCancelOffline' : 'eraseCancel', (e as Error).message);
+      return;
+    }
+    this.session.erasurePending(null);
   }
 
   /** The phone's book, the tokens and the account record. False if it failed. */
@@ -1054,6 +1397,10 @@ export class Host {
       this.#account?.write(null);
       this.#planCache?.write(null);
       this.session.setPlanAnswer(null);
+      // RTI-7: the dismissed device ids belonged to the account that is gone.
+      this.#notices?.write(null);
+      this.#dismissed.length = 0;
+      this.session.newPhoneSeen(null);
       return true;
     } catch (e) {
       this.session.refuse('eraseLocal', (e as Error).message);
@@ -1110,6 +1457,54 @@ export class Host {
       s.setMyData('failed');
       s.refuse('share', (e as Error).message);
     }
+  }
+
+  /**
+   * F-1: "Paste code" on A4. What the phone's clipboard holds goes through the
+   * same cleaning as every key (`codeDigitsOf`), and a paste that fills the
+   * boxes verifies, as the last keypad digit does. No bridge, or nothing
+   * readable, changes nothing.
+   */
+  async pasteCode(): Promise<void> {
+    let text: string;
+    try {
+      text = (await this.#device?.readClipboardText?.()) ?? '';
+    } catch {
+      return;
+    }
+    if (this.session.enterCode(text)) await this.verifyCode();
+  }
+
+  /**
+   * RTI-7: IS THERE A NEW PHONE ON THIS SHOP? One `GET /v1/devices` per launch
+   * and per foreground - Root calls it on the same two edges as the restarting
+   * drain and `refreshPlan` - never on the 30-second tick or a store write.
+   * Before this, `listDevices` ran only when S14 was opened from Settings, so
+   * nothing told the old phone. Signed out, it asks nothing. A failure
+   * leaves the notice as it was: no signal is not evidence that nothing
+   * happened, and it is not evidence that something did.
+   */
+  async checkNewPhone(): Promise<void> {
+    if (!this.client.session) return;
+    let status: Awaited<ReturnType<ApiClient['accountStatus']>>;
+    try {
+      // F1: the same one request also says whether the shop's erasure is pending.
+      status = await this.client.accountStatus();
+    } catch {
+      return;
+    }
+    this.session.newPhoneSeen(newPhoneOf(status.devices, Date.parse(this.#now()), new Set(this.#dismissed)));
+    this.session.erasurePending(status.deletion);
+  }
+
+  /** RTI-7: "It was me" - this device's notice goes, on this phone, for good. The server is not told. */
+  dismissNewPhone(deviceId: string): void {
+    if (!this.#dismissed.includes(deviceId)) {
+      this.#dismissed.push(deviceId);
+      this.#dismissed.splice(0, Math.max(0, this.#dismissed.length - NOTICES_KEPT));
+      this.#notices?.write(JSON.stringify(this.#dismissed));
+    }
+    if (this.session.state.newPhone?.id === deviceId) this.session.newPhoneSeen(null);
   }
 
   /** M3, S14: the shop's phones, as the server lists them. A failure is said, never guessed around. */

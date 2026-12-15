@@ -1,0 +1,47 @@
+{
+ "journey": "J14",
+ "images": [
+  "X06-fri20-detail-en-s2-part1.png",
+  "X06-fri20-detail-en-s2-part2.png",
+  "X06-fri20-detail-en-s2-part3.png",
+  "NAV-20-day-detail-correction-fri20-en-s2.png",
+  "J9-07-correction-preview-en-s2.png",
+  "NAV-21-day-detail-correction-fri20-posted-en-s1.png"
+ ],
+ "result": "D",
+ "first_tap": "Post a correction",
+ "reason": "X06-fri20-detail-en-s2-part3.png: 'Post a correction' is visible and clickable on the entry row.",
+ "quote": "'Fri 20 Nov stays closed and does not change.'",
+ "file": "X06-fri20-detail-en-s2-part3.png",
+ "frictions": [
+  {
+   "file": "X06-fri20-detail-en-s2-part3.png",
+   "quote": "'Fri 20 Nov stays closed and does not change.'",
+   "what": "Warning text is clear, but the user must mentally track that the correction moves to next day.",
+   "severity": 1
+  },
+  {
+   "file": "J9-07-correction-preview-en-s2.png",
+   "quote": "'Purchases on Sat 21 Nov' → '₹0.00 → ₹150.00'",
+   "what": "Preview shows the correction moving to next day; user must verify this is correct.",
+   "severity": 2
+  },
+  {
+   "file": "NAV-21-day-detail-correction-fri20-posted-en-s1.png",
+   "quote": "'Correction posted on Sat 21 Nov'",
+   "what": "Confirmation screen confirms posting; no error if posted on closed day.",
+   "severity": 0
+  },
+  {
+   "file": "NAV-21-day-detail-correction-fri20-posted-en-s1.png",
+   "quote": "'+₹150.00 to Purchase · Cash, Fri 20 Nov'",
+   "what": "Shows the correction applied to original entry; correct behavior.",
+   "severity": 0
+  }
+ ],
+ "_stats": {
+  "secs": 41.0,
+  "prompt_tokens": 9724,
+  "output_tokens": 427
+ }
+}

@@ -34,7 +34,7 @@ Status legend: `TODO` not started · `WIP` in progress · `DONE` all five cells 
 | P5 | `netPurchase` | `vectors.json:canonical-15-july` (=320000p) | `GET /v1/days/:date/summary` | T14 summary | DONE |
 | P6 | `totalExpenses` | `vectors.json:canonical-15-july` (=118000p) | `GET /v1/days/:date/summary` | T14 summary, R1 Reports | DONE |
 | P7 | `creditOutstanding` | `vectors.json:p7-credit-outstanding` | `GET /v1/parties/outstanding` | T1 Today, P1 Parties, P2 Customer, R1 Reports, C1 Ask | TODO |
-| P8 | `supplierOutstanding` | `vectors.json:p8-supplier-outstanding` | `GET /v1/parties/outstanding` | T1 Today, P1 Parties, P3 Supplier | TODO |
+| P8 | `supplierOutstanding` | `vectors.json:p8-supplier-outstanding` | `GET /v1/parties/outstanding` | T1 Today, P1 Parties, P3 Supplier, P7 Supplier choice (owed per supplier, from duesByAge) | TODO |
 
 Each of P1-P8 also returns a `Working` structure (line-by-line derivation), asserted by
 `vectors.json:working-renders-every-line`.

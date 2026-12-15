@@ -368,16 +368,18 @@ export function ProgressCard({
           {caption}
         </View>
       </View>
-      <View
-        style={{
-          marginTop: t.space.md,
-          paddingTop: t.space.sm,
-          borderTopWidth: t.hairline,
-          borderTopColor: t.color.border,
-        }}
-      >
-        {children}
-      </View>
+      {children === undefined ? null : (
+        <View
+          style={{
+            marginTop: t.space.md,
+            paddingTop: t.space.sm,
+            borderTopWidth: t.hairline,
+            borderTopColor: t.color.border,
+          }}
+        >
+          {children}
+        </View>
+      )}
     </View>
   );
 }

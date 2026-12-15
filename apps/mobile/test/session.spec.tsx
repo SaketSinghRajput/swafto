@@ -197,6 +197,9 @@ describe('a whole day, opened, entered, counted and closed', () => {
     expect(expected % 100).toBe(0);
     type(s, String(expected).slice(0, -2));
     expect(s.confirmCount()).toBe(true);
+    // WP-S3: saving the count stays on T11 (book shown beside it); `continueFromCount` is the way on.
+    expect(s.state.screen).toBe('T11');
+    s.continueFromCount();
     /*
      * T13, NOT T12, BECAUSE IT BALANCES. The balanced state is its own screen
      * (S03) rather than the difference screen showing a zero; the sibling test
@@ -232,6 +235,7 @@ describe('a whole day, opened, entered, counted and closed', () => {
     expect(short % 100).toBe(0);
     type(s, String(short).slice(0, -2));
     s.confirmCount();
+    s.continueFromCount();
 
     /*
      * T12, BECAUSE IT DOES NOT BALANCE - the other half of the fork asserted on
@@ -315,9 +319,10 @@ describe('the app renders whatever screen the session is on', () => {
     let tree = render(<App session={s} />);
     byTestId(tree, 'keypad-9').props.onPress();
     tree = render(<App session={s} />);
-    // Cash is segment 0 and is live the moment the form opens, so this is
-    // still the two-tap path acceptance criterion 1 requires: open, type,
-    // commit - with no extra tap spent choosing a mode.
+    // WP-S2 (O-3): no mode is live when the form opens, so Cash is chosen
+    // by a tap - the one tap the round-7 panel measured as worth spending.
+    byTestId(tree, 't7-mode-0').props.onPress();
+    tree = render(<App session={s} />);
     byTestId(tree, 't7-commit').props.onPress();
     expect(s.store.state.entries).toHaveLength(1);
     expect(s.store.state.entries[0]!.amount).toBe(900);
@@ -668,12 +673,12 @@ describe('the hardware back button goes somewhere, and it used to leave the app'
     }
   });
 
-  it('HT-3: X0 goes back to the language while signing up, to Today while managing', () => {
+  it('HT-3: X0 goes back to the language splash (A1) while signing up, to Today while managing', () => {
     const signup = freshSession();
     signup.goTo('X0');
     expect(signup.state.consentMode).toBe('signup');
     expect(signup.back()).toBe(true);
-    expect(signup.state.screen).toBe('A2');
+    expect(signup.state.screen).toBe('A1');
 
     const manage = freshSession();
     manage.openConsentSettings([]);

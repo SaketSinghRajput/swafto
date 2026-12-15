@@ -61,3 +61,20 @@ describe("dayHasEnded - by the day's own rule, never the current setting", () =>
     expect(dayHasEnded(legacy, at('2026-10-12', '00:00'))).toBe(true);
   });
 });
+
+describe('WP-B - a 06:00 start, the shop that trades past midnight', () => {
+  it('a 00:30 sale belongs to the previous business day', () => {
+    expect(businessDate(at('2026-10-12', '00:30'), '06:00')).toBe('2026-10-11');
+    expect(businessDate(at('2026-10-12', '05:59'), '06:00')).toBe('2026-10-11');
+    expect(businessDate(at('2026-10-12', '06:00'), '06:00')).toBe('2026-10-12');
+  });
+
+  it('the start changed mid-day: the open day keeps its own start, later days use the new one', () => {
+    const open = { date: '2026-10-12', startsAt: '00:00' };
+    const next = { date: '2026-10-13', startsAt: '06:00' };
+    expect(dayHasEnded(open, at('2026-10-12', '23:59'))).toBe(false);
+    expect(dayHasEnded(open, at('2026-10-13', '00:30'))).toBe(true);
+    expect(dayHasEnded(next, at('2026-10-14', '00:30'))).toBe(false);
+    expect(dayHasEnded(next, at('2026-10-14', '06:00'))).toBe(true);
+  });
+});

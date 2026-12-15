@@ -1,0 +1,47 @@
+{
+ "journey": "J13",
+ "images": [
+  "J6-03-supplier-bought-en-s1.png",
+  "J6-04-supplier-bought-saved-en-s1.png",
+  "J8-18-purchase-entry-en-s1.png",
+  "J8-19-purchase-mode-chosen-en-s1.png",
+  "J8-20-purchase-typed-en-s1.png",
+  "J8-21-purchase-saved-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "On credit from the supplier",
+ "reason": "J6-03-supplier-bought-en-s1.png: 'Choose Cash, UPI or On credit'",
+ "quote": "Saved ₹450.00 owed to Biswal Wholesale, nothing from the drawer.",
+ "file": "J8-21-purchase-saved-en-s1.png",
+ "frictions": [
+  {
+   "file": "J6-03-supplier-bought-en-s1.png",
+   "quote": "Choose Cash, UPI or On credit",
+   "what": "On credit is at the end of the row; user must scroll/look carefully.",
+   "severity": 2
+  },
+  {
+   "file": "J6-04-supplier-bought-saved-en-s1.png",
+   "quote": "Saved ₹200.00.",
+   "what": "Confirmation says 'saved' but it's a credit purchase, not saved money.",
+   "severity": 3
+  },
+  {
+   "file": "J6-04-supplier-bought-saved-en-s1.png",
+   "quote": "Undo this entry",
+   "what": "No clear 'Post' or 'Save' button; user must tap back and try again.",
+   "severity": 3
+  },
+  {
+   "file": "J8-20-purchase-typed-en-s1.png",
+   "quote": "Choose Cash, UPI or On credit",
+   "what": "Even after typing amount, user must re-select mode to post.",
+   "severity": 4
+  }
+ ],
+ "_stats": {
+  "secs": 40.5,
+  "prompt_tokens": 9717,
+  "output_tokens": 392
+ }
+}

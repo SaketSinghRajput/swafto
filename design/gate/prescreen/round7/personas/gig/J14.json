@@ -1,0 +1,46 @@
+{
+ "journey": "J14",
+ "images": [
+  "X06-fri20-detail-en-s1-part1.png",
+  "X06-fri20-detail-en-s1-part2.png",
+  "NAV-20-day-detail-correction-fri20-en-s1.png",
+  "J9-07-correction-preview-en-s1.png",
+  "NAV-21-day-detail-correction-fri20-posted-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Post a correction (on Fri 20 Nov purchase entry)",
+ "reason": "NAV-21-day-detail-correction-fri20-posted-en-s1.png: 'Correction posted on Sat 21 Nov: + ₹150.00 to Purchase · Cash, Fri 20 Nov 11:30'",
+ "quote": "NAV-21-day-detail-correction-fri20-posted-en-s1.png: 'Correction posted on Sat 21 Nov: + ₹150.00 to Purchase · Cash, Fri 20 Nov 11:30'",
+ "file": "NAV-21-day-detail-correction-fri20-posted-en-s1.png",
+ "frictions": [
+  {
+   "file": "J9-07-correction-preview-en-s1.png",
+   "quote": "'Nothing posted is ever deleted'",
+   "what": "Correction logic warning",
+   "severity": 2
+  },
+  {
+   "file": "J9-07-correction-preview-en-s1.png",
+   "quote": "'A correction can only add what was missed'",
+   "what": "No negative corrections allowed",
+   "severity": 3
+  },
+  {
+   "file": "J9-07-correction-preview-en-s1.png",
+   "quote": "'Fri 20 Nov stays closed and does not change'",
+   "what": "Past day remains locked",
+   "severity": 2
+  },
+  {
+   "file": "J9-07-correction-preview-en-s1.png",
+   "quote": "'Purchases on Sun 22 Nov ₹0.00 → ₹150.00'",
+   "what": "Correction posts to next day's purchases",
+   "severity": 3
+  }
+ ],
+ "_stats": {
+  "secs": 27.8,
+  "prompt_tokens": 8599,
+  "output_tokens": 436
+ }
+}

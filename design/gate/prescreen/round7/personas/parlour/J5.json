@@ -1,0 +1,43 @@
+{
+ "journey": "J5",
+ "images": [
+  "J5-02-collect-typed-en-s1.png",
+  "J5-03-collect-saved-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Cash button",
+ "reason": "J5-02-collect-typed-en-s1.png: 'Cash' is already selected with a checkmark, so I tap UPI to switch mode first.",
+ "quote": "UPI",
+ "file": "J5-02-collect-typed-en-s1.png",
+ "frictions": [
+  {
+   "file": "J5-02-collect-typed-en-s1.png",
+   "quote": "Cash",
+   "what": "Customer name is pre-filled but mode (Cash/UPI) must be switched first before adding.",
+   "severity": 1
+  },
+  {
+   "file": "J5-03-collect-saved-en-s1.png",
+   "quote": "Choose Cash or UPI",
+   "what": "After saving, I have to re-select the payment mode instead of seeing the final amount clearly.",
+   "severity": 2
+  },
+  {
+   "file": "J5-03-collect-saved-en-s1.png",
+   "quote": "Saved ₹100.00 for Ramesh Patra.",
+   "what": "Confirmation message is buried at the bottom; I need to scroll up to see what was saved.",
+   "severity": 2
+  },
+  {
+   "file": "J5-03-collect-saved-en-s1.png",
+   "quote": "Undo this entry",
+   "what": "No 'Add' button shown after saving; I had to go back and try again.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 30.6,
+  "prompt_tokens": 5229,
+  "output_tokens": 382
+ }
+}

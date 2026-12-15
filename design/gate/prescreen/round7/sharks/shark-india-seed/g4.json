@@ -1,0 +1,39 @@
+{
+ "images": [
+  "NAV-03-past-days-scrolled-en-s1.png",
+  "NAV-17-reports-bridge-week-en-s1.png",
+  "J8-16-day-closed-en-s1.png",
+  "J8-17-day-closed-details-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "image_2",
+   "quote": "Supplier payments settle what you owed. They are not in profit.",
+   "what": "The bridge explicitly excludes supplier settlements from the Profit calculation, treating them as a non-profit line item.",
+   "severity": 3
+  },
+  {
+   "file": "image_2",
+   "quote": "Money out ₹6,820.00 = cash purchases ₹3,800.00 + cash expenses ₹1,020.00 + cash supplier payments ₹2,000.00",
+   "what": "The 'Cash Supplier Payments' are now explicitly included in the 'Money out' total for the Week view.",
+   "severity": 3
+  },
+  {
+   "file": "image_1",
+   "quote": "Money out ₹3,220.00 = cash purchases ₹3,000.00 + cash expenses ₹220.00",
+   "what": "The 'Cash Supplier Payments' part is completely missing from the Past days row for Fri 20 Nov.",
+   "severity": 4
+  },
+  {
+   "file": "image_1",
+   "quote": "Money out ₹150.00 = cash expenses ₹150.00",
+   "what": "The 'Cash Supplier Payments' part is completely missing from the Past days row for Sat 21 Nov.",
+   "severity": 4
+  }
+ ],
+ "_stats": {
+  "secs": 22.8,
+  "prompt_tokens": 7325,
+  "output_tokens": 360
+ }
+}

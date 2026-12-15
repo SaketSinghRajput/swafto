@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before and after: current app against Mitra v3 (DRAFT)</title>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f3eee6;color:#2B2118;line-height:1.5}
+header{padding:16px 20px;max-width:1100px;margin:0 auto}
+h1{margin:0 0 6px;font-size:24px}
+.note{background:#fff3c4;border:1px solid #b08900;padding:8px 12px;border-radius:8px;margin:8px 0;font-size:14px}
+section.row{max-width:1100px;margin:18px auto;background:#fff;border:2px solid #cdbfa8;border-radius:16px;padding:14px 16px}
+section.row h2{margin:0 0 4px;font-size:20px}
+.cols{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.col{flex:none}
+.col h3{margin:0 0 4px;font-size:14px;color:#5E4E41;text-transform:none}
+.before img{width:246px;height:546px;object-fit:contain;object-position:top;border:1px solid #888;border-radius:10px;background:#eee;display:block}
+.after{width:266px;height:546px;overflow:hidden;position:relative}
+.after iframe{width:380px;height:780px;border:0;transform:scale(.7);transform-origin:top left;display:block}
+.what{flex:1;min-width:260px;font-size:15px}
+.what ul{margin:4px 0 8px 18px;padding:0}
+.fix{display:inline-block;background:#DDF3EF;border:1px solid #0A6B66;border-radius:999px;padding:0 10px;margin:2px 4px 2px 0;font-size:13px}
+.meta{font-size:13px;color:#5E4E41}
+a{color:#0A6B66}
+</style>
+</head>
+<body>
+<header>
+  <h1>Before and after</h1>
+  <div>Left: the current app (emulator screenshot, <code>../audit/screens/</code>). Middle: the new design, live from <code>prototype.html</code> (original work, synthetic data). Right: what changed and which finding it fixes.</div>
+  <div class="note"><b>DRAFT.</b> Odia and Hindi text in the prototype is an unreviewed draft (H13 is still open). Findings are those of <code>../audit/UX-REPORT.md</code>. All severity ratings and panel counts are synthetic, role-played. The "before" images are real screenshots of the current build; the "after" panes are a prototype, not a build, and have not been tested with users. <a href="prototype.html">Open the full clickable prototype</a>.</div>
+</header>
+
+<section class="row">
+  <h2>1. Splash and first run</h2>
+  <div class="cols">
+    <div class="col before"><h3>Before: J1-01-splash-en.png</h3><img src="../audit/screens/J1-01-splash-en.png" alt="Current splash: the word SWAFTO on teal, no hint"></div>
+    <div class="col"><h3>After</h3><div class="after"><iframe src="prototype.html#view=splash&embed=1" title="New splash"></iframe></div></div>
+    <div class="what"><b>What changed</b><ul>
+      <li>The splash says what to do ("Choose your language") and the three language buttons are the start. One tap replaces the old splash tap plus the language screen.</li>
+      <li>One line says what the app is for.</li>
+      <li>First run to Today is 25 taps by my hand count (measured before: 29). Consent shows each label once; the app-lock offer moves to after the first closed day.</li></ul>
+      <span class="fix">F12 / D-13</span><span class="fix">F17 / D-5</span><span class="fix">F18 / D-17</span><span class="fix">29 taps</span>
+      <div class="meta">Sources: UX-REPORT top-10 rank 7; shark objection 3.</div></div>
+  </div>
+</section>
+
+<section class="row">
+  <h2>2. Phone number field</h2>
+  <div class="cols">
+    <div class="col before"><h3>Before: J1-04-phone-en.png</h3><img src="../audit/screens/J1-04-phone-en.png" alt="Current phone field with dark 00000 00000 placeholder"></div>
+    <div class="col"><h3>After</h3><div class="after"><iframe src="prototype.html#view=phone&embed=1" title="New phone field"></iframe></div></div>
+    <div class="what"><b>What changed</b><ul>
+      <li>The dark digit placeholder is gone. Ten empty slots (underscore shapes, no digits) fill as the user types.</li>
+      <li>A visible label sits above the field. A reason line says why Next is disabled; the disabled button is readable.</li>
+      <li>No figure the user did not type ever appears (CLAUDE.md, no inference in data entry).</li></ul>
+      <span class="fix">P-1</span><span class="fix">F4</span>
+      <div class="meta">Source: my observation from the screenshot (UX-REPORT P-1).</div></div>
+  </div>
+</section>
+
+<section class="row">
+  <h2>3. Today</h2>
+  <div class="cols">
+    <div class="col before"><h3>Before: J1-12-today-en.png</h3><img src="../audit/screens/J1-12-today-en.png" alt="Current Today with four tiles and a tall header"></div>
+    <div class="col"><h3>After</h3><div class="after"><iframe src="prototype.html#view=today&embed=1" title="New Today"></iframe></div></div>
+    <div class="what"><b>What changed</b><ul>
+      <li>The header is one row (shop, day, sync chip), not three; this frees the vertical budget.</li>
+      <li>Six tiles: Pay supplier and Money you took are new. The Expense icon is the rupee receipt, not a dollar.</li>
+      <li>Hero lines carry sign, arrow and word; "Taken by you (not an expense)" is its own neutral line.</li>
+      <li>"Close the day" is a sticky bar above the tabs with "{n} of {t} steps" in words: it can never sit below the tab bar.</li>
+      <li>Settings is a tab. Tappable tiles carry the 2 px edge rim (3.55 or more, measured).</li></ul>
+      <span class="fix">F1</span><span class="fix">F6 / D-6</span><span class="fix">F14</span><span class="fix">F16</span><span class="fix">F19</span>
+      <div class="meta">Sources: UX-REPORT top-10 ranks 1 and 6; TOKENS.md section 2.3.</div></div>
+  </div>
+</section>
+
+<section class="row">
+  <h2>4. Owner withdrawal</h2>
+  <div class="cols">
+    <div class="col before"><h3>Before: J7-06-withdrawal-form-en.png</h3><img src="../audit/screens/J7-06-withdrawal-form-en.png" alt="Current withdrawal form, reached only from inside Day close"></div>
+    <div class="col"><h3>After</h3><div class="after"><iframe src="prototype.html#view=withdraw&embed=1" title="Money you took"></iframe></div></div>
+    <div class="what"><b>What changed</b><ul>
+      <li>It is reachable from Today in one tap (6 taps in total by my count; before 7 taps and 3 swipes, inside Day close).</li>
+      <li>The screen says "This lowers the cash in the box. It is not an expense and is not counted against profit." (D3).</li>
+      <li>Neutral colour and the "taken" word, so it is not read as an expense.</li></ul>
+      <span class="fix">F1 / D-12</span>
+      <div class="meta">Source: UX-REPORT rank 1: nine of nine first taps wrong, four of nine would book an expense (synthetic).</div></div>
+  </div>
+</section>
+
+<section class="row">
+  <h2>5. Pay a supplier</h2>
+  <div class="cols">
+    <div class="col before"><h3>Before: J6-01-paysupplier-mode-en.png</h3><img src="../audit/screens/J6-01-paysupplier-mode-en.png" alt="Current: Pay supplier is a segment inside Collect"></div>
+    <div class="col"><h3>After</h3><div class="after"><iframe src="prototype.html#view=pay&embed=1" title="Pay supplier"></iframe></div></div>
+    <div class="what"><b>What changed</b><ul>
+      <li>Its own tile and screen, not a segment inside Collect.</li>
+      <li>The supplier picker lists suppliers only.</li>
+      <li>A plain payment saves with one calm line about an advance; no blocking "Record as advance?" question (open decision O-4).</li>
+      <li>Expense offers Cash, UPI, Other only.</li></ul>
+      <span class="fix">F5 / D-11</span><span class="fix">D-10</span><span class="fix">F15</span><span class="fix">F16</span>
+      <div class="meta">Source: UX-REPORT rank 5.</div></div>
+  </div>
+</section>
+
+<section class="row">
+  <h2>6. Enabled primary button (D-2 class)</h2>
+  <div class="cols">
+    <div class="col before"><h3>Before: J4-04-new-customer-typing-en.png</h3><img src="../audit/screens/J4-04-new-customer-typing-en.png" alt="Current: enabled Save and choose is white on beige"></div>
+    <div class="col"><h3>After (name typed, enabled)</h3><div class="after"><iframe src="prototype.html#view=newparty&embed=1" title="New customer, enabled button"></iframe></div></div>
+    <div class="what"><b>What changed</b><ul>
+      <li>A button's state is a pair of fill and label chosen together: enabled is teal with white (6.34), disabled is beige with dark brown (6.69) and a reason line. A white label on the beige fill (1.18, computed) cannot be requested.</li>
+      <li>The same rule holds inside sheets, which is where the defect lived.</li></ul>
+      <span class="fix">F4 / D-2</span><span class="fix">F2.0-10</span>
+      <div class="meta">Source: TOKENS.md sections 2.4 and 5; measured by <code>design/contrast-v3.mjs</code>.</div></div>
+  </div>
+</section>
+
+<section class="row">
+  <h2>7. Count the cash (blind)</h2>
+  <div class="cols">
+    <div class="col before"><h3>Before: J8-03-cash-check-en.png</h3><img src="../audit/screens/J8-03-cash-check-en.png" alt="Current: Should be shown in the header before the count"></div>
+    <div class="col"><h3>After: nothing from the book is shown</h3><div class="after"><iframe src="prototype.html#view=count&embed=1" title="Blind count"></iframe></div></div>
+    <div class="what"><b>What changed</b><ul>
+      <li>The header shows no figure and there is no breakdown on the count screen. The user types what was counted; only after Save are the counted figure, the book figure and the difference revealed.</li>
+      <li>Zero is a valid typed count. No denomination helper (it would fill a figure).</li>
+      <li>Residual risk, stated: the Today hero still shows the book figure (open decision O-1).</li></ul>
+      <span class="fix">F3 / D-20</span>
+      <div class="meta">Source: UX-REPORT rank 3.</div></div>
+  </div>
+</section>
+
+<section class="row">
+  <h2>8. Count screen at large text, Hindi</h2>
+  <div class="cols">
+    <div class="col before"><h3>Before: F2.0-10-count-typed-en.png (English, scale 2.0)</h3><img src="../audit/screens/F2.0-10-count-typed-en.png" alt="Current: title breaks inside a word and the Save label is nearly invisible"></div>
+    <div class="col"><h3>After (Hindi DRAFT, scale 2.0)</h3><div class="after"><iframe src="prototype.html#view=countdone&lang=hi&fs=2&embed=1" title="Count at 2.0 in Hindi"></iframe></div></div>
+    <div class="what"><b>What changed</b><ul>
+      <li>Titles wrap at word boundaries and never break inside a word; the header has no fixed height.</li>
+      <li>Line height stays 1.8 (it exceeds the measured font box of 1.7055 for Anek Devanagari and 1.68 for Anek Odia Bold). The cause of the clipping on the device is not proven; the container rules in TOKENS.md section 4.3 are the design's answer and must be verified on the device.</li>
+      <li>The enabled Save button keeps its readable pair.</li>
+      <li>This prototype does not embed the Anek faces, so Devanagari here shows your system's font and cannot prove the clipping is fixed.</li></ul>
+      <span class="fix">F9 / D-3</span><span class="fix">D-14</span><span class="fix">D-7</span>
+      <div class="meta">Source: UX-REPORT rank 8; worker-measured font metrics in TOKENS.md section 4.3.</div></div>
+  </div>
+</section>
+
+<section class="row">
+  <h2>9. Day close</h2>
+  <div class="cols">
+    <div class="col before"><h3>Before: J8-01-dayclose-top-en.png</h3><img src="../audit/screens/J8-01-dayclose-top-en.png" alt="Current Day close, ten steps, Enter Purchases primary"></div>
+    <div class="col"><h3>After</h3><div class="after"><iframe src="prototype.html#view=dayclose&embed=1" title="Day close"></iframe></div></div>
+    <div class="what"><b>What changed</b><ul>
+      <li>Unfinished steps come first; the primary button names the next real step ("Count the cash"), never "Enter Purchases" when there were none.</li>
+      <li>"Nothing else to enter today" marks all remaining entry steps in one tap.</li>
+      <li>Reached from the sticky bar on Today with no swipes. Minimum 9 taps by my count from the hero (measured before: 10 plus 2 swipes).</li></ul>
+      <span class="fix">F6 / D-6</span><span class="fix">F3</span>
+      <div class="meta">Source: UX-REPORT rank 6.</div></div>
+  </div>
+</section>
+
+<section class="row">
+  <h2>10. Sync wording</h2>
+  <div class="cols">
+    <div class="col before"><h3>Before: J11-07-still-waiting-12min-en.png</h3><img src="../audit/screens/J11-07-still-waiting-12min-en.png" alt="Current: two waiting, safe on phone, 12 minutes after reconnect"></div>
+    <div class="col"><h3>After (offline, two entries)</h3><div class="after"><iframe src="prototype.html#view=waiting&embed=1" title="Honest sync chip"></iframe></div></div>
+    <div class="what"><b>What changed</b><ul>
+      <li>Six states, each a different word and icon: on the server with the time, sending, on this phone only, not sent with last and next try, not accepted, nothing sent yet.</li>
+      <li>The chip sheet says what is on the phone, what is on the server, when the last try was, and, while no restore exists, that a new phone cannot get the entries back yet.</li>
+      <li>"Everything on this phone has been sent" is retired. Entries show a small "on this phone only" tag until they reach the server.</li>
+      <li>Code dependency: the queue must resume without reopening the app (D-1). The Network switches above the prototype simulate it.</li></ul>
+      <span class="fix">F2 / D-1</span><span class="fix">F7 / D-4</span>
+      <div class="meta">Source: UX-REPORT rank 2; shark objection 2.</div></div>
+  </div>
+</section>
+
+<section class="row">
+  <h2>11. Reports</h2>
+  <div class="cols">
+    <div class="col before"><h3>Before: S-reports-en.png</h3><img src="../audit/screens/S-reports-en.png" alt="Current: Sales so far with no period"></div>
+    <div class="col"><h3>After</h3><div class="after"><iframe src="prototype.html#view=reports&embed=1" title="Reports with a named period"></iframe></div></div>
+    <div class="what"><b>What changed</b><ul>
+      <li>A period picker; the header and every figure name their period; today's open day is a separate line.</li>
+      <li>"How is this worked out?" opens the basis: sales minus the expenses you recorded; money you took is not counted.</li>
+      <li>A period with no closed day says so.</li>
+      <li>The Premium row becomes a read-only preview with no prediction.</li></ul>
+      <span class="fix">F13 / D-8</span>
+      <div class="meta">Source: UX-REPORT rank 10; shark objection 5.</div></div>
+  </div>
+</section>
+
+<section class="row">
+  <h2>12. Closed day and Free or Premium</h2>
+  <div class="cols">
+    <div class="col before"><h3>Before: J9-07-post-correction-en.png</h3><img src="../audit/screens/J9-07-post-correction-en.png" alt="Current: correction can only add, copy mentions 00:00"></div>
+    <div class="col"><h3>After (reverse a closed-day entry)</h3><div class="after"><iframe src="prototype.html#view=corr&embed=1" title="Closed day correction"></iframe></div></div>
+    <div class="what"><b>What changed</b><ul>
+      <li>A locked tile or row explains why and offers "Post a correction"; it never does nothing.</li>
+      <li>"Reverse this entry" posts a new dated entry that references the original (D1, D7). Both stay in the book. No clock time is named, because the business day is retailer-defined (the old copy said 00:00).</li>
+      <li>Open decision O-5: the engine must support a reversing correction.</li>
+      <li>Free versus Premium is shown honestly in Settings, Plan: close, export, correct and erase are never behind a payment; Premium prices come from R5, are a judgement, and buying is shown as not open yet. <a href="prototype.html#view=plan&embed=0">Plan screen</a>.</li></ul>
+      <span class="fix">F8 / D-14b</span><span class="fix">J9-07</span><span class="fix">O5</span>
+      <div class="meta">Sources: UX-REPORT section 4 (J9-07 is a code defect, the copy is designed here); R5.</div></div>
+  </div>
+</section>
+</body>
+</html>

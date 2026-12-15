@@ -15,7 +15,9 @@
  */
 import { View, Text } from '@swafto/ui';
 import { Icon, type IconName } from '../ui/Icon.tsx';
-import { Banner } from './Banner.tsx';
+import { Banner, type BannerAction, type BannerKind } from './Banner.tsx';
+import { fill } from './DayParts.tsx';
+import { strings, type RenderLanguage } from '../i18n/strings.ts';
 import { PrimaryButton } from './Button.tsx';
 import { tokens, type Mode as DisplayMode } from '../theme/tokens.ts';
 
@@ -217,5 +219,103 @@ export function LockedLine({
         {text}
       </Text>
     </View>
+  );
+}
+
+/* ------------------------------------------------------------------------ *
+ * THE SYNC WORDING SET (WP-S0, FLOW F2/F7/J11). Six honest states, one set of
+ * words, so the chip, the sheet and a banner never say it three ways.
+ *
+ *   none     nothing sent yet, nothing waiting
+ *   onServer everything has reached the server (with the last confirmed time)
+ *   sending  a send is in flight
+ *   waiting  offline: entries are on this phone only, will go with signal
+ *   failed   a try failed: how many, last try, next try
+ *   refused  the server said no: how many are not accepted
+ *
+ * NEVER "SAFE" AS THE ONLY CLAIM: each state says how many are where. Times and
+ * the next-try label are passed in already formatted - this builder holds no
+ * clock and invents no "in 5 minutes". `chip` is the one-line form for the
+ * header; `full` is the sheet's sentence. Waiting entries are in today's totals.
+ * ------------------------------------------------------------------------ */
+export type SyncState =
+  | { readonly state: 'none' }
+  | { readonly state: 'onServer'; readonly lastConfirmed: string }
+  | { readonly state: 'sending'; readonly n: number }
+  | { readonly state: 'waiting'; readonly n: number }
+  | { readonly state: 'failed'; readonly n: number; readonly lastTry: string; readonly nextTry: string }
+  | { readonly state: 'refused'; readonly n: number };
+
+export interface SyncWords {
+  readonly chip: string;
+  readonly full: string;
+}
+
+/** Banner kind and icon each state is drawn with; refused is the only red. */
+export const SYNC_LOOK: Readonly<Record<SyncState['state'], { kind: BannerKind; icon: IconName }>> = {
+  none: { kind: 'info', icon: 'clock' },
+  onServer: { kind: 'info', icon: 'saved' },
+  sending: { kind: 'info', icon: 'clock' },
+  waiting: { kind: 'warning', icon: 'clock' },
+  failed: { kind: 'warning', icon: 'alert' },
+  refused: { kind: 'refused', icon: 'alert' },
+};
+
+export function syncWords(sync: SyncState, language: RenderLanguage): SyncWords {
+  const s = strings(language);
+  switch (sync.state) {
+    case 'none': {
+      const w = s('syncState.none');
+      return { chip: w, full: w };
+    }
+    case 'onServer': {
+      const w = fill(s('syncState.onServer'), { t: sync.lastConfirmed });
+      return { chip: w, full: w };
+    }
+    case 'sending': {
+      const w = fill(s('syncState.sending'), { n: sync.n });
+      return { chip: w, full: w };
+    }
+    case 'waiting':
+      return {
+        chip: fill(s('syncState.waitChip'), { n: sync.n }),
+        full: fill(s('syncState.waitFull'), { n: sync.n }),
+      };
+    case 'failed':
+      return {
+        chip: fill(s('syncState.failChip'), { n: sync.n }),
+        full: fill(s('syncState.failFull'), { n: sync.n, t: sync.lastTry, t2: sync.nextTry }),
+      };
+    case 'refused': {
+      const w = fill(s('syncState.refused'), { n: sync.n });
+      return { chip: w, full: w };
+    }
+  }
+}
+
+/** The sync state as a `Banner`: the full sentence, the state's own kind and icon. */
+export function SyncBanner({
+  testID,
+  sync,
+  language,
+  display = 'comfort',
+  action,
+}: {
+  readonly testID: string;
+  readonly sync: SyncState;
+  readonly language: RenderLanguage;
+  readonly display?: DisplayMode;
+  readonly action?: BannerAction;
+}) {
+  const look = SYNC_LOOK[sync.state];
+  return (
+    <Banner
+      testID={testID}
+      kind={look.kind}
+      icon={look.icon}
+      text={syncWords(sync, language).full}
+      display={display}
+      {...(action === undefined ? {} : { action })}
+    />
   );
 }

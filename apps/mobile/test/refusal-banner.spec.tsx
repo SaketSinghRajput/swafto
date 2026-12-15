@@ -65,6 +65,7 @@ describe('every refusal a financial control can produce reaches the banner', () 
     // A form already up when the day froze still refuses its Add, out loud.
     s.goTo('T7');
     type(s, '50');
+    press(s, 't7-mode-0'); // O-3: Add is disabled until a mode is chosen
     press(s, 't7-commit');
     expect(s.store.state.entries).toHaveLength(0);
     expect(bannerShown(s)).toBe(true);
@@ -85,6 +86,7 @@ describe('every refusal a financial control can produce reaches the banner', () 
     s.goTo('T11');
     type(s, '999');
     s.confirmCount();
+    s.continueFromCount();
     expect(s.state.screen).toBe('T12');
     press(s, 't12-close');
     expect(s.store.state.day.state).toBe('open');
@@ -96,6 +98,7 @@ describe('every refusal a financial control can produce reaches the banner', () 
     s.goTo('T11');
     type(s, '1000');
     s.confirmCount();
+    s.continueFromCount();
     press(s, 't13-close');
     expect(s.state.screen).toBe('T13');
     expect(bannerShown(s)).toBe(true);

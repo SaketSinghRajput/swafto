@@ -1,6 +1,13 @@
 /**
- * X1 - ONBOARDING. "Shop name, language, text size, opening cash. Four
+ * X1 - ONBOARDING. "Shop name, business day, text size, opening cash. Four
  * questions, no more."
+ *
+ * WP-S1 (J1-09..12): THE LANGUAGE QUESTION MOVED TO THE SPLASH (A1), where it is asked first and before consent,
+ * so it is no longer asked here, and its seat is the BUSINESS DAY: a row reading "Starts at 00:00" with a
+ * "Change" that opens a sheet of the store's own DAY_START_CHOICES. Midnight is the default, the plain meaning
+ * of "a day", and the row says so. There is no "ends at" line: the day ends when the next begins, and a second
+ * time shown would be a figure the shop never set. The sheet writes through the same `setDayStart` Settings
+ * uses. The paragraph below about languages describes the question as it was.
  *
  * DRAWN TO `docs/design-reference/comfort/X1.png`: a brand header carrying the
  * eyebrow "SWAFTO" and "Four questions, then your book."; four NUMBERED
@@ -55,22 +62,15 @@ import { View, Text, Pressable, TextInput } from '@swafto/ui';
 import { Shell, PrimaryButton, type LoadStatus } from '../components/Shell.tsx';
 import { Keypad, type KeypadKey } from '../components/Keypad.tsx';
 import { Money } from '../components/Money.tsx';
+import { Sheet, SheetRow } from '../components/Sheet.tsx';
+import { fill } from '../components/DayParts.tsx';
+import { DAY_START_CHOICES } from '../store/index.ts';
 import { tokens, type Mode as DisplayMode } from '../theme/tokens.ts';
-import { strings, type Language, type RenderLanguage } from '../i18n/strings.ts';
+import { strings, type RenderLanguage } from '../i18n/strings.ts';
 import type { Paise } from '@swafto/formula-engine';
 
 /** The product's name, which is not translated in any build. */
 const BRAND = 'SWAFTO';
-
-/**
- * The three languages, each in its own script. Not a string key, because a key
- * resolves in the language already chosen - which is the question being asked.
- */
-const LANGUAGES = [
-  { key: 'or', autonym: 'ଓଡ଼ିଆ' },
-  { key: 'hi', autonym: 'हिन्दी' },
-  { key: 'en', autonym: 'English' },
-] as const satisfies readonly { key: Language; autonym: string }[];
 
 const SIZES = [
   { key: 'comfort', labelKey: 's3.comfort' },
@@ -89,7 +89,11 @@ export interface OnboardingProps {
   /** True while question 4 is being answered: the keypad is up. */
   readonly keypadOpen?: boolean;
   readonly onShopName?: (name: string) => void;
-  readonly onLanguage?: (language: Language) => void;
+  /** The business day's start, "HH:MM". The default is the store's: midnight. */
+  readonly dayStartsAt?: string;
+  readonly dayStartSheetOpen?: boolean;
+  readonly onDayStartSheet?: (open: boolean) => void;
+  readonly onDayStart?: (startsAt: string) => void;
   readonly onDisplay?: (display: DisplayMode) => void;
   readonly onKeypad?: (open: boolean) => void;
   readonly onKey?: (key: KeypadKey) => void;
@@ -105,7 +109,10 @@ export function Onboarding({
   openingCashPaise = null,
   keypadOpen = false,
   onShopName = () => {},
-  onLanguage = () => {},
+  dayStartsAt = '00:00',
+  dayStartSheetOpen = false,
+  onDayStartSheet = () => {},
+  onDayStart = () => {},
   onDisplay = () => {},
   onKeypad = () => {},
   onKey = () => {},
@@ -237,6 +244,31 @@ export function Onboarding({
       titleKey="x1.heading"
       eyebrow={BRAND}
       onRetry={onRetry}
+      overlay={
+        dayStartSheetOpen ? (
+          <Sheet
+            testID="x1-day-sheet"
+            title={s('s2.dayStart')}
+            body={s('s2.dayStartNote')}
+            closeLabel={s('common.close')}
+            onClose={() => onDayStartSheet(false)}
+            display={display}
+          >
+            {DAY_START_CHOICES.map((h) => (
+              <SheetRow
+                key={h}
+                testID={'x1-day-choice-' + h}
+                label={h}
+                onPress={() => {
+                  onDayStart(h);
+                  onDayStartSheet(false);
+                }}
+                display={display}
+              />
+            ))}
+          </Sheet>
+        ) : null
+      }
       footer={
         <View
           testID="x1-footer"
@@ -322,19 +354,66 @@ export function Onboarding({
           />
         </View>
 
-        {/* 2 - Language, each written in itself. */}
+        {/* 2 - The business day: a row that says what is in force, and "Change" to open the sheet. */}
         <View testID="x1-q2" style={question}>
-          {questionLabel('x1-q2-label', 2, s('x1.language'))}
+          {questionLabel('x1-q2-label', 2, s('x1.dayStart'))}
           <View
-            accessibilityRole="radiogroup"
-            accessibilityLabel={s('x1.language')}
-            style={{ flexDirection: 'row', flexWrap: 'wrap' }}
+            testID="x1-day-row"
+            style={{
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              minHeight: t.control.lg,
+              paddingLeft: t.space.md,
+              borderRadius: t.radius.md,
+              borderWidth: t.hairline,
+              borderColor: t.color.inkMuted,
+              backgroundColor: t.color.surface,
+            }}
           >
-            {LANGUAGES.map(({ key, autonym }) =>
-              choice('x1-language-' + key, autonym, language === key, () => onLanguage(key)),
-            )}
+            <Text
+              testID="x1-day-value"
+              maxFontSizeMultiplier={t.maxFontScale}
+              style={{
+                flexShrink: 1,
+                fontFamily: t.font.medium,
+                fontSize: t.type.body,
+                lineHeight: t.leading(t.type.body),
+                color: t.color.ink,
+              }}
+            >
+              {fill(s('x1.dayStartRow'), { time: dayStartsAt })}
+            </Text>
+            <Pressable
+              testID="x1-day-change"
+              accessibilityRole="button"
+              accessibilityLabel={s('x1.change') + '. ' + s('x1.dayStart')}
+              onPress={() => onDayStartSheet(true)}
+              android_ripple={{ color: t.color.brandSoft }}
+              style={{
+                minHeight: t.touchTarget,
+                minWidth: t.touchTarget,
+                paddingHorizontal: t.space.md,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Text
+                maxFontSizeMultiplier={t.maxFontScale}
+                style={{
+                  fontFamily: t.font.bold,
+                  fontSize: t.type.body,
+                  lineHeight: t.leading(t.type.body),
+                  color: t.color.ink,
+                  textDecorationLine: 'underline',
+                }}
+              >
+                {s('x1.change')}
+              </Text>
+            </Pressable>
           </View>
-          {helper('x1-language-help', s('x1.languageHelp'))}
+          {helper('x1-day-help', s('x1.dayStartHelp'))}
         </View>
 
         {/* 3 - The screen. The answer is applied as it is given, not described. */}

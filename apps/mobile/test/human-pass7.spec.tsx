@@ -44,6 +44,7 @@ const count = (s: Session, rupees: string) => {
   s.goTo('T11');
   type(s, rupees);
   s.confirmCount();
+  s.continueFromCount();
 };
 const closeTheDay = (s: Session) => {
   count(s, '1000');
@@ -51,18 +52,28 @@ const closeTheDay = (s: Session) => {
 };
 
 describe('HT-49 · a reason belongs to a difference, not to a count that matched', () => {
-  it('over, "Counted wrong", then an exact recount: the day closes with no reason', () => {
+  it('WP-S3: there is no recount - the first count is the one the close uses, and its reason stays with it', () => {
+    /*
+     * This test used to walk a recount: over, a reason, back, an exact count, and
+     * a close with no reason. A recount is now refused (the book is on screen once
+     * a count is saved, so a second count is a way to type the gap away). What
+     * remains true is the half that matters: a reason belongs to the difference
+     * it explains, and the first count is what closes.
+     */
     const s = sessionOn(bookWith());
     count(s, '1050');
+    s.continueFromCount();
     expect(s.state.screen).toBe('T12');
     s.setReason('t12.reason.miscount');
     s.back();
-    count(s, '1000');
-    expect(s.state.screen).toBe('T13');
-    expect(s.state.reason).toBeNull();
+    s.goTo('T11');
+    expect(s.state.countedPaise).toBe(105000);
+    s.press('1');
+    expect(s.confirmCount()).toBe(false);
+    expect(s.state.countedPaise).toBe(105000);
     expect(s.closeDay()).toBe(true);
-    expect(s.store.state.day.countedCash).toBe(OPENING);
-    expect(s.store.state.day.differenceReason).toBeUndefined();
+    expect(s.store.state.day.countedCash).toBe(105000);
+    expect(s.store.state.day.differenceReason).toBe('t12.reason.miscount');
   });
 
   it('the store itself drops a reason handed to a matching close (the shared point)', () => {

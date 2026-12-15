@@ -1,0 +1,39 @@
+{
+ "images": [
+  "J2-01-today-en-s1.png",
+  "J6-01-supplier-picker-en-s1.png",
+  "J6-02-supplier-owed-choices-en-s1.png",
+  "J6-03-supplier-bought-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "J6-02-supplier-owed-choices-en-s1.png",
+   "quote": "You owe Mahesh Traders ₹600.00",
+   "what": "The engine shows a static debt balance of ₹600.00 on the supplier picker screen.",
+   "severity": 2
+  },
+  {
+   "file": "J6-02-supplier-owed-choices-en-s1.png",
+   "quote": "You owe Mahesh Traders ₹600.00",
+   "what": "The copy is identical to the engine's `supOwes` key, but the screen lacks any indication of how much this debt will settle against when a payment is made.",
+   "severity": 3
+  },
+  {
+   "file": "J6-03-supplier-bought-en-s1.png",
+   "quote": "Choose Cash, UPI or On credit",
+   "what": "The 'On credit' option is visually identical to the other modes and requires no explicit selection in the flow.",
+   "severity": 2
+  },
+  {
+   "file": "J6-03-supplier-bought-en-s1.png",
+   "quote": "Choose Cash, UPI or On credit",
+   "what": "The footer button text is redundant given the mode selector at the top of the screen.",
+   "severity": 1
+  }
+ ],
+ "_stats": {
+  "secs": 20.9,
+  "prompt_tokens": 7304,
+  "output_tokens": 299
+ }
+}

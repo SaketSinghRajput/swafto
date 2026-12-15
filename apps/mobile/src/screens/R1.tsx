@@ -38,6 +38,8 @@ import { View } from '@swafto/ui';
 import { formatBasisPoints, type Ratio } from '@swafto/formula-engine';
 import { Reading, Note, Gate } from '../components/ReportParts.tsx';
 import { BasicReportCards } from '../components/BasicReports.tsx';
+import { ReportPeriod } from '../components/PeriodReport.tsx';
+import type { PeriodChoice } from '../components/bridge.ts';
 import {
   Shell,
   Row,
@@ -68,7 +70,14 @@ export interface ReportsProps {
   readonly onRetry?: () => void;
   /** PR-6: the way to the Premium dashboard, M1. Absent, the row is not drawn. */
   readonly onOpenDashboard?: () => void;
+  /** WP-S4: the period the bridge covers. The session keeps it; this screen keeps nothing. */
+  readonly period?: PeriodChoice;
+  readonly onPeriod?: (choice: PeriodChoice) => void;
+  /** A Past days row: that day's Day detail (T15). */
+  readonly onOpenDay?: (date: string) => void;
 }
+
+const THIS_WEEK: PeriodChoice = { kind: 'week' };
 
 const share = (r: Ratio): string => formatBasisPoints(r.basisPoints);
 
@@ -84,6 +93,9 @@ export function Reports({
   onOpenChat = () => {},
   onRetry = () => {},
   onOpenDashboard,
+  period = THIS_WEEK,
+  onPeriod = () => {},
+  onOpenDay = () => {},
 }: ReportsProps) {
   const t = tokens(display);
   const s = strings(language);
@@ -135,6 +147,9 @@ export function Reports({
         </View>
       }
     >
+      {/* WP-S4 - the chosen period: its profit bridge, then its closed days one line each. */}
+      <ReportPeriod store={store} period={period} onPeriod={onPeriod} onOpenDay={onOpenDay} s={s} display={display} />
+
       {/* LEVEL 1 - what happened: the day count, then P4, P6 and P7 from `primary`. */}
       <Card testID="r1-figures" display={display}>
         {/*

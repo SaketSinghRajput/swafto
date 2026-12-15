@@ -1,0 +1,45 @@
+{
+ "journey": "J10",
+ "images": [
+  "NAV-12-settings-en-s1.png",
+  "NAV-14-language-en-s1.png",
+  "X02a-language-after-switch-en-s1.png",
+  "X02b-today-after-switch-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "English (in Language and text size screen)",
+ "reason": "NAV-12-settings-en-s1.png: 'Language and text size' option is clearly visible at the top.",
+ "quote": "'Language and text size'",
+ "file": "NAV-12-settings-en-s1.png",
+ "frictions": [
+  {
+   "file": "NAV-14-language-en-s1.png",
+   "quote": "'DRAFT translation, not reviewed'",
+   "what": "Hindi and Odia are marked as draft, which is honest but may cause confusion if user expects full functionality.",
+   "severity": 2
+  },
+  {
+   "file": "X02a-language-after-switch-en-s1.png",
+   "quote": "'मसौदा अनुवाद, समीक्षा नहीं हुई'",
+   "what": "Hindi preview shows 'Draft translation, not reviewed' again — same as English side. Confusing for user.",
+   "severity": 3
+  },
+  {
+   "file": "X02b-today-after-switch-en-s1.png",
+   "quote": "'शनि 21 नवंबर · आज'",
+   "what": "Date is still in Hindi even after switching to English — inconsistent behavior.",
+   "severity": 3
+  },
+  {
+   "file": "X02b-today-after-switch-en-s1.png",
+   "quote": "'सर्वर पर · 10:05'",
+   "what": "Server status remains in Hindi — should switch fully to English.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 27.6,
+  "prompt_tokens": 7452,
+  "output_tokens": 383
+ }
+}

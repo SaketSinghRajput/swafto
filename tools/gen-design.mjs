@@ -54,7 +54,12 @@ const tokenNames = [...registrySrc.matchAll(/^export const ([A-Z][A-Z0-9_]*)\b/g
 
 function walk(dir, out = []) {
   if (!existsSync(dir)) return out;
-  for (const n of readdirSync(dir)) {
+  // Sorted by code unit, never left in readdirSync order: NTFS lists entries
+  // case-insensitively and ext4 in no promised order, so an unsorted walk
+  // rendered DESIGN.md differently on Windows and on the Linux CI runner
+  // (lowercase bridge.ts / cashOutcome.ts moved within the component table)
+  // and check:generated failed in CI while passing locally.
+  for (const n of readdirSync(dir).sort()) {
     const p = join(dir, n);
     if (statSync(p).isDirectory()) walk(p, out);
     else if (/\.(tsx?|jsx?)$/.test(n) && !/\.(spec|test)\./.test(n)) out.push(p);

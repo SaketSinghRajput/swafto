@@ -224,3 +224,48 @@ describe('S1 accessibility, and it is not an entry screen', () => {
     }
   });
 });
+
+describe('NAV-13 the app-lock sheet: the row asks, only the sheet changes', () => {
+  const noop = () => {};
+  it('the row opens the sheet and changes nothing itself', () => {
+    const calls: string[] = [];
+    const tree = render(
+      <Settings
+        store={canonicalStore()}
+        onOpenLockSheet={() => calls.push('open')}
+        onToggleAppLock={() => calls.push('toggle')}
+      />,
+    );
+    byTestId(tree, 's1-app-lock').props.onPress();
+    expect(calls).toEqual(['open']);
+  });
+
+  it('closed: no sheet. open: the sheet says what turning it on does, in every language', () => {
+    for (const language of ['en', 'hi', 'or'] as const) {
+      const closed = render(<Settings store={canonicalStore()} language={language} />);
+      expect(all(closed).some((n) => n.props?.testID === 's1-lock-sheet')).toBe(false);
+      const open = render(<Settings store={canonicalStore()} language={language} lockSheet onToggleAppLock={noop} />);
+      expect(byTestId(open, 's1-lock-sheet')).toBeTruthy();
+      expect(text(byTestId(open, 's1-lock-sheet-confirm'))).toBe(phrase('x4.turnOn', language));
+    }
+  });
+
+  it('with the lock on, the sheet offers Turn off, and the button calls the toggle', () => {
+    const calls: string[] = [];
+    const tree = render(
+      <Settings store={canonicalStore()} appLock lockSheet onToggleAppLock={() => calls.push('toggle')} />,
+    );
+    expect(text(byTestId(tree, 's1-lock-sheet-confirm'))).toBe(phrase('s5.lock.turnOff', 'en'));
+    byTestId(tree, 's1-lock-sheet-confirm').props.onPress();
+    expect(calls).toEqual(['toggle']);
+  });
+
+  it('sheet targets meet TOUCH_TARGET_MIN_DP and text and contrast hold, adversarial shop, Odia, focus', () => {
+    const tree = render(
+      <Settings store={adversarialStore()} language="or" display="focus" lockSheet onToggleAppLock={noop} />,
+    );
+    expect(undersizedTargets(tree)).toEqual([]);
+    expect(undersizedText(tree)).toEqual([]);
+    expect(failingContrast(tree)).toEqual([]);
+  });
+});

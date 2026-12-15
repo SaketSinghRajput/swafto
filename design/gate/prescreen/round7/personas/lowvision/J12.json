@@ -1,0 +1,33 @@
+{
+ "journey": "J12",
+ "images": [
+  "NAV-02-reports-week-en-s2.png",
+  "NAV-03-past-days-scrolled-en-s2.png",
+  "X03-wed18-detail-en-s2-part1.png",
+  "X03-wed18-detail-en-s2-part2.png"
+ ],
+ "result": "Y",
+ "first_tap": "Sat 21 Nov / 'Past days' card",
+ "reason": "<image 2>: 'Fri 20 Nov' -> <image 3>: 'Wed 18 Nov'",
+ "quote": "<image 2>: 'Sales ₹1,600.00'",
+ "file": "NAV-03-past-days-scrolled-en-s2.png",
+ "frictions": [
+  {
+   "file": "X03-wed18-detail-en-s2-part1.png",
+   "quote": "Read only. This day is closed.",
+   "what": "No correction button visible on entries for closed days in detail view (only in Reports/Past days)",
+   "severity": 1
+  },
+  {
+   "file": "X03-wed18-detail-en-s2-part1.png",
+   "quote": "Read only. This day is closed.",
+   "what": "Cannot edit or correct entries for past days at all",
+   "severity": 1
+  }
+ ],
+ "_stats": {
+  "secs": 30.9,
+  "prompt_tokens": 7472,
+  "output_tokens": 234
+ }
+}

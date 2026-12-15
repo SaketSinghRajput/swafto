@@ -50,6 +50,9 @@ import {
   upiCheck,
   assertLineFits,
   EntryInputError,
+  liveEntries,
+  buildCancel,
+  assertPartyKind,
   itemReports,
   customerItems,
   ITEM_NAME_MAX,
@@ -77,6 +80,7 @@ import {
   duesByAge,
   festivalWeeks,
   monthAtAGlance,
+  dayInputs,
   monthOf,
   previousMonth,
   returnsTrend,
@@ -242,6 +246,23 @@ export interface BasicReports {
   readonly upiMonths: readonly UpiMonth[];
 }
 
+/** WP-S4 · `Store.correctionPreview`: a correction's effect, said before the tap. */
+export interface CorrectionPreview {
+  readonly original: Entry;
+  /** The correction as it would be appended. Not appended. */
+  readonly entry: Entry;
+  /** O-10: the day it lands on - the open day, or the next business day. */
+  readonly postedOn: IsoDate;
+  /** True when no day is open, so it waits for the next one. */
+  readonly held: boolean;
+  /** That section's total on `postedOn`. */
+  readonly section: { readonly before: Paise; readonly after: Paise };
+  /** Cash by the book on `postedOn`; null when that day is not open yet. */
+  readonly cash: { readonly before: Paise; readonly after: Paise } | null;
+  /** N32: the party's balance; null when the entry moves no party's balance. */
+  readonly party: { readonly partyId: string; readonly before: Paise; readonly after: Paise } | null;
+}
+
 /** PR-3 and PR-4, the Premium dashboard's readings. Every member derived on the call. */
 export interface PremiumReports {
   readonly forecast: Gated<SalesForecast>;
@@ -258,6 +279,28 @@ export const RETURNS_TREND_WEEKS = 4;
 
 /** The choices S2 offers: a shop that trades past midnight closes by dawn. */
 export const DAY_START_CHOICES = ['00:00', '01:00', '02:00', '03:00', '04:00', '05:00', '06:00'] as const;
+
+/**
+ * D4 · THE KINDS A RESTORE PULLS, in the order it pulls them: a party before the entries that name it, an
+ * entry before the lines and confirmations that hang off it. The same names the server's pull route uses.
+ */
+export const RESTORE_KINDS = [
+  'days',
+  'parties',
+  'items',
+  'entries',
+  'itemLines',
+  'upiConfirmations',
+  'adjustments',
+  'creditLimits',
+] as const;
+export type RestoreKind = (typeof RESTORE_KINDS)[number];
+
+/** Where a restore stands: the NEXT page to ask for. `done` once every kind has been pulled. */
+export interface RestoreCursor {
+  readonly kind: RestoreKind | 'done';
+  readonly after: string | null;
+}
 
 /** One queued write. Draining is the sync client's problem, not the store's. */
 export interface OutboxRow {
@@ -326,6 +369,15 @@ export interface PersistencePort {
   putShopName(name: string): void;
   /** Local only, like the name: the day rows carry the rule each was made under. */
   putDayStart(startsAt: DayStart): void;
+  /**
+   * D4 · APPLY ONE PAGE OF A RESTORE, and the cursor that says where to resume, in ONE transaction.
+   * INSERT-IF-ABSENT by id for every kind: a row this phone already holds - above all an unsynced one - is
+   * never replaced (D1), and a re-run page adds nothing. Nothing is queued for sending: the server has these
+   * rows. Returns how many were new.
+   */
+  restorePage(kind: RestoreKind, rows: readonly unknown[], next: RestoreCursor): number;
+  /** D4 · where an interrupted restore stands, or null if none was started. */
+  restoreCursor(): RestoreCursor | null;
   load(): StoreState | null;
   /** Rows still to be sent. A PARKED row (the server refused it) is not in this list. */
   pendingOutbox(): readonly OutboxRow[];
@@ -370,6 +422,7 @@ export const isSentVersion = (row: OutboxRow, sent?: readonly OutboxRow[]): bool
 export function memoryPort(initial: StoreState): PersistencePort {
   let state = initial;
   let outbox: OutboxRow[] = [];
+  let restoreCursor: RestoreCursor | null = null;
   const parked = new Map<string, { reason: string; version: string }>();
   const isParked = (r: OutboxRow) => parked.get(r.id)?.version === JSON.stringify(r);
   return {
@@ -381,8 +434,13 @@ export function memoryPort(initial: StoreState): PersistencePort {
       state = { ...state, entries: [...state.entries, ...entries] };
       outbox.push(...rows);
     },
-    // ponytail: this port holds one day, so "any day" is today; the SQLite port reads every day.
-    findEntry: (id) => state.entries.find((e) => e.id === id),
+    /*
+     * ANY DAY MEANS ANY DAY. This once searched today's entries only, so a
+     * correction to an earlier day's entry - the only kind NAV-20 posts - was
+     * refused in a memory store as "no entry to correct" while the SQLite port,
+     * which reads every day, accepted it.
+     */
+    findEntry: (id) => [...(state.pastEntries ?? []), ...state.entries].find((e) => e.id === id),
     entriesReferringTo: (id) => state.entries.filter((e) => e.refersToEntryId === id),
     recentEntries: (sections, limit) =>
       state.entries.filter((e) => sections.includes(e.section)).reverse().slice(0, limit),
@@ -434,6 +492,43 @@ export function memoryPort(initial: StoreState): PersistencePort {
     putDayStart(dayStartsAt) {
       state = { ...state, dayStartsAt };
     },
+    restorePage(kind, rows, next) {
+      let added = 0;
+      const fresh = <T extends { id: string }>(have: readonly T[] | undefined, incoming: readonly unknown[]): T[] => {
+        const known = new Set((have ?? []).map((r) => r.id));
+        const out: T[] = [];
+        for (const r of incoming as T[]) {
+          if (known.has(r.id)) continue;
+          known.add(r.id);
+          out.push(r);
+        }
+        added += out.length;
+        return out;
+      };
+      if (kind === 'entries') {
+        const add = fresh([...state.entries, ...(state.pastEntries ?? [])], rows);
+        state = {
+          ...state,
+          entries: [...state.entries, ...add.filter((e) => e.dayId === state.day.date)],
+          pastEntries: [...(state.pastEntries ?? []), ...add.filter((e) => e.dayId !== state.day.date)],
+        };
+      } else if (kind === 'parties') state = { ...state, parties: [...state.parties, ...fresh(state.parties, rows)] };
+      else if (kind === 'items') state = { ...state, items: [...(state.items ?? []), ...fresh(state.items, rows)] };
+      else if (kind === 'itemLines') state = { ...state, itemLines: [...(state.itemLines ?? []), ...fresh(state.itemLines, rows)] };
+      else if (kind === 'creditLimits') state = { ...state, creditLimits: [...(state.creditLimits ?? []), ...fresh(state.creditLimits, rows)] };
+      else if (kind === 'adjustments') state = { ...state, adjustments: [...(state.adjustments ?? []), ...fresh(state.adjustments, rows)] };
+      else if (kind === 'upiConfirmations') state = { ...state, upiConfirmations: [...(state.upiConfirmations ?? []), ...fresh(state.upiConfirmations, rows)] };
+      else {
+        // A day this phone already has is never replaced; this port's working day is its one day.
+        const have = new Set([state.day.date, ...(state.pastDays ?? []).map((d) => d.date)]);
+        const add = (rows as readonly { date: string }[]).filter((d) => !have.has(d.date));
+        added += add.length;
+        state = { ...state, pastDays: [...(state.pastDays ?? []), ...(add as unknown as DayRecord[])] };
+      }
+      restoreCursor = next;
+      return added;
+    },
+    restoreCursor: () => restoreCursor,
     load: () => state,
     pendingOutbox: () => outbox.filter((r) => !isParked(r)),
     parkOutbox(refused) {
@@ -479,6 +574,7 @@ export function memoryPort(initial: StoreState): PersistencePort {
       };
       outbox = [];
       parked.clear();
+      restoreCursor = null;
     },
   };
 }
@@ -560,6 +656,42 @@ export class Store {
     this.#state = loaded;
     this.#now = now;
     this.#releaseHeldCorrections();
+  }
+
+  /**
+   * D4 · READ THE BOOK AGAIN FROM THE PORT, after a restore wrote into it behind this store's back.
+   * Nothing is derived or cached here: the state is the port's, and every figure recomputes from it.
+   */
+  reload(): void {
+    const loaded = this.#port.load();
+    if (!loaded) throw new Error('the persistence port returned no state');
+    this.#state = loaded;
+    this.#revision += 1;
+  }
+
+  /**
+   * D4 / J1-07 · RUN A RESTORE AGAINST THIS STORE'S OWN PORT, then read the book again.
+   * The port stays private to the store; a caller is handed it only for the length of the run. `reload` runs
+   * even when the run throws, because every page applied before the failure is already on the phone and
+   * the screen must show what is there, not what was there before.
+   */
+  async restoreWith<T>(run: (port: PersistencePort) => Promise<T>): Promise<T> {
+    try {
+      return await run(this.#port);
+    } finally {
+      this.reload();
+    }
+  }
+
+  /**
+   * J1-07: A RESTORE BEGAN ON THIS PHONE AND NEVER FINISHED (killed, or the network went). The cursor is
+   * the port's, so this is a fact on disk, not a flag the app remembers. Launch uses it to reopen the
+   * resume screen instead of Today - the restore writes the shop's name on its first step, and a name is
+   * what otherwise says "setup is done", so a half-restored book would open as if it were the whole one.
+   */
+  restoreIncomplete(): boolean {
+    const c = this.#port.restoreCursor();
+    return c !== null && c.kind !== 'done';
   }
 
   /**
@@ -703,13 +835,49 @@ export class Store {
     return 'recorded';
   }
 
-  /** DV-7, shared by both append paths. */
+  /**
+   * DV-7, shared by both append paths. The rule is the engine's
+   * `assertPartyKind` (the server runs the same one, `party_kind_mismatch`);
+   * this adds only what the engine leaves to the store - a party this book does
+   * not hold is not the right kind either.
+   */
   #assertPartyKind(entry: Entry): void {
     const kind = PARTY_KIND[entry.section];
-    if (kind && entry.partyId !== undefined) {
-      const party = this.#state.parties.find((p) => p.id === entry.partyId);
-      if (party?.kind !== kind) throw new PartyKindMismatch(entry.section, kind);
+    if (entry.partyId === undefined) return;
+    const party = this.#state.parties.find((p) => p.id === entry.partyId);
+    if (kind && party === undefined) throw new PartyKindMismatch(entry.section, kind);
+    try {
+      assertPartyKind(entry, party);
+    } catch (e) {
+      if (e instanceof EntryInputError && e.field === 'party_kind_mismatch') {
+        throw new PartyKindMismatch(entry.section, kind ?? 'different party');
+      }
+      throw e;
     }
+  }
+
+  /**
+   * CANCEL THIS ENTRY (docs/design/CANCEL-ENTRY-GATE.md). A new row that repeats
+   * the target exactly and names it in `cancelsEntryId`; the engine's
+   * `buildCancel` refuses a cancel of a cancel, a return leg, an entry with a
+   * return or correction pointing at it, and a second cancel. OPEN DAY ONLY:
+   * a closed day takes a correction (T16), and the D7 trigger agrees. Queued
+   * like any entry, so an offline cancel waits for signal.
+   */
+  cancel(d: { readonly targetId: string; readonly id: string; readonly createdAt: string }): Entry {
+    const target = this.#state.entries.find((e) => e.id === d.targetId);
+    if (target === undefined) throw new EntryInputError('cancel_target_missing', 'that entry is not in the book for today');
+    if (this.#state.day.state === 'closed' || target.dayId !== this.#state.day.date) {
+      throw new EntryInputError('entries_closed_day', 'the day is closed; post a correction instead');
+    }
+    const cancel = buildCancel({
+      target,
+      id: d.id,
+      createdAt: d.createdAt,
+      ledger: [...this.#state.entries, ...this.#port.entriesReferringTo(target.id)],
+    });
+    this.append(cancel);
+    return cancel;
   }
 
   get revision(): number {
@@ -801,11 +969,27 @@ export class Store {
     return { id: 'ob-day-' + day.date, kind: 'day', payload: day, queuedAt: at };
   }
 
+  /**
+   * CANCEL THIS ENTRY: today's entries that still count - every row but a
+   * cancel row and the entry it cancels (`liveEntries`). Every figure, list and
+   * count reads this; only the entry list itself (which strikes the original
+   * through) and the accountant export read the raw record.
+   */
+  get live(): readonly Entry[] {
+    return liveEntries(this.#state.entries);
+  }
+
+  /** Today's cancel row for this entry, or undefined. */
+  cancelOf(entryId: string): Entry | undefined {
+    return this.#state.entries.find((e) => e.cancelsEntryId === entryId);
+  }
+
   /** Exactly what the engine needs, assembled on demand. Never stored. */
   get input(): DayInput {
     return {
       day: this.#state.day,
-      entries: this.#state.entries,
+      // Cancel this entry: the pair is excluded ONCE, here, never inside a figure function.
+      entries: this.live,
       adjustments: this.#state.adjustments ?? [],
       upiConfirmations: this.#state.upiConfirmations ?? [],
       priorCreditOutstanding: this.#state.priorCreditOutstanding,
@@ -830,7 +1014,7 @@ export class Store {
   reports(): Reports {
     const today = this.#state.day;
     const days = [...(this.#state.pastDays ?? []), today];
-    const entries = [...(this.#state.pastEntries ?? []), ...this.#state.entries];
+    const entries = liveEntries([...(this.#state.pastEntries ?? []), ...this.#state.entries]);
     // Only the trailing window is summarised: every reading needs no more, and
     // the full-history version was most of the measured cost (SCORES.md §7).
     const window = closedDaySummaries(days, entries, SCORE_WINDOW_DAYS);
@@ -863,7 +1047,7 @@ export class Store {
     const st = this.#state;
     return {
       days: [...(st.pastDays ?? []), st.day],
-      entries: [...(st.pastEntries ?? []), ...st.entries],
+      entries: liveEntries([...(st.pastEntries ?? []), ...st.entries]),
       adjustments: [...(st.pastAdjustments ?? []), ...(st.adjustments ?? [])],
       upiConfirmations: [...(st.pastUpiConfirmations ?? []), ...(st.upiConfirmations ?? [])],
     };
@@ -890,6 +1074,81 @@ export class Store {
       months: months.map((m) => monthAtAGlance(book, m)),
       cashChecks: cashCheckHistory(book, CASH_CHECK_HISTORY_DAYS),
       upiMonths: months.map((m) => upiMonth(book, m)),
+    };
+  }
+
+  /**
+   * WP-S4 · ONE DAY OF THE BOOK, AS THE ENGINE READS IT - for Day detail (T15).
+   * Derived from what was typed, on the call; null for a date this book does
+   * not hold, never an empty day standing in for one. Prior outstanding is 0
+   * (`dayInputs`): nothing Day detail shows depends on it.
+   */
+  dayInput(date: IsoDate): DayInput | null {
+    return dayInputs(this.#book()).find((i) => i.day.date === date) ?? null;
+  }
+
+  /** WP-S4 · The CLOSED days from `from` to `to`, ends included, oldest first - a report period. */
+  closedDayInputs(from: IsoDate, to: IsoDate): DayInput[] {
+    return dayInputs(this.#book()).filter((i) => i.day.state === 'closed' && i.day.date >= from && i.day.date <= to);
+  }
+
+  /**
+   * WP-S4 · The live corrections OF a closed day (`correctsDayId`), on whatever
+   * day each landed (O-10) - Day detail's "Correction posted on" lines.
+   */
+  correctionsOf(date: IsoDate): Entry[] {
+    return liveEntries(this.allEntries()).filter((e) => e.correctsDayId === date);
+  }
+
+  /**
+   * WP-S4 · NAV-20 / J9-07 · WHAT A CORRECTION WILL DO, BEFORE IT IS POSTED.
+   *
+   * The entry is built exactly as `postCorrection` builds it, on the day it will
+   * land (O-10: the open day, or the next business day when none is open), so a
+   * refusal is said now rather than after the tap - and nothing is appended.
+   * Every "before → after" is a figure of THAT day or of the party, never of the
+   * closed day, which does not change (D7). The cash line is null when no day is
+   * open: the next day's opening cash is not known yet, and is not guessed.
+   * N32: the party's balance before and after, when the entry names a party.
+   */
+  correctionPreview(originalId: string, amount: Paise): CorrectionPreview {
+    const original = this.#port.findEntry(originalId);
+    if (original === undefined) throw new AppendOnlyViolation(`there is no entry ${originalId} to correct`);
+    const day = this.#state.day;
+    const held = day.state === 'closed';
+    const postedOn = held ? addDays(day.date, 1) : day.date;
+    const build = (id: string, from: Entry, paise: Paise): Entry =>
+      buildCorrection({ original: from, id, dayId: postedOn, createdAt: this.#now(), amount: paise });
+    const entry = build('preview', original, amount);
+    // What will already be on that day: today's entries, or the corrections held for it.
+    const already: readonly Entry[] = held
+      ? (this.#state.heldCorrections ?? []).flatMap((h) => {
+          const from = this.#port.findEntry(h.originalId);
+          return from === undefined ? [] : [build(h.id, from, h.amount)];
+        })
+      : this.live;
+    const section = sum(already.filter((e) => e.section === entry.section).map((e) => e.amount));
+    const partyId = entry.partyId;
+    const owed =
+      partyId === undefined
+        ? 0
+        : sum([this.partyBalance(partyId), ...(held ? already.filter((e) => e.partyId === partyId).map(partyEffect) : [])]);
+    return {
+      original,
+      entry,
+      postedOn,
+      held,
+      section: { before: section, after: sum([section, entry.amount]) },
+      cash: held
+        ? null
+        : {
+            before: expectedCashBalance(this.input).value,
+            after: expectedCashBalance({ ...this.input, entries: [...this.live, entry] }).value,
+          },
+      party:
+        partyId === undefined || partyEffect(entry) === 0
+          ? null
+          : { partyId, before: owed, after: sum([owed, partyEffect(entry)]) },
     };
   }
 
@@ -924,7 +1183,7 @@ export class Store {
    * also means a bare `+` on money would not survive check:money.
    */
   sectionTotal(section: Entry['section']): Paise {
-    return sum(this.#state.entries.filter((e) => e.section === section).map((e) => e.amount));
+    return sum(this.live.filter((e) => e.section === section).map((e) => e.amount));
   }
 
   /**
@@ -935,7 +1194,7 @@ export class Store {
    * timestamp would be a second ordering that can disagree with the first.
    */
   partyEntries(partyId: string): readonly Entry[] {
-    return this.#state.entries.filter((e) => e.partyId === partyId);
+    return this.live.filter((e) => e.partyId === partyId);
   }
 
   /**
@@ -989,7 +1248,7 @@ export class Store {
    * port reads earlier days by seq, then today).
    */
   partyLedger(partyId: string): readonly Entry[] {
-    return this.allEntries().filter((e) => e.partyId === partyId);
+    return liveEntries(this.allEntries()).filter((e) => e.partyId === partyId);
   }
 
   /**
@@ -1012,7 +1271,7 @@ export class Store {
     const customers = new Set(this.#state.parties.filter((p) => p.kind === 'customer').map((p) => p.id));
     const owed = new Map<string, Paise>();
     const since = new Map<string, IsoDate>();
-    for (const e of this.allEntries()) {
+    for (const e of liveEntries(this.allEntries())) {
       if (e.partyId === undefined || !customers.has(e.partyId)) continue;
       const before = owed.get(e.partyId) ?? 0;
       const after = sum([before, partyEffect(e)]);
@@ -1353,12 +1612,12 @@ export class Store {
 
   /** PR-2, derived now from what was typed. Never stored, never cached. */
   itemReports(period: Period): ItemReports {
-    return itemReports(this.#allEntries(), this.#state.itemLines ?? [], this.items, period);
+    return itemReports(liveEntries(this.#allEntries()), this.#state.itemLines ?? [], this.items, period);
   }
 
   /** PR-2: what one named customer usually buys, over a period. */
   customerItems(partyId: string, period: Period): readonly ItemTotal[] {
-    return customerItems(this.#allEntries(), this.#state.itemLines ?? [], partyId, period);
+    return customerItems(liveEntries(this.#allEntries()), this.#state.itemLines ?? [], partyId, period);
   }
 
   isSkipped(section: Entry['section']): boolean {
@@ -1372,7 +1631,7 @@ export class Store {
    * empty, whatever was said earlier.
    */
   sectionState(section: Entry['section']): 'entered' | 'skipped' | 'untouched' {
-    if (this.#state.entries.some((e) => e.section === section)) return 'entered';
+    if (this.live.some((e) => e.section === section)) return 'entered';
     return this.isSkipped(section) ? 'skipped' : 'untouched';
   }
 

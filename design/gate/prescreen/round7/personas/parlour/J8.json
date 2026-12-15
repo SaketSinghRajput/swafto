@@ -1,0 +1,49 @@
+{
+ "journey": "J8",
+ "images": [
+  "J8-01-dayclose-start-en-s1.png",
+  "J8-02-count-empty-en-s1.png",
+  "J8-05-count-typed-before-save-en-s1.png",
+  "J8-06-count-result-after-save-en-s1.png",
+  "J8-09-upi-confirmed-en-s1.png",
+  "J8-10-review-en-s1.png",
+  "J8-11-reason-screen-en-s1.png",
+  "J8-12-adjustment-amount-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Count the cash",
+ "reason": "J8-01-dayclose-start-en-s1.png: 'Count the cash' is the only logical first step to start the process.",
+ "quote": "Count the cash",
+ "file": "J8-01-dayclose-start-en-s1.png",
+ "frictions": [
+  {
+   "file": "J8-06-count-result-after-save-en-s1.png",
+   "quote": "Short by ₹50.00.",
+   "what": "The app clearly shows I am short, which is good for awareness, but the next step requires me to manually type the adjustment amount again before closing.",
+   "severity": 2
+  },
+  {
+   "file": "J8-11-reason-screen-en-s1.png",
+   "quote": "Fake note received",
+   "what": "The reason list is very specific and helpful for common shop issues, but 'Chhutta' (extra change) feels a bit informal compared to the rest.",
+   "severity": 0
+  },
+  {
+   "file": "J8-12-adjustment-amount-en-s1.png",
+   "quote": "Type an amount to add",
+   "what": "The instruction says 'add', but since I am short, I am technically subtracting from the book value. The wording is slightly confusing.",
+   "severity": 0
+  },
+  {
+   "file": "J8-06-count-result-after-save-en-s1.png",
+   "quote": "By your book ₹5,900.00",
+   "what": "The 'By your book' figure is clear, but the calculation logic isn't immediately obvious without knowing how purchases and expenses are netted.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 42.9,
+  "prompt_tokens": 11959,
+  "output_tokens": 427
+ }
+}

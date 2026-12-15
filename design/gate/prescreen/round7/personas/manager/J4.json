@@ -1,0 +1,45 @@
+{
+ "journey": "J4",
+ "images": [
+  "J4-02-customer-picker-en-s1.png",
+  "J4-04-new-customer-typed-en-s1.png",
+  "J4-05-udhar-typed-en-s1.png",
+  "J4-06-udhar-saved-en-s1.png"
+ ],
+ "result": "D",
+ "first_tap": "Use Sunita Das (owes ₹850.00)",
+ "reason": "J4-02-customer-picker-en-s1.png: 'Sunita Das is already in your list.'",
+ "quote": "\"Sunita Das is already in your list.\"",
+ "file": "J4-02-customer-picker-en-s1.png",
+ "frictions": [
+  {
+   "file": "J4-02-customer-picker-en-s1.png",
+   "quote": "\"Customer: Choose\"",
+   "what": "The customer picker is pre-selected on the main screen. I have to tap it first.",
+   "severity": 1
+  },
+  {
+   "file": "J4-04-new-customer-typed-en-s1.png",
+   "quote": "\"Sunita Das is already in your list.\"",
+   "what": "The system correctly identifies me as a repeat customer, but the flow forces me to type her name again first.",
+   "severity": 2
+  },
+  {
+   "file": "J4-05-udhar-typed-en-s1.png",
+   "quote": "\"Add\"",
+   "what": "The 'Add' button is a bit far down the screen, requiring scrolling after entering the amount.",
+   "severity": 1
+  },
+  {
+   "file": "J4-06-udhar-saved-en-s1.png",
+   "quote": "\"nothing in the drawer.\"",
+   "what": "The confirmation message explicitly states 'nothing in the drawer', which is technically correct for an udhar sale but might be confusing if I thought cash was involved.",
+   "severity": 0
+  }
+ ],
+ "_stats": {
+  "secs": 24.7,
+  "prompt_tokens": 7483,
+  "output_tokens": 410
+ }
+}

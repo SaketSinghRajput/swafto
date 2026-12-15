@@ -1,0 +1,49 @@
+{
+ "journey": "J8",
+ "images": [
+  "J8-01-dayclose-start-en-s1.png",
+  "J8-02-count-empty-en-s1.png",
+  "J8-05-count-typed-before-save-en-s1.png",
+  "J8-06-count-result-after-save-en-s1.png",
+  "J8-09-upi-confirmed-en-s1.png",
+  "J8-10-review-en-s1.png",
+  "J8-11-reason-screen-en-s1.png",
+  "J8-12-adjustment-amount-en-s1.png"
+ ],
+ "result": "N",
+ "first_tap": "Count the cash",
+ "reason": "file: J8-01-dayclose-start-en-s1.png: 'Count the cash' is step 2 of 9, but I must count first before confirming UPI or reviewing.",
+ "quote": "J8-06-count-result-after-save-en-s1.png: -₹50.00",
+ "file": "J8-06-count-result-after-save-en-s1.png",
+ "frictions": [
+  {
+   "file": "J8-01-dayclose-start-en-s1.png",
+   "quote": "Count the cash",
+   "what": "Step 2 of 9, but I must count first before confirming UPI or reviewing.",
+   "severity": 3
+  },
+  {
+   "file": "J8-06-count-result-after-save-en-s1.png",
+   "quote": "-₹50.00",
+   "what": "Book says ₹5,900 but I counted ₹5,850; no recount option before reason selection.",
+   "severity": 4
+  },
+  {
+   "file": "J8-12-adjustment-amount-en-s1.png",
+   "quote": "Type an amount to add",
+   "what": "Fake note received reduces cash, but button says 'add' — confusing for a chartered accountant.",
+   "severity": 3
+  },
+  {
+   "file": "J8-06-count-result-after-save-en-s1.png",
+   "quote": "By your book ₹5,900.00",
+   "what": "No way to verify book figure before entering reason; I trust the app but it should show me.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 32.3,
+  "prompt_tokens": 11959,
+  "output_tokens": 420
+ }
+}

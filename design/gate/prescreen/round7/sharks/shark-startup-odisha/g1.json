@@ -1,0 +1,39 @@
+{
+ "images": [
+  "J2-01-today-en-s1.png",
+  "J6-01-supplier-picker-en-s1.png",
+  "J6-02-supplier-owed-choices-en-s1.png",
+  "J6-03-supplier-bought-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "image_3.png",
+   "quote": "You owe Mahesh Traders ₹600.00",
+   "what": "The copy is in English, not Hindi or Odia.",
+   "severity": 3
+  },
+  {
+   "file": "image_4.png",
+   "quote": "Choose Cash, UPI or On credit",
+   "what": "This button is redundant because the payment mode was already selected on the previous screen (Purchase), making this a confusing duplicate step.",
+   "severity": 3
+  },
+  {
+   "file": "image_2.png",
+   "quote": "Add a supplier",
+   "what": "This is an external action that takes the user away from the core 'Cash-and-Credit' loop. It should be moved to the Ledger tab where users manage their book, not the Supplier tile.",
+   "severity": 2
+  },
+  {
+   "file": "image_3.png",
+   "quote": "Bought Goods you got from them",
+   "what": "This is a 'Paid' entry. The copy should be 'Paid' or 'Settled'. Using the word 'Bought' for a payment action creates a semantic error.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 21.4,
+  "prompt_tokens": 7324,
+  "output_tokens": 315
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "images": [
+  "NAV-04-day-detail-en-s1.png",
+  "NAV-20-day-detail-correction-fri20-en-s1.png",
+  "J9-07-correction-preview-en-s1.png",
+  "NAV-21-day-detail-correction-fri20-posted-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "NAV-20-day-detail-correction-fri20-en-s1.png",
+   "quote": "Fri 20 Nov stays closed and does not change.",
+   "what": "The correction is being posted on the open day (Sat 21), but the UI explicitly states that Fri 20 remains closed and will not be altered. The entry itself shows a +₹150.00 adjustment, increasing purchases from ₹3,000 to ₹3,150.",
+   "severity": 4
+  },
+  {
+   "file": "J9-07-correction-preview-en-s1.png",
+   "quote": "Fri 20 Nov stays closed and does not change.",
+   "what": "The preview for the correction on Fri 20 explicitly states that the day remains closed. However, the entry being corrected is a purchase of ₹3,000 made on Fri 20. The user is adding ₹150 to this past transaction while the system claims the day is immutable.",
+   "severity": 4
+  },
+  {
+   "file": "NAV-04-day-detail-en-s1.png",
+   "quote": "Short by ₹50.00 · Fake note received",
+   "what": "The 'Adjustment' section in the Day Detail shows a -₹50.00 entry for 'Fake note received'. However, the top summary line indicates 'Counted · Used for the close ₹5,850.00', which is lower than the Book value of ₹5,900.00. The adjustment correctly reduces the cash count to match the book.",
+   "severity": 3
+  },
+  {
+   "file": "NAV-21-day-detail-correction-fri20-posted-en-s1.png",
+   "quote": "Correction posted on Sat 21 Nov: + ₹150.00 to Purchase · Cash, Fri 20 Nov 11:30.",
+   "what": "The notification confirms the correction was posted on the current open day (Sat 21) to an entry from the closed day (Fri 20). This aligns with the thesis that corrections post to the open day, but it highlights a potential user confusion point where past errors are being fixed in real-time.",
+   "severity": 3
+  }
+ ],
+ "_stats": {
+  "secs": 27.6,
+  "prompt_tokens": 7330,
+  "output_tokens": 502
+ }
+}

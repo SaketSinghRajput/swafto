@@ -1,0 +1,43 @@
+{
+ "journey": "J3",
+ "images": [
+  "J3-01-upi-typed-en-s1.png",
+  "J3-02-upi-saved-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Add button (image 1)",
+ "reason": "The screen shows ₹400 already entered via the keypad, UPI is selected, and the 'Add' button is clearly visible at the bottom. Tapping it should post the entry.",
+ "quote": "\"Add\"",
+ "file": "J3-01-upi-typed-en-s1.png",
+ "frictions": [
+  {
+   "file": "J3-01-upi-typed-en-s1.png",
+   "quote": "\"UPI\"",
+   "what": "UPI is pre-selected, but the user still has to tap 'Add' to confirm the entry instead of a dedicated save button.",
+   "severity": 2
+  },
+  {
+   "file": "J3-01-upi-typed-en-s1.png",
+   "quote": "\"Type the amount\"",
+   "what": "The placeholder text is still visible even though ₹400 has been entered, which might confuse users expecting a clean field.",
+   "severity": 1
+  },
+  {
+   "file": "J3-02-upi-saved-en-s1.png",
+   "quote": "\"Saved ₹400.00 (UPI, not in the drawer).\"",
+   "what": "The confirmation message is clear and explains that UPI doesn't affect cash count — exactly what we need.",
+   "severity": 0
+  },
+  {
+   "file": "J3-02-upi-saved-en-s1.png",
+   "quote": "\"Undo this entry\"",
+   "what": "An undo option is available if the user makes a mistake — good safety net.",
+   "severity": 0
+  }
+ ],
+ "_stats": {
+  "secs": 21.0,
+  "prompt_tokens": 5225,
+  "output_tokens": 405
+ }
+}

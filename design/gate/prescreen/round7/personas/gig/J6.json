@@ -1,0 +1,47 @@
+{
+ "journey": "J6",
+ "images": [
+  "J6-01-supplier-picker-en-s1.png",
+  "J6-02-supplier-owed-choices-en-s1.png",
+  "J6-05-supplier-paid-en-s1.png",
+  "J6-06-supplier-paid-owed-en-s1.png",
+  "X01b-expense-typed-en-s1.png",
+  "X01c-expense-saved-en-s1.png"
+ ],
+ "result": "D",
+ "first_tap": "Cash tab on Pay supplier screen (J6-05)",
+ "reason": "file: J6-05-supplier-paid-en-s1.png: 'Saved ₹300.00'",
+ "quote": "file: J6-05-supplier-paid-en-s1.png: 'Settles ₹300.00 of the ₹600.00 you owe Mahesh Traders.'",
+ "file": "J6-02-supplier-owed-choices-en-s1.png",
+ "frictions": [
+  {
+   "file": "J6-05-supplier-paid-en-s1.png",
+   "quote": "'Settles ₹300.00 of the ₹600.00 you owe Mahesh Traders.'",
+   "what": "Feedback is buried in a long text block instead of a clear summary.",
+   "severity": 2
+  },
+  {
+   "file": "J6-05-supplier-paid-en-s1.png",
+   "quote": "'Undo this entry'",
+   "what": "No quick way to cancel the payment if I made a mistake.",
+   "severity": 3
+  },
+  {
+   "file": "J6-02-supplier-owed-choices-en-s1.png",
+   "quote": "'You owe Mahesh Traders ₹600.00'",
+   "what": "It's clear I owe money, but it doesn't say how much I've already paid.",
+   "severity": 3
+  },
+  {
+   "file": "J6-05-supplier-paid-en-s1.png",
+   "quote": "'Choose Cash, UPI or Other'",
+   "what": "I have to choose the payment method again after I've already paid.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 29.3,
+  "prompt_tokens": 9725,
+  "output_tokens": 439
+ }
+}

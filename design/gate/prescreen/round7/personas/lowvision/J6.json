@@ -1,0 +1,47 @@
+{
+ "journey": "J6",
+ "images": [
+  "J6-01-supplier-picker-en-s2.png",
+  "J6-02-supplier-owed-choices-en-s2.png",
+  "J6-05-supplier-paid-en-s2.png",
+  "J6-06-supplier-paid-owed-en-s2.png",
+  "X01b-expense-typed-en-s2.png",
+  "X01c-expense-saved-en-s2.png"
+ ],
+ "result": "Y",
+ "first_tap": "Mahesh Traders",
+ "reason": "file: J6-02-supplier-owed-choices-en-s2.png: 'You owe Mahesh Traders ₹600.00'",
+ "quote": "Saved ₹300.00. Settles ₹300.00 of the ₹600.00 you owe Mahesh Traders.",
+ "file": "J6-05-supplier-paid-en-s2.png",
+ "frictions": [
+  {
+   "file": "J6-02-supplier-owed-choices-en-s2.png",
+   "quote": "You owe Mahesh Traders ₹600.00",
+   "what": "It is the only thing I see on this screen; no 'Bought' or 'Paid' buttons here.",
+   "severity": 1
+  },
+  {
+   "file": "J6-05-supplier-paid-en-s2.png",
+   "quote": "Saved ₹300.00. Settles ₹300.00 of the ₹600.00 you owe Mahesh Traders.",
+   "what": "Good feedback, but 'Settles' is not Odia and I can't read it well.",
+   "severity": 1
+  },
+  {
+   "file": "J6-06-supplier-paid-owed-en-s2.png",
+   "quote": "Choose Cash, UPI or Other",
+   "what": "This button is too small; I need to tap the whole screen to find it.",
+   "severity": 1
+  },
+  {
+   "file": "X01b-expense-typed-en-s2.png",
+   "quote": "Cash",
+   "what": "I had to go back and choose 'Cash' again for my ₹150 expense; I expected a single flow.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 42.3,
+  "prompt_tokens": 9729,
+  "output_tokens": 428
+ }
+}

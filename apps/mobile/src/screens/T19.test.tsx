@@ -17,7 +17,7 @@ import { App } from '../app/App.tsx';
 import { render, all, byTestId, byType, text } from '../../test/render.tsx';
 import { undersizedTargets, undersizedText, failingContrast } from '../../test/a11y.tsx';
 import { CANONICAL_DATE } from '@swafto/fixtures';
-import { ADJUSTMENT_TYPES, adjustmentKey, subtract } from '@swafto/formula-engine';
+import { ADJUSTMENT_TYPES, adjustmentKey, formatPaise, subtract } from '@swafto/formula-engine';
 import { TOUCH_TARGET_MIN_DP, CHROME_FONT_SCALE_CAP } from '@swafto/values';
 import { phrase, type Language, type StringKey } from '../i18n/strings.ts';
 import type { Store } from '../store/index.ts';
@@ -107,6 +107,97 @@ describe('T19 - a type and an amount, nothing else', () => {
     expect(all(tree).some((n) => n.props?.testID === 'keypad')).toBe(false);
     expect(all(tree).some((n) => n.props?.testID === 't19-save')).toBe(false);
     for (const row of typeRows(tree)) expect(row.props.disabled).toBe(true);
+  });
+});
+
+/*
+ * WP-S3 / J8-12: reached from the count, the difference is TOLD to him, as text,
+ * above a field that is EMPTY. The app never fills the field - a number it
+ * invented is a number nobody typed - so the shopkeeper types the amount himself.
+ */
+describe('T19 from the count - the difference is read-only text, the field is empty', () => {
+  const short = subtract(0, 5000);
+  const withDiff = (amountPaise: number | null, display: 'comfort' | 'focus' = 'comfort') =>
+    render(
+      <Adjustment
+        store={canonicalStore()}
+        type="counterfeit_note"
+        differencePaise={short}
+        amountPaise={amountPaise}
+        display={display}
+      />,
+    );
+
+  it('the field is empty while the difference text is shown', () => {
+    const tree = withDiff(null);
+    expect(text(byTestId(tree, 't19-difference'))).toContain(phrase('j8.shortBy', 'en'));
+    expect(text(byTestId(tree, 't19-difference'))).toContain(formatPaise(5000, { withSign: false }));
+    // Empty: no figure at all (not even a zero), only the placeholder words.
+    expect(all(tree).some((n) => n.props?.testID === 't19-amount-figure')).toBe(false);
+    expect(text(byTestId(tree, 't19-amount-empty'))).toBe(phrase('j8.typeAmount', 'en'));
+    expect(text(byTestId(tree, 't19-amount'))).not.toContain(formatPaise(5000, { withSign: false }));
+    expect(text(byTestId(tree, 't19-amount'))).not.toContain(formatPaise(0, { withSign: false }));
+    // The footer asks him to type it, and cannot save an empty field.
+    expect(text(byTestId(tree, 't19-save'))).toBe(phrase('j8.typeAmount', 'en'));
+    expect(byTestId(tree, 't19-save').props.disabled).toBe(true);
+  });
+
+  it('the difference text is not an input: nothing accepts typing, and it is above the field', () => {
+    const tree = withDiff(null);
+    expect(all(tree).filter((n) => typeof n.props?.onChangeText === 'function')).toHaveLength(0);
+    const ids = all(tree).map((n) => String(n.props?.testID ?? ''));
+    expect(byTestId(tree, 't19-difference').props?.onPress).toBeUndefined();
+    expect(ids.indexOf('t19-difference')).toBeGreaterThanOrEqual(0);
+  });
+
+  it('once he has typed, the figure is his and the footer is Save', () => {
+    const tree = withDiff(4000);
+    expect(text(byTestId(tree, 't19-amount-figure'))).toBe(formatPaise(4000, { withSign: false }));
+    expect(all(tree).some((n) => n.props?.testID === 't19-amount-empty')).toBe(false);
+    expect(text(byTestId(tree, 't19-save'))).toBe(phrase('t19.save', 'en'));
+    expect(byTestId(tree, 't19-save').props.disabled).toBe(false);
+  });
+
+  it('the type is the one already chosen: named, with its effect, and not a list to re-pick', () => {
+    const tree = withDiff(null);
+    expect(typeRows(tree)).toHaveLength(0);
+    expect(text(byTestId(tree, 't19-chosen'))).toContain(phrase(adjustmentKey('counterfeit_note') as StringKey, 'en'));
+    expect(text(byTestId(tree, 't19-effect'))).toBe(phrase('adjust.effect.counterfeit_note', 'en'));
+  });
+
+  it('over says "Over by"', () => {
+    const tree = render(<Adjustment store={canonicalStore()} type="rounding_kept" differencePaise={5000} />);
+    expect(text(byTestId(tree, 't19-difference'))).toContain(phrase('j8.overBy', 'en'));
+  });
+
+  it('measures up: targets, text floor, contrast', () => {
+    for (const tree of [withDiff(null), withDiff(4000, 'focus')]) {
+      expect(undersizedTargets(tree)).toEqual([]);
+      expect(undersizedText(tree)).toEqual([]);
+      expect(failingContrast(tree)).toEqual([]);
+    }
+  });
+
+  it('through the session: pick from the reason screen, type, save, and land back on the check', () => {
+    const store = canonicalStore();
+    const s = sessionOn(store);
+    const book = store.expectedCash().value;
+    s.goTo('T11');
+    for (const d of String(subtract(book, 5000) / 100)) s.press(d as '5');
+    expect(s.confirmCount()).toBe(true);
+    expect(s.state.screen).toBe('T11'); // the result is shown on T11 itself
+    s.continueFromCount();
+    expect(s.state.screen).toBe('T12');
+    s.startCountAdjustment('counterfeit_note');
+    expect(s.state.screen).toBe('T19');
+    expect(s.state.adjustmentType).toBe('counterfeit_note');
+    expect(s.state.draftPaise).toBeNull(); // never prefilled
+    for (const d of '50') s.press(d as '5');
+    expect(s.saveAdjustment()).toBe(true);
+    expect(s.state.screen).toBe('T12');
+    // Fully explained: the difference is now zero and the day can close.
+    expect(s.closeDay()).toBe(true);
+    expect(store.state.day.state).toBe('closed');
   });
 });
 

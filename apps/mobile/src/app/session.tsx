@@ -48,9 +48,11 @@ import {
   type ReturnSettlementChoice,
   type Section,
 } from '@swafto/formula-engine';
-import type { Store } from '../store/index.ts';
+import { PARTY_KIND, type Store } from '../store/index.ts';
+import { owedTo } from '../components/SavedLine.tsx';
 import type { KeypadKey } from '../components/Keypad.tsx';
 import type { CommitOption } from '../components/EntryForm.tsx';
+import type { PeriodChoice } from '../components/bridge.ts';
 import { ROUTE_FOR_SECTION } from '../screens/entryRoutes.ts';
 import {
   accountantCsv,
@@ -66,7 +68,7 @@ import { CONSENT_PURPOSES, PRIVACY_NOTICE_VERSION, type ConsentPurpose, INDIAN_M
 import type { Mode as DisplayMode, TextSize } from '../theme/tokens.ts';
 import type { MyDataPhase } from '../screens/S13.tsx';
 import type { DeviceView, DevicesState } from '../screens/S14.tsx';
-import { OTP_DIGITS, MAX_ENTRY_PAISE } from '@swafto/values';
+import { OTP_DIGITS, INVITE_CODE_DIGITS, MAX_ENTRY_PAISE } from '@swafto/values';
 import { allows, planOf, type Plan, type PlanAnswer } from './plan.ts';
 import type { ProductsResult } from '../net/billing.ts';
 
@@ -76,6 +78,12 @@ export type ScreenId =
    * X1 - onboarding. Reached once from X0 at sign-up and never again.
    */
   | 'X1'
+  /**
+   * X4 - THE APP-LOCK OFFER (Saket, 2026-11-20). Once, straight after X1, on a
+   * phone that can ask for its own screen lock. Never on an install that had
+   * already finished setup: X1 is the only way in.
+   */
+  | 'X4'
   /**
    * T1 IS THREE SCREENS, AND ONLY ONE ROUTE.
    *
@@ -133,6 +141,18 @@ export type ScreenId =
   | 'P1'
   | 'P2'
   | 'P3'
+  /**
+   * P7 - THE SUPPLIER TILE (WP-S2, J6-01..03): pick a supplier, then say whether
+   * you Bought from them or Paid them. One id for both halves: which half draws is
+   * `supplierId` (null while picking). Not a build-map id; sits in `after`.
+   */
+  | 'P7'
+  /**
+   * T15 - A PAST DAY, read-only. Opened from Today's "Yesterday" link (NAV-03). WP-S2
+   * lays a plain read-only list of that day's entries here so the link has a real
+   * destination; WP-S4 builds the full Day detail in this same id.
+   */
+  | 'T15'
   /**
    * P6 - A CUSTOMER'S CREDIT LIMIT (R5 FR-6), from P2 and back to it, with its
    * own keypad. Not P5: the build map's P5 is "Edit party", a different screen.
@@ -210,7 +230,14 @@ export type ScreenId =
   | 'A5'
   | 'A6'
   | 'A7'
-  | 'A8';
+  | 'A8'
+  /**
+   * WP-S1 (J1-07, J1-08): the first run after the code. A9 is "Book found" - the server holds a book
+   * for this number, and he chooses to bring it onto this phone or start a new one. A10 is "Get help",
+   * reached from A9, which names a grievance officer only once H6 has published one.
+   */
+  | 'A9'
+  | 'A10';
 
 /**
  * WHAT WENT WRONG WITH A CODE, as the screen has to say it.
@@ -225,11 +252,50 @@ export type AuthProblem = 'mismatch' | 'expired' | 'locked' | 'noCode' | 'offlin
 /** The A5 problems, which are a screen of their own. */
 const A5_PROBLEMS: readonly AuthProblem[] = ['mismatch', 'expired', 'locked', 'noCode'];
 
+/**
+ * J1-07 · THE STATE OF "BOOK FOUND". Facts the server stated, and a restore's phase - never a figure the
+ * phone derived. `facts` is null when they could not be read (offline); the screen then omits the line
+ * rather than print a count nobody measured.
+ *
+ *   found        nothing started; two choices are on screen
+ *   restoring    pages are coming in; `progress` is the host's own count of rows written this run
+ *   waiting      the server said "slow down" (429); `retryAfterSeconds` is its figure, exactly
+ *   interrupted  the connection dropped; what arrived is on the phone and the same button resumes
+ *   failed       the server refused or errored; same button tries again
+ */
+export type RestorePhase = 'found' | 'restoring' | 'waiting' | 'interrupted' | 'failed';
+
+export interface BookState {
+  readonly phase: RestorePhase;
+  readonly shopName: string | null;
+  readonly facts: { readonly entries: number; readonly last: string | null } | null;
+  /** 1-based position among the kinds being pulled, and how many; null before the first page. */
+  readonly progress: { readonly kindIndex: number; readonly kindCount: number; readonly rowsRestored: number } | null;
+  readonly retryAfterSeconds: number | null;
+}
+
+const NO_BOOK: BookState = { phase: 'found', shopName: null, facts: null, progress: null, retryAfterSeconds: null };
+
 export interface AuthState {
   /** Up to ten digits as typed, without +91. Never reformatted or completed. */
   readonly phone: string;
-  /** Up to six digits as typed. */
+  /** Up to `codeDigits` digits as typed (or pasted, cleaned by `codeDigitsOf`). */
   readonly code: string;
+  /**
+   * INVITE GATE: how the last code request was answered. `sms`: a code went by
+   * SMS. `invite`: nothing was sent, and the code is the one SWAFTO gave him.
+   * From the server's reply, never guessed; `sms` until a reply says otherwise.
+   */
+  readonly codeMode: CodeMode;
+  /** How many digits the code has: OTP_DIGITS, or INVITE_CODE_DIGITS in invite mode. */
+  readonly codeDigits: number;
+  /**
+   * LIVE DEMO S3-4: WHETHER `codeMode` IS AN ANSWER OR A DEFAULT. A first run
+   * has had no reply, and A3 said "a 6-digit code" from the SMS default, then
+   * "8-digit" once the server said invite - the screen changed under him. Until
+   * a reply (or a mode kept from the last launch) says which, A3 names no count.
+   */
+  readonly codeModeKnown: boolean;
   readonly problem: AuthProblem | null;
   /** A request is in flight. The screen shows it and does not invite a second tap. */
   readonly busy: boolean;
@@ -245,7 +311,31 @@ export interface AuthState {
 
 /** Ten digits is an Indian mobile number; the +91 is the screen's, not his. */
 const PHONE_DIGITS = 10;
-const CODE_DIGITS = OTP_DIGITS;
+
+export type CodeMode = 'sms' | 'invite';
+
+/** The box count for a mode, when no reply has said otherwise. */
+export const digitsForMode = (mode: CodeMode): number => (mode === 'invite' ? INVITE_CODE_DIGITS : OTP_DIGITS);
+
+/**
+ * F-1: A CODE AS IT IS SENT - ASCII DIGITS AND NOTHING ELSE. A pasted
+ * "4821 0937", "4821-0937" or a WhatsApp line with the code in it would
+ * otherwise reach the server with its space and be refused before a single
+ * digit was compared. Devanagari, Odia and Arabic-Indic digits are the same
+ * numbers in another script, so they become 0-9; everything else is dropped.
+ * Nothing is added or guessed: the result is the digits that were there, in
+ * their order.
+ */
+const DIGIT_ZEROS = [0x30, 0x0966, 0x0b66, 0x0660, 0x06f0] as const;
+export function codeDigitsOf(raw: string): string {
+  let out = '';
+  for (const ch of raw) {
+    const cp = ch.codePointAt(0) ?? 0;
+    const zero = DIGIT_ZEROS.find((z) => cp >= z && cp <= z + 9);
+    if (zero !== undefined) out += String.fromCharCode(0x30 + (cp - zero));
+  }
+  return out;
+}
 
 /**
  * What the consent screen produces: one decision per purpose, plus the version
@@ -403,7 +493,28 @@ export interface SessionState {
    * `openSection` sets it from the tile that was tapped, so the segment always
    * agrees with the word the shopkeeper pressed.
    */
-  readonly selectedCommit: number;
+  readonly selectedCommit: number | null;
+  /**
+   * O-1 (WP-S2): THE CASH-IN-THE-BOX FIGURE IS HIDDEN UNTIL HE SHOWS IT. A shop
+   * counter is a public place; the figure is the day's most private number. Held
+   * here so Hide survives a re-render, and false on every launch: privacy that
+   * has to be remembered every morning is not privacy.
+   */
+  readonly boxShown?: boolean;
+  /** J6: the supplier chosen on P7, or null while the picker is showing. */
+  readonly supplierId?: string | null;
+  /** T15: the past day being read. */
+  readonly viewDay?: string | null;
+  /** T15 has two parents, Today and Reports: Back returns to the one it was opened from. */
+  readonly viewDayFrom?: ScreenId;
+  /** R1: the period being reported. Absent, Reports shows This week. */
+  readonly reportPeriod?: PeriodChoice;
+  /**
+   * What was owed to the party BEFORE the entry just saved, from the engine's
+   * `duesByAge`. Read before the append, because afterwards the figure has already
+   * moved and "settles X of Y" would be computed against the wrong Y.
+   */
+  readonly lastSavedOwedBefore?: Paise | null;
   /**
    * WHICH SECTION THE OPEN FORM WAS OPENED FOR, which is not the same question
    * as which screen is showing.
@@ -436,8 +547,20 @@ export interface SessionState {
    * was saved is what the book holds. Cleared when the form is left.
    */
   readonly lastSavedId?: string | null;
+  /**
+   * CANCEL THIS ENTRY: the line he tapped on an entry form, waiting on the
+   * confirm sheet. Null when no sheet is up. Cleared before the cancel is
+   * written, so a second tap on the confirm finds nothing to cancel.
+   */
+  readonly cancelAsk?: string | null;
+  /** S1's app-lock sheet (NAV-13) is up. Cleared by every screen change. */
+  readonly lockSheet?: boolean;
+  /** The entry just cancelled, by id - for "Enter it again correctly". */
+  readonly cancelledId?: string | null;
   /** The A-series: what he has typed into sign-in, and what went wrong with it. */
   readonly auth: AuthState;
+  /** J1-07: the book the server holds for this number, and where a restore of it has got to. */
+  readonly book: BookState;
   /**
    * F-22: what deleting the account actually did, shown on S8 until he taps
    * Done. Absent until a deletion has happened. Offline and failed never land
@@ -446,12 +569,18 @@ export interface SessionState {
   readonly deletion?: DeletionOutcome | null;
   /** X1: the keypad is up because question 4 (opening cash) was tapped. */
   readonly onboardingKeypad: boolean;
+  /** X1: the business-day sheet is open (J1-11). Absent means closed. */
+  readonly dayStartSheet?: boolean;
   /** T18: the return or exchange being typed. Null on every other screen. */
   readonly returnFlow: ReturnFlow | null;
   /** T16: the correction being typed, and what became of the last one. */
   readonly correction: CorrectionFlow | null;
   /** T19: the kind of adjustment chosen from the fixed list. Never pre-chosen. */
   readonly adjustmentType?: AdjustmentType | null;
+  /** T19 reached from the count's reason screen (WP-S3): it returns to T12, not T5. */
+  readonly adjustFromCount?: boolean;
+  /** T14: whether Details is open. Closed on every arrival. */
+  readonly detailsOpen?: boolean;
   /** C1: the conversation. Null everywhere else - it is not kept once he leaves. */
   readonly chat?: ChatState | null;
   /**
@@ -509,6 +638,63 @@ export interface SessionState {
   readonly myData?: MyDataPhase;
   /** M3, S14: the device list as the server last gave it, and any sign-out being asked. */
   readonly devices?: DevicesState;
+  /**
+   * RTI-7: another phone signed in to this shop in the last 72 hours and has
+   * not been dismissed here. Set by the host from `GET /v1/devices` on launch
+   * and foreground; absent or null draws nothing.
+   */
+  readonly newPhone?: NewPhone | null;
+  /**
+   * F1: S8's deletion-code step. Set once the server has sent a code to the
+   * registered number; absent or null on every other screen and before that.
+   */
+  readonly eraseCode?: EraseCodeStep | null;
+  /**
+   * F1: THIS SHOP'S ACCOUNT IS SCHEDULED FOR ERASURE, as the server's own
+   * `GET /v1/devices` reply said on launch or foreground. Every phone still
+   * signed in to the shop shows it with a Cancel, so a deletion asked for on a
+   * lost or borrowed phone is seen by the owner's other phone. Null draws nothing.
+   */
+  readonly pendingErasure?: PendingErasure | null;
+}
+
+/** F1: what the server said is pending. Both are the server's stamps, never computed here. */
+export interface PendingErasure {
+  readonly requestedAt: string;
+  readonly erasesAt: string;
+}
+
+/**
+ * F1: the deletion code as typed on S8's keypad. `problem` is the server's
+ * 403 in words: 'invalid' (wrong digits) or 'required' (no live code - it ran
+ * out or was used up), so he is told which, never shown a code.
+ */
+export interface EraseCodeStep {
+  readonly code: string;
+  readonly busy: boolean;
+  readonly problem: EraseCodeProblem | null;
+}
+export type EraseCodeProblem = 'required' | 'invalid';
+
+/**
+ * RTI-7: THE DAY A SERVER STAMP FELL ON, ON THIS PHONE'S WALL CLOCK. The
+ * server stamps in UTC; a phone in India signed in at 01:30 IST was signed in
+ * on the later date. The offset is read from the injected `now` (`localIso`
+ * carries it), so nothing here reads a clock. 'YYYY-MM-DD', or '' when the
+ * stamp is unreadable - a date that cannot be read is not drawn as a guess.
+ */
+export function localDateOf(stamp: string, nowIso: string): string {
+  const at = Date.parse(stamp);
+  if (Number.isNaN(at)) return '';
+  const m = /([+-])(\d{2}):?(\d{2})$/.exec(nowIso);
+  const offsetMs = m ? (m[1] === '-' ? -1 : 1) * (parseInt(m[2] as string, 10) * 60 + parseInt(m[3] as string, 10)) * 60_000 : 0;
+  return new Date(at + offsetMs).toISOString().slice(0, 10);
+}
+
+/** RTI-7: the one new phone Today tells him about. `createdAt` is the server's stamp. */
+export interface NewPhone {
+  readonly id: string;
+  readonly createdAt: string;
 }
 
 /**
@@ -585,6 +771,8 @@ export interface ReturnFlow {
 export interface CorrectionFlow {
   readonly originalId: string | null;
   readonly outcome: 'recorded' | 'held' | null;
+  /** NAV-20: the amount is typed and the preview is showing. Nothing is posted yet. */
+  readonly checking?: boolean;
 }
 
 const RETURN_START: ReturnFlow = {
@@ -645,6 +833,14 @@ export interface SessionOptions {
   readonly appLock?: boolean;
   /** M3: the text size as last saved (V2 3.15). */
   readonly textSize?: TextSize;
+  /** INVITE GATE: how the last code request was answered, as last saved, so A3 says it first time. */
+  readonly codeMode?: CodeMode;
+  /**
+   * X4: whether setup ends by offering the app lock. The host says yes when
+   * it has the phone's lock to ask (a device bridge); without one there is
+   * nothing the offer could turn on, so setup goes straight to Today.
+   */
+  readonly offerAppLock?: boolean;
 }
 
 export class Session {
@@ -737,7 +933,7 @@ export class Session {
       phoneDraft: '',
       pickingParty: false,
       advanceConfirm: null,
-      selectedCommit: 0,
+      selectedCommit: null,
       entrySection: null,
       newParty: null,
       onboardingKeypad: false,
@@ -748,6 +944,7 @@ export class Session {
       planOffer: null,
       planBusy: false,
       planNotice: null,
+      book: NO_BOOK,
       auth: {
         phone: options.phone ?? '',
         code: '',
@@ -757,6 +954,9 @@ export class Session {
         resends: 0,
         recovery: 'decide',
         recoveryFrom: 'A3',
+        codeMode: options.codeMode ?? 'sms',
+        codeDigits: digitsForMode(options.codeMode ?? 'sms'),
+        codeModeKnown: options.codeMode !== undefined,
       },
       appLock: options.appLock === true,
       // Cold start with the lock on: covered before anything is drawn.
@@ -787,6 +987,9 @@ export class Session {
     return this.#store;
   }
 
+  /** The business day the saved count belongs to; a count is final for that day and for no other. */
+  #countedFor: string | null = null;
+
   /**
    * HT-59: THE SALES DRAFT, PARKED WHILE HE IS ON ONE OF ITS OWN LINKS.
    * "Add items to a sale" and "Return or exchange a sale" open I1 and T18 from
@@ -804,7 +1007,9 @@ export class Session {
     if (this.#state.exitPrompt === true || (this.#state.consentWithdrawn ?? null) !== null) {
       this.#state = { ...this.#state, exitPrompt: false, consentWithdrawn: null };
     }
-    const child = screen === 'I1' || screen === 'T18';
+    // F1: a deletion code belongs to the one visit to S8 it was asked for in.
+    if ((this.#state.eraseCode ?? null) !== null) this.#state = { ...this.#state, eraseCode: null };
+    const child =screen === 'I1' || screen === 'T18';
     const parked =
       from === 'T7' && child
         ? {
@@ -822,8 +1027,17 @@ export class Session {
     // party it was being recorded against. Leaving `entryPartyId` set would
     // carry Ramesh silently onto the next form.
     this.#digits = '';
+    /*
+     * A saved count belongs to the count it was made in. Arriving at T11 from
+     * anywhere but the screens that follow it starts a fresh BLIND count; without
+     * this a second day in one session opened on the last day's result, book
+     * figure and all.
+     */
+    const staleCount =
+      screen === 'T11' && this.#state.countedPaise !== null && this.#countedFor !== this.#store.state.day.date;
     this.#state = {
       ...this.#state,
+      ...(staleCount ? { countedPaise: null } : {}),
       screen,
       draftPaise: null,
       lastRefusal: null,
@@ -832,10 +1046,12 @@ export class Session {
       phoneDraft: '',
       pickingParty: false,
       advanceConfirm: null,
-      selectedCommit: 0,
+      selectedCommit: screen === 'T8' ? 0 : null,
       entrySection: null,
       onboardingKeypad: false,
       adjustmentType: null,
+      adjustFromCount: false,
+      detailsOpen: false,
       returnFlow: null,
       correction: null,
       chat: screen === 'C1' ? (this.#state.chat ?? null) : null,
@@ -843,6 +1059,11 @@ export class Session {
       itemFlow: null,
       itemName: '',
       lastSavedId: null,
+      lastSavedOwedBefore: null,
+      supplierId: null,
+      cancelAsk: null,
+      lockSheet: false,
+      cancelledId: null,
     };
     this.#fieldDigits = { returned: '', replacement: '' };
     this.#itemDigits = { quantity: '', amount: '' };
@@ -1193,6 +1414,54 @@ export class Session {
   }
 
   /**
+   * NAV-20: "Post a correction" on one row of Day detail (T15). The entry is
+   * already chosen, so T16 opens at the amount; Back returns to the day it came from.
+   */
+  correctEntry(originalId: string): void {
+    this.goTo('T16');
+    this.#state = {
+      ...this.#state,
+      correction: { originalId, outcome: null },
+      entryFrom: { screen: 'T16', back: 'T15' },
+    };
+  }
+
+  /**
+   * NAV-20 / N32: Add shows what posting will do before anything is posted -
+   * the day it lands on (O-10) and each figure before and after. The store's
+   * preview refuses now what the post would refuse, so a refused amount never
+   * reaches a preview that reads as if it would post.
+   */
+  checkCorrection(): boolean {
+    this.#store.startNextDayIfDue();
+    const flow = this.#state.correction;
+    const amount = this.#state.draftPaise;
+    if (!flow?.originalId) {
+      this.refuse('refersToEntryId', 'choose the entry being corrected');
+      return false;
+    }
+    if (amount === null) {
+      this.refuse('amount', 'type an amount first');
+      return false;
+    }
+    try {
+      this.#store.correctionPreview(flow.originalId, amount);
+    } catch (e) {
+      this.#refuseFrom(e);
+      return false;
+    }
+    this.#state = { ...this.#state, correction: { ...flow, checking: true }, lastRefusal: null };
+    return true;
+  }
+
+  /** Back from the preview to the amount, which is kept. */
+  uncheckCorrection(): void {
+    const flow = this.#state.correction;
+    if (flow === null) return;
+    this.#state = { ...this.#state, correction: { ...flow, checking: false } };
+  }
+
+  /**
    * Post the correction. The store decides where it lands: on the open day now,
    * or - when the closed day is still the current business day - held for the
    * next one. `correction.outcome` says which, so the screen can say it plainly.
@@ -1247,7 +1516,38 @@ export class Session {
    * Collect and Pay all landed on T8 at segment 0 - a collection - so two of
    * the three recorded the wrong section, and Pay recorded the wrong direction.
    */
-  openSection(section: Section): boolean {
+  openSection(section: Section, fresh = false): boolean {
+    if (!this.#entryAllowed()) return false;
+    const route = ROUTE_FOR_SECTION[section];
+    const origin = this.#state.screen;
+    this.goTo(route.screen);
+    /*
+     * O-3 (WP-S2): NO PAYMENT MODE IS PRESELECTED. A tile says WHAT he is recording,
+     * never HOW it was paid, and a default of Cash is a figure nobody typed: UPI and
+     * udhar sales were being filed as cash on forty taps a day. `fresh` is a tile tap;
+     * a row on the day-close list or a party page names its section and mode itself.
+     * T8's segments are kinds (collect, pay, credit), not payment modes, so a tile
+     * that lands there still lands on the kind it names.
+     */
+    const unchosen = fresh && route.screen !== 'T8';
+    /*
+     * HT-01 (device test 2026-11-29): BACK GOES WHERE HE CAME FROM. The static parent
+     * of Money you took is the day-close list, so a Today tile sent him there. A
+     * form opened from Today or from the day-close list records that page, the
+     * way a party page does (HT-44).
+     */
+    const cameFrom = origin === 'T1' || origin === 'T5' ? origin : null;
+    this.#state = {
+      ...this.#state,
+      selectedCommit: unchosen ? null : route.commit,
+      entrySection: section,
+      ...(cameFrom === null ? {} : { entryFrom: { screen: route.screen, back: cameFrom } }),
+    };
+    return true;
+  }
+
+  /** The guards every way into an entry form shares (HT-52, C-17, QA-06). */
+  #entryAllowed(): boolean {
     /*
      * HT-52: A FROZEN DAY HAS NO FORM (D7), whichever page asked for one. A party
      * page offered a working keypad on a closed day, and Add then said only
@@ -1274,9 +1574,6 @@ export class Session {
       return false;
     }
     if (this.#clockBehind()) return false;
-    const route = ROUTE_FOR_SECTION[section];
-    this.goTo(route.screen);
-    this.#state = { ...this.#state, selectedCommit: route.commit, entrySection: section };
     return true;
   }
 
@@ -1301,7 +1598,26 @@ export class Session {
    * clearing it would punish him for correcting the mode before saving.
    */
   selectCommit(index: number): void {
-    this.#state = { ...this.#state, selectedCommit: index, advanceConfirm: null };
+    /*
+     * LIVE DEMO S2-1: THE PERSON GOES WHEN HE IS THE WRONG KIND FOR THE NEW
+     * SEGMENT. A customer chosen for an udhar sale stayed in the slot when the
+     * segment moved to "Pay supplier", so the form showed a customer as the
+     * supplier with "you owe ₹700" - a debt in the wrong direction. Between two
+     * segments that name the same kind (credit sale and collect) he stays.
+     */
+    const open = this.#state.entrySection;
+    const route = open !== null && open in ROUTE_FOR_SECTION ? ROUTE_FOR_SECTION[open as Section] : undefined;
+    const section = route?.commits[index]?.section;
+    const want = section === undefined ? undefined : PARTY_KIND[section];
+    const who = this.#state.entryPartyId;
+    const kind = who === null ? undefined : this.#store.state.parties.find((p) => p.id === who)?.kind;
+    const wrongKind = who !== null && want !== undefined && kind !== want;
+    this.#state = {
+      ...this.#state,
+      selectedCommit: index,
+      advanceConfirm: null,
+      ...(wrongKind ? { entryPartyId: null } : {}),
+    };
   }
 
   setLanguage(language: Language): void {
@@ -1319,6 +1635,11 @@ export class Session {
    */
   todayIso(): string {
     return this.#options.now().slice(0, 10);
+  }
+
+  /** RTI-7: a server stamp as a date on this phone's clock (`localDateOf`). */
+  localDate(stamp: string): string {
+    return localDateOf(stamp, this.#options.now());
   }
 
   /** M3: Normal, Large or Extra large - words and figures, never the chrome (V2 3.15). */
@@ -1354,6 +1675,13 @@ export class Session {
           ? { status: 'error', list: [], confirm: null, done: was?.done ?? false }
           : { status: 'ready', list, confirm: null, done: was?.done ?? false },
     };
+  }
+
+  /** RTI-7: the new-phone notice, as the host last derived it. Null clears it. */
+  newPhoneSeen(newPhone: NewPhone | null): void {
+    const was = this.#state.newPhone ?? null;
+    if (was?.id === newPhone?.id && was?.createdAt === newPhone?.createdAt) return;
+    this.#state = { ...this.#state, newPhone };
   }
 
   /** "Sign out that phone?" - only for a phone that is not this one and not already out. */
@@ -1495,7 +1823,14 @@ export class Session {
      * Confirmed, it is saved as typed; the balance then goes below zero and the
      * screens call that an advance. Nothing here guesses a figure.
      */
-    if (!advanceConfirmed && (option.section === 'udhar_collection' || option.section === 'party_payment')) {
+    /*
+     * WP-S2 (J6-06): A SUPPLIER PAYMENT IS NO LONGER HELD FOR "RECORD IT AS ADVANCE".
+     * Its saved line already says exactly how much of it settles what was owed and
+     * how much is an advance (`savedLine` supplierPay), after the fact and in the
+     * words he reads. A prompt before saving asked the same question twice. A
+     * customer collection above the balance is still asked.
+     */
+    if (!advanceConfirmed && option.section === 'udhar_collection') {
       const who = this.#state.entryPartyId ?? this.#options.selectedPartyId?.();
       if (who) {
         const owed = this.#store.partyBalance(who);
@@ -1516,6 +1851,9 @@ export class Session {
        * can inject a party without driving the picker.
        */
       const partyId = this.#state.entryPartyId ?? this.#options.selectedPartyId?.();
+      // Before the append: afterwards the dues already include this payment.
+      const owedBefore =
+        partyId === undefined ? 0 : owedTo(this.#store.basicReports().supplierDues, partyId);
       const entry = parse({
         id: this.#options.newId(),
         dayId: this.#store.state.day.date,
@@ -1526,7 +1864,7 @@ export class Session {
       });
       this.#store.append(entry);
       this.#digits = '';
-      this.#state = { ...this.#state, draftPaise: null, lastRefusal: null, advanceConfirm: null, lastSavedId: entry.id };
+      this.#state = { ...this.#state, draftPaise: null, lastRefusal: null, advanceConfirm: null, lastSavedId: entry.id, lastSavedOwedBefore: owedBefore, cancelledId: null };
       return entry;
     } catch (e) {
       // DV-7: the wrong kind of person - drop them so the slot asks again.
@@ -1548,6 +1886,73 @@ export class Session {
     }
   }
 
+  /** S1's app-lock row: the sheet that says what the lock does, before anything changes. */
+  openLockSheet(): void {
+    this.#state = { ...this.#state, lockSheet: true };
+  }
+
+  /** The sheet's Close, the scrim, or Back: nothing is changed. */
+  closeLockSheet(): void {
+    this.#state = { ...this.#state, lockSheet: false };
+  }
+
+  /* ---- Cancel this entry (docs/design/CANCEL-ENTRY-GATE.md §4) ------- */
+
+  /** He tapped a line on an entry form: the confirm sheet, naming that entry. */
+  askCancel(entryId: string): void {
+    this.#state = { ...this.#state, cancelAsk: entryId, lastRefusal: null };
+  }
+
+  /** "Keep it", the scrim or Back: nothing is written. */
+  dismissCancel(): void {
+    this.#state = { ...this.#state, cancelAsk: null };
+  }
+
+  /**
+   * "Cancel this entry" on the sheet. The ask is cleared FIRST, so a double tap
+   * reaches here once with an id and once with nothing - one cancel row, never
+   * two. A refusal is said in words (App's REFUSAL_HINT), never as its code.
+   */
+  confirmCancel(): Entry | null {
+    const targetId = this.#state.cancelAsk ?? null;
+    if (targetId === null) return null;
+    this.#state = { ...this.#state, cancelAsk: null };
+    try {
+      const cancel = this.#store.cancel({ targetId, id: this.#options.newId(), createdAt: this.#options.now() });
+      this.#state = { ...this.#state, cancelledId: targetId, lastSavedId: null, lastRefusal: null, advanceConfirm: null };
+      return cancel;
+    } catch (e) {
+      this.#refuseFrom(e);
+      return null;
+    }
+  }
+
+  /**
+   * "Enter it again correctly": the same form, its segment set to the cancelled
+   * entry's section and mode - and NOTHING else. No amount and no person: a
+   * figure the app filled in is a figure nobody typed.
+   */
+  enterAgain(): void {
+    const id = this.#state.cancelledId ?? null;
+    const target = id === null ? undefined : this.#store.findEntry(id);
+    if (target === undefined) return;
+    const open = this.#state.entrySection;
+    const route = open !== null && open in ROUTE_FOR_SECTION ? ROUTE_FOR_SECTION[open as Section] : undefined;
+    const exact = route?.commits.findIndex((c) => c.section === target.section && c.mode === target.mode) ?? -1;
+    const near = route?.commits.findIndex((c) => c.section === target.section) ?? -1;
+    const index = exact >= 0 ? exact : near;
+    this.#digits = '';
+    this.#state = {
+      ...this.#state,
+      ...(index >= 0 ? { selectedCommit: index } : {}),
+      draftPaise: null,
+      entryPartyId: null,
+      cancelledId: null,
+      advanceConfirm: null,
+      lastRefusal: null,
+    };
+  }
+
   /** QA-03: he said yes to "record it as advance" - save what is on the form, as typed. */
   confirmAdvance(option: CommitOption): Entry | null {
     return this.commit(option, true);
@@ -1558,8 +1963,18 @@ export class Session {
     this.#state = { ...this.#state, advanceConfirm: null };
   }
 
-  /** T11: take what was typed as the counted cash, and go on to the check. */
+  /**
+   * T11: save what was typed as the counted cash.
+   *
+   * THE FIRST COUNT OF A BUSINESS DAY IS THE ONE THE CLOSE USES (WP-S3). A second
+   * save is refused: with the book on screen a recount is a way to type the
+   * figure that makes the gap vanish. The screen has no keypad once saved; this is
+   * the same rule at the layer below it.
+   */
   confirmCount(): boolean {
+    if (this.#state.countedPaise !== null && this.#countedFor === this.#store.state.day.date) {
+      return false;
+    }
     const counted = this.#state.draftPaise;
     try {
       captureCountedCash(counted ?? 0);
@@ -1574,37 +1989,28 @@ export class Session {
       return false;
     }
     this.#digits = '';
+    this.#countedFor = this.#store.state.day.date;
     this.#state = {
       ...this.#state,
       countedPaise: counted ?? 0,
       draftPaise: null,
       // HT-49: a new count is a new difference; the reason given for the last one goes with it.
       reason: null,
-      /*
-       * THE BALANCED DAY GETS ITS OWN SCREEN, AND IT DID NOT USED TO.
-       *
-       * What stood here said: "Straight to the difference screen whether or not
-       * there IS one. T12 shows a zero difference as readily as a gap, and
-       * routing only on a mismatch would make the screen he sees depend on the
-       * answer - which is how a shopkeeper learns that seeing T12 means he is in
-       * trouble."
-       *
-       * That was written while T13 did not exist - it had been cut from the
-       * committed set to keep the count at ten. SPEC-DIGEST §8 S03 restores it
-       * and is unambiguous: the balanced state is "the highest-leverage screen
-       * in the product and the only genuinely good moment the day contains",
-       * and it is "NOT the difference screen with a block removed". Two screens
-       * was the design; one screen was the omission.
-       *
-       * The old worry is answered by what the two screens now SAY rather than by
-       * sending both cases to one of them. T12's copy is a question - "250 less
-       * than expected, what happened?" - never a verdict, so arriving there is
-       * not being told off.
-       */
-      screen: (counted ?? 0) === this.#store.expectedCash().value ? 'T13' : 'T12',
       lastRefusal: null,
     };
     return true;
+  }
+
+  /**
+   * T11, after the save: on to the balanced screen (T13), or to the reason screen
+   * (T12) if there is a gap. T11 itself stays put on save (WP-S3): it now shows the
+   * book beside the locked count. The balanced day keeps its own screen -
+   * SPEC-DIGEST §8 S03 - and T12's copy is a question, never a verdict.
+   */
+  continueFromCount(): void {
+    const counted = this.#state.countedPaise;
+    if (counted === null) return;
+    this.goTo(counted === this.#store.expectedCash().value ? 'T13' : 'T12');
   }
 
   /**
@@ -1779,6 +2185,8 @@ export class Session {
     P2: 'P1',
     P3: 'P1',
     P6: 'P2',
+    P7: 'T1',
+    T15: 'T1',
     R1: 'T1',
     M1: 'R1',
     S1: 'T1',
@@ -1804,10 +2212,11 @@ export class Session {
      * hub it was opened from. A1, A2 and A6 have no parent: back from those
      * leaves the app, which is right for a screen that precedes an account.
      */
-    A3: 'A2',
+    A3: 'A1',
     A4: 'A3',
     A5: 'A4',
     A8: 'S1',
+    A10: 'A9',
   };
 
   /* ---- PR-7 · the plan. The host does the asking; this only holds it. ---- */
@@ -1844,7 +2253,7 @@ export class Session {
      * from Today or Settings, so Back returns to Today.
      */
     if (this.#state.screen === 'X0') {
-      this.goTo(this.#state.consentMode === 'signup' ? 'A2' : 'T1');
+      this.goTo(this.#state.consentMode === 'signup' ? 'A1' : 'T1');
       return true;
     }
     // C1 has two parents too: the tab it was opened from.
@@ -1852,9 +2261,29 @@ export class Session {
       this.goTo(this.#state.chat?.from ?? 'T1');
       return true;
     }
+    // The app-lock sheet: Back closes the sheet, never the screen under it.
+    if (this.#state.lockSheet === true) {
+      this.closeLockSheet();
+      return true;
+    }
+    // Cancel this entry: Back on the confirm is "Keep it", never a step past the form.
+    if ((this.#state.cancelAsk ?? null) !== null) {
+      this.dismissCancel();
+      return true;
+    }
+    // X4: setup is done behind it, so Back is "Not now" - never back into X1, never out of the app.
+    if (this.#state.screen === 'X4') {
+      this.finishLockOffer();
+      return true;
+    }
     // HT-26: A7 has two parents, and Back returns to the one it came from.
     if (this.#state.screen === 'A7') {
       this.goTo(this.#state.auth.recoveryFrom);
+      return true;
+    }
+    // NAV-20: Back on the correction preview returns to the amount, never past it.
+    if (this.#state.screen === 'T16' && this.#state.correction?.checking === true) {
+      this.uncheckCorrection();
       return true;
     }
     // HT-44: a form opened from a party page goes back to that page.
@@ -1879,7 +2308,12 @@ export class Session {
       this.cancelSignOut();
       return true;
     }
-    const parent = Session.#PARENT[this.#state.screen];
+    const parent =
+      this.#state.screen === 'T19' && this.#state.adjustFromCount === true
+        ? 'T12'
+        : this.#state.screen === 'T15'
+          ? (this.#state.viewDayFrom ?? 'T1')
+          : Session.#PARENT[this.#state.screen];
     if (parent === undefined) return false;
     this.goTo(parent);
     return true;
@@ -1935,19 +2369,32 @@ export class Session {
      * writes case above already lands in, so it is a state the app handles
      * rather than a new one. F-16: before this, T2 and T6 were unreachable.
      */
+    // X4: setup ends on the app-lock offer where the phone can be asked; Today otherwise.
+    const next: ScreenId = this.#options.offerAppLock === true && this.#state.appLock !== true ? 'X4' : 'T1';
     if (this.#state.draftPaise === null) {
       this.#digits = '';
       this.#state = {
         ...this.#state,
-        screen: 'T1',
+        screen: next,
         onboardingKeypad: false,
         lastRefusal: null,
       };
       return true;
     }
     const saved = this.confirmOpeningCash();
-    if (saved) this.#state = { ...this.#state, onboardingKeypad: false };
+    if (saved) this.#state = { ...this.#state, onboardingKeypad: false, screen: next };
     return saved;
+  }
+
+  /**
+   * X4 "Not now", "Continue", or the lock just turned on: on to Today. A note
+   * about a missing screen lock belongs to the offer and does not follow him.
+   * The lock stays where it is - off unless he turned it on - and S1 keeps
+   * the switch for later.
+   */
+  finishLockOffer(): void {
+    this.#state = { ...this.#state, lockNote: null };
+    this.goTo('T1');
   }
 
   /**
@@ -1957,6 +2404,11 @@ export class Session {
    */
   setOnboardingKeypad(open: boolean): void {
     this.#state = { ...this.#state, onboardingKeypad: open };
+  }
+
+  /** X1 (J1-11): open or close the business-day sheet. Closing it changes nothing; choosing goes through `setDayStart`. */
+  setDayStartSheet(open: boolean): void {
+    this.#state = { ...this.#state, dayStartSheet: open };
   }
 
   /**
@@ -2058,6 +2510,8 @@ export class Session {
       newParty: null,
       pickingParty: false,
       entryPartyId: party.id,
+      // On P7 the new supplier is the one chosen, so the choice screen follows.
+      ...(this.#state.screen === 'P7' ? { supplierId: party.id } : {}),
       lastRefusal: null,
     };
     this.#settle();
@@ -2253,6 +2707,101 @@ export class Session {
     return true;
   }
 
+  /** O-1: show or hide the cash-in-the-box figure on Today. */
+  toggleBox(): void {
+    this.#state = { ...this.#state, boxShown: !(this.#state.boxShown ?? false) };
+  }
+
+  /**
+   * AFTER A SAVE, "ADD ANOTHER" (round 7b): the same form, empty - no amount, no mode.
+   * The supplier stays when the form is a Bought or Paid, because a run of bills from
+   * one wholesaler is the common case and renaming him each time is the tap the round
+   * was about; every other form drops the person, as `goTo` does.
+   */
+  addAnother(): void {
+    const open = this.#state.entrySection;
+    const keep = open === 'purchase' || open === 'party_payment';
+    const route = open !== null && open in ROUTE_FOR_SECTION ? ROUTE_FOR_SECTION[open as Section] : undefined;
+    this.#digits = '';
+    this.#state = {
+      ...this.#state,
+      draftPaise: null,
+      lastSavedId: null,
+      lastSavedOwedBefore: null,
+      selectedCommit: route?.screen === 'T8' ? (this.#state.selectedCommit ?? 0) : null,
+      ...(keep ? {} : { entryPartyId: null }),
+      advanceConfirm: null,
+      lastRefusal: null,
+      cancelledId: null,
+    };
+  }
+
+  /** AFTER A SAVE, "DONE": back to Today. */
+  done(): void {
+    this.goTo('T1');
+  }
+
+  /**
+   * J6-01: THE SUPPLIER TILE. Opens P7 on the picker. The same guards as any entry
+   * (a closed day has no form), because both of its exits are entry forms.
+   */
+  openSupplier(): boolean {
+    if (!this.#entryAllowed()) return false;
+    this.goTo('P7');
+    return true;
+  }
+
+  /** J6-02: a supplier is chosen on P7. Refuses an id that is not a supplier. */
+  chooseSupplier(partyId: string): boolean {
+    const party = this.#store.state.parties.find((p) => p.id === partyId);
+    if (party === undefined || party.kind !== 'supplier') return false;
+    this.#state = { ...this.#state, supplierId: partyId, pickingParty: false, newParty: null, lastRefusal: null };
+    this.#settle();
+    return true;
+  }
+
+  /** P7's "Choose another supplier": back to the picker. */
+  clearSupplier(): void {
+    this.#state = { ...this.#state, supplierId: null };
+  }
+
+  /** J6-03: Bought - a purchase form with the supplier already named and no mode chosen. */
+  supplierBought(): boolean {
+    const id = this.#state.supplierId ?? null;
+    if (id === null || !this.openSection('purchase', true)) return false;
+    this.#state = { ...this.#state, entryPartyId: id };
+    return true;
+  }
+
+  /** J6-05: Paid - a supplier payment with the supplier already named. */
+  supplierPaid(): boolean {
+    const id = this.#state.supplierId ?? null;
+    if (id === null) return false;
+    this.openSectionFor('party_payment', id);
+    return this.#state.screen === 'T8';
+  }
+
+  /**
+   * NAV-03/04: open a closed day, read-only - an earlier day this phone holds,
+   * or today once it is closed (Reports lists it). Back returns to the screen
+   * it was opened from.
+   */
+  openDay(date: string): boolean {
+    const day = this.#store.state.day;
+    const known =
+      (this.#store.state.pastDays ?? []).some((d) => d.date === date) || (day.date === date && day.state === 'closed');
+    if (!known) return false;
+    const from = this.#state.screen;
+    this.goTo('T15');
+    this.#state = { ...this.#state, viewDay: date, viewDayFrom: from };
+    return true;
+  }
+
+  /** R1: choose the period being reported. */
+  setReportPeriod(period: PeriodChoice): void {
+    this.#state = { ...this.#state, reportPeriod: period };
+  }
+
   openParty(partyId: string): void {
     const party = this.#store.state.parties.find((p) => p.id === partyId);
     if (party === undefined) return; // a page about nobody is not a page
@@ -2330,8 +2879,19 @@ export class Session {
       };
       return false;
     }
-    this.goTo('T5');
+    this.goTo(this.#state.adjustFromCount === true ? 'T12' : 'T5');
     return true;
+  }
+
+  /** T12: a typed adjustment chosen from the reason list; its amount is typed on T19. */
+  startCountAdjustment(type: AdjustmentType): void {
+    this.goTo('T19');
+    this.#state = { ...this.#state, adjustmentType: type, adjustFromCount: true };
+  }
+
+  /** T14: open or close Details. */
+  toggleDetails(): void {
+    this.#state = { ...this.#state, detailsOpen: this.#state.detailsOpen !== true };
   }
 
   /** T5: he says a section is empty, which is not the same as not reaching it. */
@@ -2405,10 +2965,25 @@ export class Session {
    */
   pressCode(key: KeypadKey): boolean {
     const c = this.#state.auth.code;
-    const code =
-      key === 'clear' ? '' : key === 'back' ? c.slice(0, -1) : c.length < CODE_DIGITS ? c + key : c;
+    const max = this.#state.auth.codeDigits;
+    const digit = key === 'clear' || key === 'back' ? '' : codeDigitsOf(key);
+    const code = key === 'clear' ? '' : key === 'back' ? c.slice(0, -1) : c.length < max ? c + digit : c;
     this.#auth({ code, problem: null });
-    return code.length === CODE_DIGITS && c.length !== CODE_DIGITS;
+    return code.length === max && c.length !== max;
+  }
+
+  /**
+   * F-1: A PASTED CODE. Cleaned by `codeDigitsOf` and cut at the box count, so
+   * "4821 0937" fills all eight boxes first time. Returns true when it filled
+   * them - the caller then verifies, exactly as for the last keypad digit. A
+   * paste with no digits in it changes nothing.
+   */
+  enterCode(raw: string): boolean {
+    const max = this.#state.auth.codeDigits;
+    const code = codeDigitsOf(raw).slice(0, max);
+    if (code === '') return false;
+    this.#auth({ code, problem: null });
+    return code.length === max;
   }
 
   /** A request left. The previous problem is no longer the news. */
@@ -2416,8 +2991,12 @@ export class Session {
     this.#auth({ busy: true, problem: null, retryAfterSeconds: null });
   }
 
-  /** A code went out. Straight to A4 with an empty code, counting a resend. */
-  codeSent(resend: boolean): void {
+  /**
+   * A code went out - or, in invite mode, the server said none would. Straight
+   * to A4 with an empty code, counting a resend, with the box count and the
+   * words the reply asked for.
+   */
+  codeSent(resend: boolean, reply?: { readonly mode: CodeMode; readonly digits: number }): void {
     this.#auth(
       {
         busy: false,
@@ -2425,9 +3004,19 @@ export class Session {
         problem: null,
         retryAfterSeconds: null,
         resends: this.#state.auth.resends + (resend ? 1 : 0),
+        ...(reply === undefined ? {} : { codeMode: reply.mode, codeDigits: reply.digits, codeModeKnown: true }),
       },
       'A4',
     );
+  }
+
+  /**
+   * LIVE DEMO S3-4: A5 "Try again" - back to an empty code entry for the same
+   * number. Nothing is sent and nothing is said about why the last code failed:
+   * the server's answer is the same for every wrong code, and so is this.
+   */
+  retryCode(): void {
+    this.#auth({ code: '', problem: null, busy: false, retryAfterSeconds: null }, 'A4');
   }
 
   /**
@@ -2451,6 +3040,56 @@ export class Session {
   signedIn(next: 'T1' | 'X1'): void {
     this.#auth({ code: '', problem: null, busy: false, retryAfterSeconds: null, resends: 0 });
     this.goTo(next);
+  }
+
+  /**
+   * J1-07: the code was right and the server holds a book for this number. Goes to A9 instead of setup.
+   * Everything is the server's statement; nothing here is computed.
+   */
+  bookFound(shopName: string | null, facts: BookState['facts']): void {
+    this.#auth({ code: '', problem: null, busy: false, retryAfterSeconds: null, resends: 0 });
+    this.#state = { ...this.#state, book: { ...NO_BOOK, shopName, facts } };
+    this.goTo('A9');
+  }
+
+  /** A9 at launch: a restore was cut short on an earlier run. No server facts yet; the same button resumes. */
+  resumeOffered(shopName: string | null): void {
+    this.#state = { ...this.#state, book: { ...NO_BOOK, phase: 'interrupted', shopName } };
+  }
+
+  /** A9: a restore (or its resumption) has begun. */
+  restoreStarted(): void {
+    this.#state = { ...this.#state, book: { ...this.#state.book, phase: 'restoring', retryAfterSeconds: null } };
+  }
+
+  /** A9: one page landed. `rowsRestored` is the restore's own count of rows written this run. */
+  restoreProgress(p: { kindIndex: number; kindCount: number; rowsRestored: number }): void {
+    this.#state = {
+      ...this.#state,
+      book: {
+        ...this.#state.book,
+        phase: 'restoring',
+        retryAfterSeconds: null,
+        progress: { kindIndex: p.kindIndex, kindCount: p.kindCount, rowsRestored: p.rowsRestored },
+      },
+    };
+  }
+
+  /** A9: the restore stopped, and why. `waiting` carries the server's own seconds; the others carry none. */
+  restoreStopped(phase: 'waiting' | 'interrupted' | 'failed', retryAfterSeconds: number | null = null): void {
+    this.#state = { ...this.#state, book: { ...this.#state.book, phase, retryAfterSeconds } };
+  }
+
+  /** A9: the book is on the phone. On to Today - setup is not asked again, the name came with the book. */
+  restoreDone(): void {
+    this.#state = { ...this.#state, book: NO_BOOK };
+    this.goTo('T1');
+  }
+
+  /** A9: "Start a new book" - the server's book is left where it is, and setup begins. */
+  startNewBook(): void {
+    this.#state = { ...this.#state, book: NO_BOOK };
+    this.goTo('X1');
   }
 
   /** HT-13: the number signed into another shop; the host undid it. Back to A3, told why. */
@@ -2483,7 +3122,54 @@ export class Session {
    */
   accountDeleted(outcome: DeletionOutcome): void {
     this.#auth({ phone: '', code: '', problem: null, busy: false });
-    this.#state = { ...this.#state, deletion: outcome, shopName: '', lastRefusal: null };
+    this.#state = {
+      ...this.#state,
+      deletion: outcome,
+      shopName: '',
+      lastRefusal: null,
+      eraseCode: null,
+      pendingErasure: null,
+    };
+  }
+
+  /** F1: the server sent a deletion code to the registered number. S8 asks for it. */
+  eraseCodeSent(): void {
+    this.#state = { ...this.#state, eraseCode: { code: '', busy: false, problem: null } };
+  }
+
+  /**
+   * F1: one key into S8's deletion code. Digits only, at most the SMS code's
+   * length. It never sends: "Delete everything" is pressed for that, because
+   * the last digit of a code is not consent to the one irreversible thing.
+   */
+  pressEraseCode(key: KeypadKey): void {
+    const step = this.#state.eraseCode;
+    if (!step || step.busy) return;
+    const c = step.code;
+    const max = digitsForMode('sms');
+    const digit = key === 'clear' || key === 'back' ? '' : codeDigitsOf(key);
+    const code = key === 'clear' ? '' : key === 'back' ? c.slice(0, -1) : (c + digit).slice(0, max);
+    this.#state = { ...this.#state, eraseCode: { code, busy: false, problem: null } };
+  }
+
+  /** F1: the code is on its way to the server, or came back without a verdict on it. */
+  eraseCodeBusy(busy: boolean): void {
+    const step = this.#state.eraseCode;
+    if (!step) return;
+    this.#state = { ...this.#state, eraseCode: { ...step, busy } };
+  }
+
+  /** F1: the server refused the code (403). The boxes empty; the reason is said. */
+  eraseCodeRefused(problem: EraseCodeProblem): void {
+    if (!this.#state.eraseCode) return;
+    this.#state = { ...this.#state, eraseCode: { code: '', busy: false, problem } };
+  }
+
+  /** F1: what the server says is pending for this shop. Null: nothing is. */
+  erasurePending(pending: PendingErasure | null): void {
+    const was = this.#state.pendingErasure ?? null;
+    if (was?.erasesAt === pending?.erasesAt && was?.requestedAt === pending?.requestedAt) return;
+    this.#state = { ...this.#state, pendingErasure: pending };
   }
 
   /** Done on the outcome: the phone is a first run now, so it starts at the splash. */

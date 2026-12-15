@@ -96,9 +96,22 @@ describe('S10 renders all four states', () => {
     expect(has(tree, 's10-empty')).toBe(false);
     expect(text(byTestId(tree, 's10-status'))).toBe(phrase('s10.status.free', 'en'));
     expect(has(tree, 's10-preview')).toBe(false);
-    expect(buyButtons(tree)).toHaveLength(2);
-    for (const b of buyButtons(tree)) expect(b.props.disabled).toBe(true);
-    expect(text(byTestId(tree, 's10-not-open'))).toBe(phrase('s10.notOpen', 'en'));
+    expect(buyButtons(tree)).toHaveLength(0);
+    expect(text(byTestId(tree, 's10-judgement'))).toBe(phrase('s5.preview.judgement', 'en'));
+  });
+
+  it('NAV-16: read-only by default - both prices, no buy button, and the sentence in every language', () => {
+    for (const language of LANGUAGES) {
+      const tree = render(
+        <YourPlan store={canonicalStore()} language={language} answer={planAnswer({}, true)} offer={READY_OFFER} />,
+      );
+      expect(buyButtons(tree)).toHaveLength(0);
+      expect(has(tree, 's10-price-monthly-amount')).toBe(true);
+      expect(has(tree, 's10-price-yearly-amount')).toBe(true);
+      expect(text(byTestId(tree, 's10-judgement'))).toBe(phrase('s5.preview.judgement', language));
+      // The sentence names what is on the card (the price), never "scores" it does not show.
+      expect(phrase('s5.preview.judgement', 'en')).not.toMatch(/score/i);
+    }
   });
 
   it('loaded: status, the free list, the Premium list and both prices', () => {
@@ -129,7 +142,7 @@ describe('S10 never pretends to sell', () => {
     it(name + ': no buy button is enabled, and the reason is in words', () => {
       for (const language of LANGUAGES) {
         const tree = render(
-          <YourPlan store={canonicalStore()} language={language} answer={answer} offer={offer} />,
+          <YourPlan store={canonicalStore()} language={language} answer={answer} offer={offer} purchaseOpen />,
         );
         const buttons = buyButtons(tree);
         expect(buttons).toHaveLength(2);
@@ -149,6 +162,7 @@ describe('S10 never pretends to sell', () => {
         store={canonicalStore()}
         answer={planAnswer({}, true)}
         offer={READY_OFFER}
+        purchaseOpen
         onBuy={(b) => bought.push(b)}
       />,
     );
@@ -231,6 +245,7 @@ describe('S10 shows the whole price, with equal weight', () => {
           display={display}
           answer={planAnswer({}, true)}
           offer={READY_OFFER}
+          purchaseOpen
         />,
       );
       const m = byTestId(tree, 's10-buy-monthly');
@@ -414,11 +429,12 @@ describe('S10 mutates the store and is wired through the real session', () => {
     s.setPlanAnswer(planAnswer({}, true));
     s.setPlanOffer(READY_OFFER);
     byTestId(draw(), 's10-preview').props.onPress();
-    byTestId(draw(), 's10-buy-yearly').props.onPress();
-    expect(calls).toEqual(['preview', 'buy:yearly']);
+    // Buying is not open: the host's Plan screen draws no buy button at all.
+    expect(buyButtons(draw())).toHaveLength(0);
+    expect(calls).toEqual(['preview']);
 
     s.planWorking(true);
-    expect(byTestId(draw(), 's10-buy-monthly').props.disabled).toBe(true);
+    expect(byTestId(draw(), 's10-preview').props.disabled).toBe(true);
     s.planSaid('pending');
     expect(text(byTestId(draw(), 's10-notice-pending'))).toBe(
       'Google Play is still processing the payment. Premium starts when it is done.',
@@ -473,7 +489,7 @@ describe('S10 says each notice once, in words', () => {
 describe('S10 in every language, including the adversarial worst case', () => {
   for (const language of LANGUAGES) {
     it(language + ': the title, status and buttons are in that language', () => {
-      const tree = render(<YourPlan store={canonicalStore()} language={language} answer={planAnswer()} />);
+      const tree = render(<YourPlan store={canonicalStore()} language={language} answer={planAnswer()} purchaseOpen />);
       expect(text(byTestId(tree, 's10-title'))).toBe(phrase('s10.title', language));
       expect(text(byTestId(tree, 's10-buy-monthly'))).toBe(phrase('s10.buy.monthly', language));
       expect(text(byTestId(tree, 's10-preview'))).toBe(phrase('s10.preview', language));
@@ -500,7 +516,7 @@ describe('S10 in every language, including the adversarial worst case', () => {
     );
     expect(byTestId(premium, 's10-cancel')).toBeTruthy();
     const free = render(
-      <YourPlan store={adversarialStore()} language="longest" display="focus" answer={planAnswer()} />,
+      <YourPlan store={adversarialStore()} language="longest" display="focus" answer={planAnswer()} purchaseOpen />,
     );
     expect(buyButtons(free)).toHaveLength(2);
     expect(byTestId(free, 's10-preview')).toBeTruthy();
@@ -523,8 +539,10 @@ describe('S10 accessibility, and it is not an entry screen', () => {
         offer={READY_OFFER}
         display="focus"
         language="or"
+        purchaseOpen
       />,
     ),
+    render(<YourPlan store={canonicalStore()} answer={planAnswer()} display="focus" language="or" />),
     render(<YourPlan store={canonicalStore()} plan="premium" answer={PREMIUM_RENEWING} notice="purchased" />),
     render(<YourPlan store={canonicalStore()} status="error" />),
     render(<YourPlan store={canonicalStore()} status="loading" />),
@@ -560,7 +578,7 @@ describe('S10 accessibility, and it is not an entry screen', () => {
   });
 
   it('every button announces the words on its face', () => {
-    const tree = render(<YourPlan store={canonicalStore()} answer={planAnswer()} />);
+    const tree = render(<YourPlan store={canonicalStore()} answer={planAnswer()} purchaseOpen />);
     for (const id of ['s10-buy-monthly', 's10-buy-yearly', 's10-preview']) {
       const b = byTestId(tree, id);
       expect(b.props.accessibilityRole).toBe('button');

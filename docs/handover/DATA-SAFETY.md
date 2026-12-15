@@ -17,10 +17,10 @@ notice the app shows before an account is created.
 
 | Question | Answer | Why |
 |---|---|---|
-| Does your app collect or share any of the required user data types? | **Yes** | 8 items, listed below |
+| Does your app collect or share any of the required user data types? | **Yes** | 6 Play data types (from 8 notice items), plus 1 not yet in the notice |
 | Is all of the user data collected by your app encrypted in transit? | **Yes** | TLS 1.3 only; cleartext is refused |
-| Do you provide a way for users to request that their data be deleted? | **Yes** | In the app, and at `swafto.com/delete-account` with the app uninstalled |
-| Is any data shared with third parties? | **No** | No analytics SDK, no advertising SDK, no third party receives personal data |
+| Do you provide a way for users to request that their data be deleted? | **Yes** | In the app, and at `https://api.rohinova.com/delete-account/` with the app uninstalled |
+| Is any data shared with third parties? | **No** | No analytics SDK, no advertising SDK, no third party receives personal data for its own purposes. Processors are covered below (JUDGEMENT, confirm in the Console) |
 | Is any data processed ephemerally? | **No** | What is collected is stored, and the retention column says for how long |
 | Is data collection required to use the app? | **Partly** | Only the account-and-ledger purpose is required; the other two are refusable |
 
@@ -28,14 +28,13 @@ notice the app shows before an account is created.
 
 | Play data type | Collected | Shared | Required | Purpose | From the notice |
 |---|---|---|---|---|---|
-| Personal info · Phone number | Yes | No | Yes | Account management, App functionality | account_and_ledger - "mobile number" |
+| Personal info · Phone number | Yes | No | Yes | Account management, App functionality | account_and_ledger - "mobile number"; sms_reminders - "mobile number" |
 | Personal info · Other info | Yes | No | Yes | App functionality | account_and_ledger - "shop name" |
 | Financial info · Other financial info | Yes | No | Yes | App functionality | account_and_ledger - "the entries you type" |
 | Personal info · Names | Yes | No | Yes | App functionality | account_and_ledger - "customer and supplier names you enter" |
-| Personal info · Phone number | Yes | No | No | Account management, App functionality | sms_reminders - "mobile number" |
-| App info and performance · Diagnostics | Yes | No | No | Crash reporting, Diagnostics | crash_diagnostics - "device model" |
-| App info and performance · Diagnostics | Yes | No | No | Crash reporting, Diagnostics | crash_diagnostics - "app version" |
+| App info and performance · Diagnostics | Yes | No | No | Crash reporting, Diagnostics | crash_diagnostics - "device model"; crash_diagnostics - "app version" |
 | App info and performance · Crash logs | Yes | No | No | Crash reporting | crash_diagnostics - "the point in the app where it stopped" |
+| Financial info · Purchase history | Yes | No | No | App functionality, Account management | NOT IN THE NOTICE - see below |
 
 ## Why each mapping was chosen
 
@@ -43,10 +42,21 @@ notice the app shows before an account is created.
 - **Personal info · Other info** - A shop name can identify a sole trader, so it is treated as personal info rather than as a label.
 - **Financial info · Other financial info** - Takings, purchases and expenses. Not a payment instrument and not a transaction with us - no money moves through SWAFTO.
 - **Personal info · Names** - Third-party personal data, recorded on the shopkeeper's instruction. AD-006: he is the Fiduciary for it and we are the Processor.
-- **Personal info · Phone number** - It is the account identifier and the sign-in channel.
-- **App info and performance · Diagnostics** - Optional, and only when crash reporting is switched on.
 - **App info and performance · Diagnostics** - Optional, and only when crash reporting is switched on.
 - **App info and performance · Crash logs** - Never carries an amount, a customer name or a phone number. B36 is the check.
+- **Financial info · Purchase history** - Play Billing purchase token and product id are stored to verify the Premium entitlement. Card and bank details never reach SWAFTO - Google takes the payment. NOT in the itemised notice or the policy today: a gap to close before submission.
+
+## Processors (JUDGEMENT - a human files the form, H7)
+
+SWAFTO uses two kinds of service provider that handle personal data on its
+instructions: an **SMS provider** (receives the mobile number and message text to
+deliver sign-in codes and reminders) and **AWS** (hosts the API and Postgres in
+ap-south-1, and holds encrypted backups). The "No" to sharing rests on the reading
+that Play's form excludes data passed to a service provider that processes it on the
+developer's behalf. That reading is ours, not Google's: confirm it against the Console
+wording before filing. Both providers must be named in the privacy policy and covered
+by a processor agreement (counsel, H9). Google Play Billing is Google acting for
+itself, not a SWAFTO processor.
 
 ## Retention, as declared
 
@@ -62,10 +72,13 @@ never restored.
 
 | Field | Value |
 |---|---|
-| Privacy policy | `https://swafto.com/privacy` (`apps/web/legal/privacy.html`) |
-| Account deletion | `https://swafto.com/delete-account` (`apps/web/delete-account/index.html`) |
+| Privacy policy | `https://api.rohinova.com/legal/privacy.html` (`apps/web/legal/privacy.html`) |
+| Account deletion | `https://api.rohinova.com/delete-account/` (`apps/web/delete-account/index.html`) |
 
-Both must be **live** before submission. Publishing them is H5; the pages exist.
+These two are the **current publishable URLs**: served from the API origin and
+verified HTTP 200 on 2026-12-11. `swafto.com/privacy` and `swafto.com/delete-account`
+are **unconfirmed** - no domain is owned or assumed (H4) - so do not enter them in the
+Console. If a domain is bought later, replace both and re-verify.
 
 ## What this page deliberately does not claim
 

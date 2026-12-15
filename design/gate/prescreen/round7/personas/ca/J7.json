@@ -1,0 +1,31 @@
+{
+ "journey": "J7",
+ "images": [
+  "J7-01-withdraw-entry-en-s1.png",
+  "J7-04-today-after-withdraw-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Money you took tile",
+ "reason": "J7-01-withdraw-entry-en-s1.png: 'Money you took' is a dedicated, prominent tile at the top of Today; no scrolling needed.",
+ "quote": "Money you took",
+ "file": "J7-01-withdraw-entry-en-s1.png",
+ "frictions": [
+  {
+   "file": "J7-01-withdraw-entry-en-s1.png",
+   "quote": "Not an expense. Not counted against profit.",
+   "what": "Clear separation of personal withdrawals from business expenses and profit calculation.",
+   "severity": 0
+  },
+  {
+   "file": "J7-04-today-after-withdraw-en-s1.png",
+   "quote": "Money you took -₹1,000.00",
+   "what": "Entry appears correctly in the list with proper sign and label.",
+   "severity": 0
+  }
+ ],
+ "_stats": {
+  "secs": 15.9,
+  "prompt_tokens": 5226,
+  "output_tokens": 242
+ }
+}

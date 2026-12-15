@@ -1,0 +1,11 @@
+{
+ "first_impression": 6,
+ "flow": 7,
+ "fundable_design": "no",
+ "verdict": "The prototype fails mandatory DPIIT compliance due to unreviewed Hindi/Odia copy and introduces critical semantic errors in financial terminology (confusing 'Bought' with 'Paid', mislabeling advances as settlements) that would require immediate, costly rework before any grant consideration.",
+ "_stats": {
+  "secs": 9.2,
+  "prompt_tokens": 4473,
+  "output_tokens": 95
+ }
+}

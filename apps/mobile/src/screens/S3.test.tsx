@@ -19,6 +19,7 @@
 import { describe, it, expect } from 'vitest';
 import { LanguageSettings } from './S3.tsx';
 import { Onboarding } from './X1.tsx';
+import { Splash } from './A1.tsx';
 import { canonicalStore, adversarialStore } from './registry.tsx';
 import { render, all, byTestId, byType, text } from '../../test/render.tsx';
 import { undersizedTargets, undersizedText, failingContrast } from '../../test/a11y.tsx';
@@ -179,9 +180,9 @@ describe('S3 never translates a language name, and never medicalises the mode', 
      * nobody on this build can proofread it would never be caught at all.
      */
     const s3 = render(<LanguageSettings store={canonicalStore()} />);
-    const x1 = render(<Onboarding />);
+    const x1 = render(<Splash />);
     for (const key of LANGUAGE_KEYS) {
-      expect(labelOf(s3, 's3-language-' + key)).toBe(labelOf(x1, 'x1-language-' + key));
+      expect(labelOf(s3, 's3-language-' + key)).toBe(labelOf(x1, 'a1-' + key));
     }
   });
 

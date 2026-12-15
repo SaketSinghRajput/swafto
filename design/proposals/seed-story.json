@@ -1,0 +1,159 @@
+{
+  "_note": "SAMPLE DATA. One synthetic shop for the design prototype. No real person, shop or figure. TYPED INPUTS ONLY: amounts are integer paise (multiples of 100, whole rupees), sections and modes are packages/formula-engine vocabulary, times are the shop's wall clock. Nothing here is derived: no totals, no balances, no weekday names, and no opening cash after the first day (each later day opens with the previous day's COUNTED cash, through the engine's nextOpeningCash). The first count of a day is THE count used for the close; there is no recount after the book figure is shown (PLAN.md decisions 14 and 18).",
+  "shop": "Sharma Kirana Store",
+  "today": "2026-11-21",
+  "_nowNote": "now is the story's wall clock (HH:MM) when a session starts, a typed input like today (ADR-012: the phone's clock is never read). Every visible time comes from it: the sync chip's last-sent time starts at the open day's latest entry, and a fact recorded during a session is stamped with this clock, which advances one minute per recorded fact (deterministic across runs). It must not be earlier than the open day's latest entry.",
+  "now": "10:10",
+  "firstOpeningCash": 400000,
+  "parties": [
+    { "id": "p-ramesh", "kind": "customer", "name": "Ramesh Patra" },
+    { "id": "p-sunita", "kind": "customer", "name": "Sunita Das" },
+    { "id": "p-mahesh", "kind": "supplier", "name": "Mahesh Traders" },
+    { "id": "p-biswal", "kind": "supplier", "name": "Biswal Wholesale" }
+  ],
+  "days": [
+    {
+      "date": "2026-11-13",
+      "entries": [
+        { "id": "e13-1", "section": "cash_sales", "mode": "cash", "amount": 120000, "time": "09:20" },
+        { "id": "e13-2", "section": "purchase", "mode": "udhar", "amount": 200000, "party": "p-mahesh", "dueDate": "2026-11-20", "label": "purchase.rice_dal", "time": "10:05" },
+        { "id": "e13-3", "section": "upi_sales", "mode": "upi", "amount": 60000, "time": "11:40" },
+        { "id": "e13-4", "section": "purchase", "mode": "cash", "amount": 50000, "party": "p-biswal", "label": "purchase.biscuits", "time": "12:10" },
+        { "id": "e13-5", "section": "udhar_sales", "mode": "udhar", "amount": 40000, "party": "p-ramesh", "time": "15:30" },
+        { "id": "e13-6", "section": "expense", "mode": "cash", "amount": 10000, "label": "expense.tea", "time": "16:00" },
+        { "id": "e13-7", "section": "cash_sales", "mode": "cash", "amount": 80000, "time": "19:45" }
+      ],
+      "upiConfirmations": [{ "entryId": "e13-3", "time": "21:20" }],
+      "counts": [{ "amount": 540000, "time": "21:30" }],
+      "closedAt": "21:40"
+    },
+    {
+      "date": "2026-11-14",
+      "entries": [
+        { "id": "e14-1", "section": "cash_sales", "mode": "cash", "amount": 150000, "time": "09:15" },
+        { "id": "e14-2", "section": "udhar_collection", "mode": "cash", "amount": 20000, "party": "p-ramesh", "time": "10:30" },
+        { "id": "e14-3", "section": "upi_sales", "mode": "upi", "amount": 90000, "time": "12:00" },
+        { "id": "e14-4", "section": "udhar_sales", "mode": "udhar", "amount": 60000, "party": "p-sunita", "time": "13:10" },
+        { "id": "e14-5", "section": "expense", "mode": "cash", "amount": 15000, "label": "expense.transport", "time": "14:20" },
+        { "id": "e14-6", "section": "withdrawal", "mode": "cash", "amount": 100000, "time": "18:00" },
+        { "id": "e14-7", "section": "cash_sales", "mode": "cash", "amount": 70000, "time": "20:10" }
+      ],
+      "counts": [{ "amount": 645000, "time": "21:30" }],
+      "adjustments": [{ "id": "a14-1", "type": "counterfeit_note", "amount": 20000, "time": "21:34" }],
+      "differenceReason": "counterfeit_note",
+      "closedAt": "21:40"
+    },
+    {
+      "date": "2026-11-15",
+      "entries": [
+        { "id": "e15-1", "section": "cash_sales", "mode": "cash", "amount": 90000, "time": "10:00" },
+        { "id": "e15-2", "section": "upi_sales", "mode": "upi", "amount": 30000, "time": "12:30" },
+        { "id": "e15-3", "section": "expense", "mode": "cash", "amount": 8000, "label": "expense.tea", "time": "16:00" }
+      ],
+      "upiConfirmations": [{ "entryId": "e15-2", "time": "21:00" }],
+      "counts": [{ "amount": 727000, "time": "21:10" }],
+      "closedAt": "21:15"
+    },
+    {
+      "date": "2026-11-16",
+      "entries": [
+        { "id": "e16-1", "section": "cash_sales", "mode": "cash", "amount": 110000, "time": "09:30" },
+        { "id": "e16-2", "section": "purchase", "mode": "cash", "amount": 80000, "party": "p-biswal", "label": "purchase.soap_oil", "time": "11:00" },
+        { "id": "e16-3", "section": "udhar_sales", "mode": "udhar", "amount": 50000, "party": "p-ramesh", "time": "13:00" },
+        { "id": "e16-4", "section": "udhar_collection", "mode": "upi", "amount": 30000, "party": "p-sunita", "time": "17:20" },
+        { "id": "e16-5", "section": "expense", "mode": "cash", "amount": 12000, "label": "expense.transport", "time": "18:30" }
+      ],
+      "upiConfirmations": [{ "entryId": "e16-4", "time": "21:00" }],
+      "counts": [{ "amount": 745000, "time": "21:20" }],
+      "closedAt": "21:25"
+    },
+    {
+      "date": "2026-11-17",
+      "entries": [
+        { "id": "e17-1", "section": "cash_sales", "mode": "cash", "amount": 130000, "time": "09:40" },
+        { "id": "e17-2", "section": "upi_sales", "mode": "upi", "amount": 50000, "time": "11:15" },
+        { "id": "e17-3", "section": "udhar_sales", "mode": "udhar", "amount": 40000, "party": "p-sunita", "time": "15:00" },
+        { "id": "e17-4", "section": "expense", "mode": "cash", "amount": 20000, "label": "expense.electricity", "time": "16:45" },
+        { "id": "e17-5", "section": "withdrawal", "mode": "cash", "amount": 200000, "time": "19:00" }
+      ],
+      "upiConfirmations": [{ "entryId": "e17-2", "time": "21:00" }],
+      "counts": [{ "amount": 655000, "time": "21:30" }],
+      "closedAt": "21:35"
+    },
+    {
+      "date": "2026-11-18",
+      "entries": [
+        { "id": "e18-1", "section": "cash_sales", "mode": "cash", "amount": 100000, "time": "10:10" },
+        { "id": "e18-2", "section": "party_payment", "mode": "cash", "amount": 200000, "party": "p-mahesh", "time": "12:00" },
+        { "id": "e18-3", "section": "udhar_collection", "mode": "cash", "amount": 30000, "party": "p-ramesh", "time": "17:00" },
+        { "id": "e18-4", "section": "expense", "mode": "cash", "amount": 10000, "label": "expense.tea", "time": "18:00" }
+      ],
+      "counts": [{ "amount": 575000, "time": "21:30" }],
+      "closedAt": "21:35"
+    },
+    {
+      "date": "2026-11-19",
+      "entries": [
+        { "id": "e19-1", "section": "cash_sales", "mode": "cash", "amount": 140000, "time": "09:50" },
+        { "id": "e19-2", "section": "upi_sales", "mode": "upi", "amount": 70000, "time": "12:20" },
+        { "id": "e19-3", "section": "udhar_sales", "mode": "udhar", "amount": 30000, "party": "p-ramesh", "time": "14:40" },
+        { "id": "e19-4", "section": "expense", "mode": "cash", "amount": 15000, "label": "expense.transport", "time": "17:30" }
+      ],
+      "upiConfirmations": [{ "entryId": "e19-2", "time": "21:00" }],
+      "counts": [{ "amount": 702000, "time": "21:30" }],
+      "differenceReason": "left_unexplained",
+      "closedAt": "21:40"
+    },
+    {
+      "date": "2026-11-20",
+      "entries": [
+        { "id": "e20-1", "section": "cash_sales", "mode": "cash", "amount": 120000, "time": "09:30" },
+        { "id": "e20-2", "section": "purchase", "mode": "cash", "amount": 300000, "party": "p-biswal", "label": "purchase.restock", "time": "11:30" },
+        { "id": "e20-3", "section": "upi_sales", "mode": "upi", "amount": 40000, "time": "13:00" },
+        { "id": "e20-4", "section": "expense", "mode": "cash", "amount": 22000, "label": "expense.electricity", "time": "16:00" }
+      ],
+      "counts": [{ "amount": 500000, "time": "21:30" }],
+      "closedAt": "21:35"
+    },
+    {
+      "date": "2026-11-21",
+      "open": true,
+      "entries": [
+        { "id": "e21-1", "section": "cash_sales", "mode": "cash", "amount": 25000, "time": "09:10" },
+        { "id": "e21-2", "section": "cash_sales", "mode": "cash", "amount": 50000, "time": "09:17" },
+        { "id": "e21-3", "section": "upi_sales", "mode": "upi", "amount": 40000, "time": "09:24" },
+        { "id": "e21-4", "section": "udhar_sales", "mode": "udhar", "amount": 70000, "party": "p-ramesh", "time": "09:31" },
+        { "id": "e21-5", "section": "udhar_collection", "mode": "cash", "amount": 30000, "party": "p-ramesh", "time": "09:38" },
+        { "id": "e21-6", "section": "expense", "mode": "cash", "amount": 15000, "label": "expense.tea", "time": "09:45" },
+        { "id": "e21-7", "section": "purchase", "mode": "udhar", "amount": 60000, "party": "p-mahesh", "label": "purchase.sugar_atta", "time": "09:52" }
+      ],
+      "_purchaseNote": "Round 6 (G7): today's purchase is taken ON CREDIT from Mahesh Traders, so it moves no cash (D2) and the J8 count, the book at the count and the 50-rupee shortfall are unchanged; it lowers today's estimated profit (P5) and adds to what the shop owes Mahesh Traders (P8)."
+    }
+  ],
+  "correction": {
+    "_note": "HT-11 / D7: posted on today (the open day) against a closed day. Sunita Das's udhar sale on 2026-11-17 was typed 400 rupees; the goods were 550. The engine's buildCorrection is ADDITIVE ONLY, so the correction is a new udhar_sales entry of the missed 150, dated today, with correctsDayId = 2026-11-17 and refersToEntryId = e17-3. The closed day does not change.",
+    "id": "c21-1",
+    "originalId": "e17-3",
+    "amount": 15000,
+    "time": "10:05"
+  },
+  "refused": [
+    {
+      "_note": "Typed on the night of 2026-11-20 after that day was closed; sent on 2026-11-21 and refused by the server (closed day, D7). It is NOT in the book; it is shown on today as not accepted, naming its day.",
+      "id": "r20-1",
+      "dayId": "2026-11-20",
+      "section": "cash_sales",
+      "mode": "cash",
+      "amount": 9000,
+      "time": "22:10"
+    }
+  ],
+  "todayClose": {
+    "_note": "The J8 close journey for today. Typed values only. The first count is the count (decision 18: no recount after the reveal). The difference is explained by one type from the fixed list with a typed amount.",
+    "upiConfirm": ["e21-3"],
+    "firstCount": { "amount": 585000, "time": "21:30" },
+    "adjustment": { "type": "counterfeit_note", "amount": 5000, "time": "21:38" },
+    "reason": "counterfeit_note",
+    "closedAt": "21:40"
+  }
+}

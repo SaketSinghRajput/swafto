@@ -1,0 +1,39 @@
+{
+ "images": [
+  "NAV-04-day-detail-en-s1.png",
+  "NAV-20-day-detail-correction-fri20-en-s1.png",
+  "J9-07-correction-preview-en-s1.png",
+  "NAV-21-day-detail-correction-fri20-posted-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "NAV-20-day-detail-correction-fri20-en-s1.png",
+   "quote": "Purchases on Sat 21 Nov ₹600.00 → ₹750.00",
+   "what": "The correction adds ₹150 to a purchase entry that was already booked as cash (₹3,000). The 'Money out' line in the Day detail (image 1) shows only -₹150 for this day's activity. If you post this correction, your book will show ₹750 in purchases for Sat 21 Nov, but your actual cash flow for that day has not changed. This creates a mismatch between the ledger and reality.",
+   "severity": 3
+  },
+  {
+   "file": "NAV-20-day-detail-correction-fri20-en-s1.png",
+   "quote": "Cash by your book on Sat 21 Nov ₹5,900.00 → ₹5,750.00",
+   "what": "The correction reduces the 'Cash by your book' figure for Sat 21 Nov from ₹5,900 to ₹5,750. This is incorrect because the original entry was already paid in cash. The correct action here should be a negative adjustment (e.g., -₹150) to reduce the purchase amount back to its original value, not an additive correction that inflates the day's purchases.",
+   "severity": 3
+  },
+  {
+   "file": "NAV-20-day-detail-correction-fri20-en-s1.png",
+   "quote": "Purchases on Sun 22 Nov ₹0.00 → ₹150.00",
+   "what": "The correction is being posted to the next business day (Sun 22 Nov). This means your book will show an unexplained ₹150 purchase on a day when no transaction occurred. The user needs to know that this amount is not part of their actual cash flow for Sun 22 Nov, but it will appear in their ledger as if they bought something.",
+   "severity": 3
+  },
+  {
+   "file": "NAV-04-day-detail-en-s1.png",
+   "quote": "Money out = cash expenses ₹150.00",
+   "what": "The 'Money out' figure is correct for the day, but it doesn't explain why purchases are inflating the book value without affecting cash flow. The user needs to see that this correction is a non-cash adjustment (or a negative adjustment) that shouldn't be treated as additional money spent.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 29.7,
+  "prompt_tokens": 7309,
+  "output_tokens": 566
+ }
+}

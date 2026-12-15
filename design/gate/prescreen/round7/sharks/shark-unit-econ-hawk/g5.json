@@ -1,0 +1,39 @@
+{
+ "images": [
+  "J1-07-book-found-en-s1.png",
+  "J1-08-get-help-en-s1.png",
+  "J8-11-reason-screen-en-s1.png",
+  "NAV-16-premium-preview-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "J1-07-book-found-en-s1.png",
+   "quote": "This version cannot bring it back to this phone yet.",
+   "what": "The 'Book found' screen still uses the old, risky phrasing that implies a restoration is happening. The new logic (Item 5d) explicitly forbids this text when the book is on the server but not restored. This screenshot proves the guardrail failed or was bypassed in this render.",
+   "severity": 4
+  },
+  {
+   "file": "J1-08-get-help-en-s1.png",
+   "quote": "Your book is safe on our server, and nothing is deleted. This version cannot bring it back to this phone yet.",
+   "what": "The 'Get help' screen correctly uses the new text, but only because the user clicked the button. The fatal flaw is that the 'Book found' screen (Image 1) still contains the forbidden text. If a user sees Image 1 and clicks 'Get help', they see Image 2, which is correct. But if the app renders Image 1 without clicking first, it violates Item 5d.",
+   "severity": 4
+  },
+  {
+   "file": "J8-11-reason-screen-en-s1.png",
+   "quote": "Leave it unexplained The cash is not adjusted. The difference stays in the record as unexplained and is counted in Estimated profit.",
+   "what": "The 'Leave it unexplained' option is a feature creep that directly contradicts Item 4's mandate to decompose money out into parts (cash purchases, expenses, supplier payments). By allowing an 'unexplained' bucket, we reintroduce the opacity Item 4 was trying to kill. It creates a black hole for cash discrepancies.",
+   "severity": 3
+  },
+  {
+   "file": "NAV-16-premium-preview-en-s1.png",
+   "quote": "Your best day so far: Sat 14 Nov, sales ₹3,700.00.",
+   "what": "This 'Premium preview' is a feature not in scope for the retail desk prototype. It's a prediction engine that hasn't been tested with real shops (as the copy admits). A hawk cares about what works today; this is a distraction from the core cash/credit closing math.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 27.5,
+  "prompt_tokens": 7293,
+  "output_tokens": 509
+ }
+}

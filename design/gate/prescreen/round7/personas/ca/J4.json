@@ -1,0 +1,39 @@
+{
+ "journey": "J4",
+ "images": [
+  "J4-02-customer-picker-en-s1.png",
+  "J4-04-new-customer-typed-en-s1.png",
+  "J4-05-udhar-typed-en-s1.png",
+  "J4-06-udhar-saved-en-s1.png"
+ ],
+ "result": "D",
+ "first_tap": "Use Sunita Das (owes ₹850.00)",
+ "reason": "J4-02-customer-picker-en-s1.png: 'Sunita Das is already in your list'",
+ "quote": "Sunita Das",
+ "file": "J4-02-customer-picker-en-s1.png",
+ "frictions": [
+  {
+   "file": "J4-02-customer-picker-en-s1.png",
+   "quote": "Customer: Choose",
+   "what": "Generic placeholder text for customer selection.",
+   "severity": 3
+  },
+  {
+   "file": "J4-04-new-customer-typed-en-s1.png",
+   "quote": "Sunita Das is already in your list. Choose that person, or save a new one with the same name.",
+   "what": "Confusing instruction implying duplicate entry is possible despite system warning.",
+   "severity": 4
+  },
+  {
+   "file": "J4-06-udhar-saved-en-s1.png",
+   "quote": "nothing in the drawer",
+   "what": "Misleading confirmation for credit sale that doesn't affect cash balance.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 32.4,
+  "prompt_tokens": 7482,
+  "output_tokens": 306
+ }
+}

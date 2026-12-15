@@ -16,6 +16,7 @@ import { App } from '../src/app/App.tsx';
 import { Store, memoryPort, type StoreState } from '../src/store/index.ts';
 import { FORM_A_COMMITS, FORM_B_COMMITS } from '../src/screens/entryRoutes.ts';
 import { phrase } from '../src/i18n/strings.ts';
+import { savedLine } from '../src/components/SavedLine.tsx';
 import { tokens } from '../src/theme/tokens.ts';
 import { render, byTestId, all, text } from './render.tsx';
 
@@ -84,10 +85,14 @@ describe('USABILITY item 6 - Add is the strongest control, and a save says so', 
     expect(saved).not.toBeNull();
     expect(s.state.lastSavedId).toBe(saved!.id);
     const t = tree(s);
-    expect(text(byTestId(t, 't7-saved-amount'))).toBe(formatPaise(5000, { withSign: false }));
-    expect(text(byTestId(t, 't7-saved'))).toContain(phrase('entry.saved', 'en'));
-    expect(text(byTestId(t, 't7-saved-mode'))).toContain(phrase('formA.mode.cash', 'en'));
-    expect(byTestId(t, 't7-saved').props.accessibilityLabel).toBe('Saved ₹50.00, Cash');
+    // WP-S2: the sentence is the shared builder's, and it carries the saved amount.
+    const sentence = savedLine({ kind: 'sale', amount: 5000, mode: 'cash' }, 'en');
+    expect(text(byTestId(t, 't7-saved-line'))).toBe(sentence);
+    expect(sentence).toContain(formatPaise(5000, { withSign: false }));
+    // Round 7b: the footer is Done / Add another, and never "Choose Cash, UPI or Other".
+    expect(ids(t)).toContain('t7-done');
+    expect(ids(t)).toContain('t7-add-another');
+    expect(ids(t)).not.toContain('t7-choose-mode');
     const lines = ids(byTestId(t, 't7-lines')).filter((id) => id.startsWith('t7-line-'));
     expect(lines[0]).toBe('t7-line-' + saved!.id);
     expect(lines.at(-1)).toBe('t7-line-old');

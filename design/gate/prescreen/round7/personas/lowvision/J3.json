@@ -1,0 +1,43 @@
+{
+ "journey": "J3",
+ "images": [
+  "J3-01-upi-typed-en-s1.png",
+  "J3-02-upi-saved-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "UPI button",
+ "reason": "J3-01-upi-typed-en-s1.png: 'Cash UPI'",
+ "quote": "J3-02-upi-saved-en-s1.png: 'Saved ₹400.00 (UPI, not in the drawer).'",
+ "file": "J3-02-upi-saved-en-s1.png",
+ "frictions": [
+  {
+   "file": "J3-01-upi-typed-en-s1.png",
+   "quote": "'Cash UPI'",
+   "what": "UPI button is a pill, not a full tile; hard to hit with my thumb.",
+   "severity": 2
+  },
+  {
+   "file": "J3-02-upi-saved-en-s1.png",
+   "quote": "'Saved ₹400.00 (UPI, not in the drawer).'",
+   "what": "The confirmation box is too small; I need to scroll down to read it fully.",
+   "severity": 2
+  },
+  {
+   "file": "J3-01-upi-typed-en-s1.png",
+   "quote": "'Add'",
+   "what": "I can't see the 'Add' button in this shot; I had to scroll down to find it.",
+   "severity": 2
+  },
+  {
+   "file": "J3-01-upi-typed-en-s1.png",
+   "quote": "'Sale'",
+   "what": "'Sale' is the title, but I don't see 'Cash or UPI' anywhere on this screen.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 31.1,
+  "prompt_tokens": 5229,
+  "output_tokens": 401
+ }
+}

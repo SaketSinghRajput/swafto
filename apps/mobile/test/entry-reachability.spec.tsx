@@ -93,7 +93,7 @@ describe('every section is reachable, and lands on its own segment', () => {
        * but "the selected segment writes the section the shopkeeper asked
        * for". Tapping Pay must arm a payment, not a collection.
        */
-      const live = route.commits[s.state.selectedCommit];
+      const live = route.commits[s.state.selectedCommit ?? route.commit];
       expect(live).toBeDefined();
       expect(live?.section).toBe(section);
     });
@@ -142,9 +142,8 @@ describe('a tile records the section it names', () => {
     type(s, '1500');
 
     const tree = render(<App session={s} />);
+    // WP-S2: a supplier payment is no longer held for an advance prompt; the saved line says it.
     byTestId(tree, 't8-commit').props.onPress();
-    // QA-03: nothing is owed, so Add asks first; the test is about the section, so say yes.
-    byTestId(render(<App session={s} />), 't8-advance-yes').props.onPress();
 
     const entries = s.store.state.entries;
     expect(entries).toHaveLength(1);

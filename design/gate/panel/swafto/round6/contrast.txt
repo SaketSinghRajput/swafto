@@ -1,0 +1,202 @@
+# Mitra v3 contrast (measured by design/contrast-v3.mjs)
+
+Floor: text 4.5 (WCAG 2.2 SC 1.4.3, registry CONTRAST_MIN_RATIO), non-text 3.0 (SC 1.4.11). Ratios floored to two decimals.
+
+## Mode: comfort (light)
+
+### Text and icons
+
+| id | foreground | background | ratio | needs | result | AAA 7.00 |
+|---|---|---|---|---|---|---|
+| T1 | ink #2B2118 | bg #FFF6EA | 14.71 | 4.5 | PASS | yes |
+| T2 | ink #2B2118 | surface #FFFFFF | 15.74 | 4.5 | PASS | yes |
+| T3 | ink #2B2118 | surfaceRaised #F6EADA | 13.27 | 4.5 | PASS | yes |
+| T4 | inkMuted #5E4E41 | bg #FFF6EA | 7.42 | 4.5 | PASS | yes |
+| T5 | inkMuted #5E4E41 | surface #FFFFFF | 7.94 | 4.5 | PASS | yes |
+| T6 | inkMuted #5E4E41 | surfaceRaised #F6EADA | 6.69 | 4.5 | PASS | no |
+| T7 | positive #195926 | bg #FFF6EA | 7.85 | 4.5 | PASS | yes |
+| T8 | positive #195926 | surface #FFFFFF | 8.40 | 4.5 | PASS | yes |
+| T9 | positive #195926 | surfaceRaised #F6EADA | 7.08 | 4.5 | PASS | yes |
+| T10 | negative #84340A | bg #FFF6EA | 7.92 | 4.5 | PASS | yes |
+| T11 | negative #84340A | surface #FFFFFF | 8.47 | 4.5 | PASS | yes |
+| T12 | negative #84340A | surfaceRaised #F6EADA | 7.14 | 4.5 | PASS | yes |
+| T13 | brandSoft #0A6B66 | bg #FFF6EA | 5.93 | 4.5 | PASS | no |
+| T14 | brandSoft #0A6B66 | surface #FFFFFF | 6.34 | 4.5 | PASS | no |
+| T15 | brandSoft #0A6B66 | surfaceRaised #F6EADA | 5.35 | 4.5 | PASS | no |
+| T16 | warning #6B4400 | bg #FFF6EA | 8.00 | 4.5 | PASS | yes |
+| T17 | warning #6B4400 | surface #FFFFFF | 8.56 | 4.5 | PASS | yes |
+| T18 | warning #6B4400 | surfaceRaised #F6EADA | 7.21 | 4.5 | PASS | yes |
+| T19 | info #24508F | bg #FFF6EA | 7.49 | 4.5 | PASS | yes |
+| T20 | info #24508F | surface #FFFFFF | 8.01 | 4.5 | PASS | yes |
+| T21 | info #24508F | surfaceRaised #F6EADA | 6.75 | 4.5 | PASS | no |
+| T22 | onBrand #FFFFFF | brand #0A6B66 | 6.34 | 4.5 | PASS | no |
+| T23 | onBrand #FFFFFF | brandPressed #08524E | 9.02 | 4.5 | PASS | yes |
+| T24 | onHeader #FFFFFF | header #0A6B66 | 6.34 | 4.5 | PASS | no |
+| T25 | onSelected #FFFFFF | selected #0A6B66 | 6.34 | 4.5 | PASS | no |
+| T26 | onAccent #12181F | accent #F5A524 | 8.74 | 4.5 | PASS | yes |
+| T27 | ink #2B2118 | tintRed #FCE8E4 | 13.35 | 4.5 | PASS | yes |
+| T28 | ink #2B2118 | tintGold #FFE9B8 | 13.19 | 4.5 | PASS | yes |
+| T29 | ink #2B2118 | tintIndigo #E7EBF2 | 13.17 | 4.5 | PASS | yes |
+| T30 | ink #2B2118 | tintSale #DDF3EF | 13.60 | 4.5 | PASS | yes |
+| T31 | ink #2B2118 | tintUdhar #EDE4F7 | 12.77 | 4.5 | PASS | yes |
+| T32 | ink #2B2118 | tintCollect #E3F2D6 | 13.45 | 4.5 | PASS | yes |
+| T33 | ink #2B2118 | tintExpense #FDE6D3 | 13.07 | 4.5 | PASS | yes |
+| T34 | ink #2B2118 | tintMore #EFE7DC | 12.84 | 4.5 | PASS | yes |
+| T35 | inkMuted #5E4E41 (secondary line inside a tile or banner) | tintSale #DDF3EF | 6.86 | 4.5 | PASS | no |
+| T36 | inkMuted #5E4E41 (secondary line inside a tile or banner) | tintUdhar #EDE4F7 | 6.45 | 4.5 | PASS | no |
+| T37 | inkMuted #5E4E41 (secondary line inside a tile or banner) | tintCollect #E3F2D6 | 6.78 | 4.5 | PASS | no |
+| T38 | inkMuted #5E4E41 (secondary line inside a tile or banner) | tintExpense #FDE6D3 | 6.59 | 4.5 | PASS | no |
+| T39 | inkMuted #5E4E41 (secondary line inside a tile or banner) | tintMore #EFE7DC | 6.48 | 4.5 | PASS | no |
+| T40 | inkMuted #5E4E41 (secondary line inside a tile or banner) | tintGold #FFE9B8 | 6.66 | 4.5 | PASS | no |
+| T41 | inkMuted #5E4E41 (secondary line inside a tile or banner) | tintIndigo #E7EBF2 | 6.64 | 4.5 | PASS | no |
+| T42 | warning #6B4400 | tintGold #FFE9B8 | 7.17 | 4.5 | PASS | yes |
+| T43 | info #24508F | tintIndigo #E7EBF2 | 6.70 | 4.5 | PASS | no |
+| T44 | negative #84340A | tintRed #FCE8E4 | 7.18 | 4.5 | PASS | yes |
+| T45 | inkSale #0A6B66 | surface #FFFFFF | 6.34 | 4.5 | PASS | no |
+| T46 | inkSale #0A6B66 | tintSale #DDF3EF | 5.48 | 4.5 | PASS | no |
+| T47 | inkUdhar #5B2E91 | surface #FFFFFF | 9.35 | 4.5 | PASS | yes |
+| T48 | inkUdhar #5B2E91 | tintUdhar #EDE4F7 | 7.59 | 4.5 | PASS | yes |
+| T49 | inkCollect #2F6B1B | surface #FFFFFF | 6.48 | 4.5 | PASS | no |
+| T50 | inkCollect #2F6B1B | tintCollect #E3F2D6 | 5.53 | 4.5 | PASS | no |
+| T51 | inkExpense #8F4408 | surface #FFFFFF | 7.00 | 4.5 | PASS | yes |
+| T52 | inkExpense #8F4408 | tintExpense #FDE6D3 | 5.81 | 4.5 | PASS | no |
+| T53 | inkMore #5E4E41 | surface #FFFFFF | 7.94 | 4.5 | PASS | yes |
+| T54 | inkMore #5E4E41 | tintMore #EFE7DC | 6.48 | 4.5 | PASS | no |
+| T55 | brandSoft #0A6B66 | tintSale #DDF3EF | 5.48 | 4.5 | PASS | no |
+| T56 | inkMuted #5E4E41 (DISABLED label: the one disabled vocabulary) | surfaceRaised #F6EADA | 6.69 | 4.5 | PASS | no |
+
+### Control rims and graphics
+
+| id | foreground | background | ratio | needs | result |
+|---|---|---|---|---|---|
+| N1 | edge #8A7560 (rim of a tappable tile, row or control) | bg #FFF6EA | 4.09 | 3.0 | PASS |
+| N2 | edge #8A7560 (rim of a tappable tile, row or control) | surface #FFFFFF | 4.38 | 3.0 | PASS |
+| N3 | edge #8A7560 (rim of a tappable tile, row or control) | surfaceRaised #F6EADA | 3.69 | 3.0 | PASS |
+| N4 | edge #8A7560 (rim of a tappable tile, row or control) | tintSale #DDF3EF | 3.78 | 3.0 | PASS |
+| N5 | edge #8A7560 (rim of a tappable tile, row or control) | tintUdhar #EDE4F7 | 3.55 | 3.0 | PASS |
+| N6 | edge #8A7560 (rim of a tappable tile, row or control) | tintCollect #E3F2D6 | 3.74 | 3.0 | PASS |
+| N7 | edge #8A7560 (rim of a tappable tile, row or control) | tintExpense #FDE6D3 | 3.63 | 3.0 | PASS |
+| N8 | edge #8A7560 (rim of a tappable tile, row or control) | tintMore #EFE7DC | 3.57 | 3.0 | PASS |
+| N9 | brand #0A6B66 (graphic) | bg #FFF6EA | 5.93 | 3.0 | PASS |
+| N10 | brand #0A6B66 (graphic) | surface #FFFFFF | 6.34 | 3.0 | PASS |
+| N11 | brand #0A6B66 (graphic) | surfaceRaised #F6EADA | 5.35 | 3.0 | PASS |
+| N12 | brand #0A6B66 (graphic) | tintSale #DDF3EF | 5.48 | 3.0 | PASS |
+| N13 | warning #6B4400 (sync chip rim) | bg #FFF6EA | 8.00 | 3.0 | PASS |
+| N14 | warning #6B4400 (sync chip rim) | surface #FFFFFF | 8.56 | 3.0 | PASS |
+| N15 | ink #2B2118 (focus outline (switch access, keyboard)) | bg #FFF6EA | 14.71 | 3.0 | PASS |
+| N16 | onBrand #FFFFFF (switch thumb ON) | brand #0A6B66 | 6.34 | 3.0 | PASS |
+| N17 | inkMuted #5E4E41 (switch thumb OFF) | surfaceRaised #F6EADA | 6.69 | 3.0 | PASS |
+
+### Pairs that must NOT be expressible as a label (documenting D-2)
+
+| id | foreground | background | ratio | needs | result |
+|---|---|---|---|---|---|
+| X1 | onBrand #FFFFFF (the D-2 pair: white label on the beige fill) | surfaceRaised #F6EADA | 1.18 | below 4.5 | FAILS as intended |
+| X2 | onBrand #FFFFFF | bg #FFF6EA | 1.07 | below 4.5 | FAILS as intended |
+| X3 | onBrand #FFFFFF | surface #FFFFFF | 1.00 | below 4.5 | FAILS as intended |
+
+## Mode: focus (dark)
+
+### Text and icons
+
+| id | foreground | background | ratio | needs | result | AAA 7.00 |
+|---|---|---|---|---|---|---|
+| T1 | ink #F6EDE2 | bg #1A1410 | 15.74 | 4.5 | PASS | yes |
+| T2 | ink #F6EDE2 | surface #261E18 | 14.14 | 4.5 | PASS | yes |
+| T3 | ink #F6EDE2 | surfaceRaised #30261E | 12.75 | 4.5 | PASS | yes |
+| T4 | inkMuted #BFAF9E | bg #1A1410 | 8.54 | 4.5 | PASS | yes |
+| T5 | inkMuted #BFAF9E | surface #261E18 | 7.68 | 4.5 | PASS | yes |
+| T6 | inkMuted #BFAF9E | surfaceRaised #30261E | 6.92 | 4.5 | PASS | no |
+| T7 | positive #6FD48A | bg #1A1410 | 9.95 | 4.5 | PASS | yes |
+| T8 | positive #6FD48A | surface #261E18 | 8.94 | 4.5 | PASS | yes |
+| T9 | positive #6FD48A | surfaceRaised #30261E | 8.06 | 4.5 | PASS | yes |
+| T10 | negative #F2A06A | bg #1A1410 | 8.69 | 4.5 | PASS | yes |
+| T11 | negative #F2A06A | surface #261E18 | 7.81 | 4.5 | PASS | yes |
+| T12 | negative #F2A06A | surfaceRaised #30261E | 7.04 | 4.5 | PASS | yes |
+| T13 | brandSoft #4FC3BA | bg #1A1410 | 8.55 | 4.5 | PASS | yes |
+| T14 | brandSoft #4FC3BA | surface #261E18 | 7.68 | 4.5 | PASS | yes |
+| T15 | brandSoft #4FC3BA | surfaceRaised #30261E | 6.92 | 4.5 | PASS | no |
+| T16 | warning #F2CF7A | bg #1A1410 | 12.14 | 4.5 | PASS | yes |
+| T17 | warning #F2CF7A | surface #261E18 | 10.91 | 4.5 | PASS | yes |
+| T18 | warning #F2CF7A | surfaceRaised #30261E | 9.83 | 4.5 | PASS | yes |
+| T19 | info #8FB0E4 | bg #1A1410 | 8.24 | 4.5 | PASS | yes |
+| T20 | info #8FB0E4 | surface #261E18 | 7.41 | 4.5 | PASS | yes |
+| T21 | info #8FB0E4 | surfaceRaised #30261E | 6.68 | 4.5 | PASS | no |
+| T22 | onBrand #10201F | brand #4FC3BA | 7.88 | 4.5 | PASS | yes |
+| T23 | onBrand #10201F | brandPressed #3AA79F | 5.77 | 4.5 | PASS | no |
+| T24 | onHeader #F6EDE2 | header #261E18 | 14.14 | 4.5 | PASS | yes |
+| T25 | onSelected #10201F | selected #4FC3BA | 7.88 | 4.5 | PASS | yes |
+| T26 | onAccent #12181F | accent #F5A524 | 8.74 | 4.5 | PASS | yes |
+| T27 | ink #F6EDE2 | tintRed #331C18 | 13.73 | 4.5 | PASS | yes |
+| T28 | ink #F6EDE2 | tintGold #3A2E12 | 11.47 | 4.5 | PASS | yes |
+| T29 | ink #F6EDE2 | tintIndigo #1B2436 | 13.40 | 4.5 | PASS | yes |
+| T30 | ink #F6EDE2 | tintSale #12302D | 12.19 | 4.5 | PASS | yes |
+| T31 | ink #F6EDE2 | tintUdhar #2A1F3D | 13.31 | 4.5 | PASS | yes |
+| T32 | ink #F6EDE2 | tintCollect #1F3018 | 12.13 | 4.5 | PASS | yes |
+| T33 | ink #F6EDE2 | tintExpense #3A2412 | 12.58 | 4.5 | PASS | yes |
+| T34 | ink #F6EDE2 | tintMore #30261E | 12.75 | 4.5 | PASS | yes |
+| T35 | inkMuted #BFAF9E (secondary line inside a tile or banner) | tintSale #12302D | 6.62 | 4.5 | PASS | no |
+| T36 | inkMuted #BFAF9E (secondary line inside a tile or banner) | tintUdhar #2A1F3D | 7.22 | 4.5 | PASS | yes |
+| T37 | inkMuted #BFAF9E (secondary line inside a tile or banner) | tintCollect #1F3018 | 6.58 | 4.5 | PASS | no |
+| T38 | inkMuted #BFAF9E (secondary line inside a tile or banner) | tintExpense #3A2412 | 6.82 | 4.5 | PASS | no |
+| T39 | inkMuted #BFAF9E (secondary line inside a tile or banner) | tintMore #30261E | 6.92 | 4.5 | PASS | no |
+| T40 | inkMuted #BFAF9E (secondary line inside a tile or banner) | tintGold #3A2E12 | 6.23 | 4.5 | PASS | no |
+| T41 | inkMuted #BFAF9E (secondary line inside a tile or banner) | tintIndigo #1B2436 | 7.27 | 4.5 | PASS | yes |
+| T42 | warning #F2CF7A | tintGold #3A2E12 | 8.85 | 4.5 | PASS | yes |
+| T43 | info #8FB0E4 | tintIndigo #1B2436 | 7.02 | 4.5 | PASS | yes |
+| T44 | negative #F2A06A | tintRed #331C18 | 7.58 | 4.5 | PASS | yes |
+| T45 | inkSale #7EE0D8 | surface #261E18 | 10.56 | 4.5 | PASS | yes |
+| T46 | inkSale #7EE0D8 | tintSale #12302D | 9.10 | 4.5 | PASS | yes |
+| T47 | inkUdhar #CDB2F0 | surface #261E18 | 8.75 | 4.5 | PASS | yes |
+| T48 | inkUdhar #CDB2F0 | tintUdhar #2A1F3D | 8.24 | 4.5 | PASS | yes |
+| T49 | inkCollect #A5DB86 | surface #261E18 | 10.20 | 4.5 | PASS | yes |
+| T50 | inkCollect #A5DB86 | tintCollect #1F3018 | 8.75 | 4.5 | PASS | yes |
+| T51 | inkExpense #FFB27A | surface #261E18 | 9.28 | 4.5 | PASS | yes |
+| T52 | inkExpense #FFB27A | tintExpense #3A2412 | 8.25 | 4.5 | PASS | yes |
+| T53 | inkMore #BFAF9E | surface #261E18 | 7.68 | 4.5 | PASS | yes |
+| T54 | inkMore #BFAF9E | tintMore #30261E | 6.92 | 4.5 | PASS | no |
+| T55 | brandSoft #4FC3BA | tintSale #12302D | 6.62 | 4.5 | PASS | no |
+| T56 | inkMuted #BFAF9E (DISABLED label: the one disabled vocabulary) | surfaceRaised #30261E | 6.92 | 4.5 | PASS | no |
+
+### Control rims and graphics
+
+| id | foreground | background | ratio | needs | result |
+|---|---|---|---|---|---|
+| N1 | edge #9C8A78 (rim of a tappable tile, row or control) | bg #1A1410 | 5.48 | 3.0 | PASS |
+| N2 | edge #9C8A78 (rim of a tappable tile, row or control) | surface #261E18 | 4.93 | 3.0 | PASS |
+| N3 | edge #9C8A78 (rim of a tappable tile, row or control) | surfaceRaised #30261E | 4.44 | 3.0 | PASS |
+| N4 | edge #9C8A78 (rim of a tappable tile, row or control) | tintSale #12302D | 4.25 | 3.0 | PASS |
+| N5 | edge #9C8A78 (rim of a tappable tile, row or control) | tintUdhar #2A1F3D | 4.64 | 3.0 | PASS |
+| N6 | edge #9C8A78 (rim of a tappable tile, row or control) | tintCollect #1F3018 | 4.22 | 3.0 | PASS |
+| N7 | edge #9C8A78 (rim of a tappable tile, row or control) | tintExpense #3A2412 | 4.38 | 3.0 | PASS |
+| N8 | edge #9C8A78 (rim of a tappable tile, row or control) | tintMore #30261E | 4.44 | 3.0 | PASS |
+| N9 | brand #4FC3BA (graphic) | bg #1A1410 | 8.55 | 3.0 | PASS |
+| N10 | brand #4FC3BA (graphic) | surface #261E18 | 7.68 | 3.0 | PASS |
+| N11 | brand #4FC3BA (graphic) | surfaceRaised #30261E | 6.92 | 3.0 | PASS |
+| N12 | brand #4FC3BA (graphic) | tintSale #12302D | 6.62 | 3.0 | PASS |
+| N13 | warning #F2CF7A (sync chip rim) | bg #1A1410 | 12.14 | 3.0 | PASS |
+| N14 | warning #F2CF7A (sync chip rim) | surface #261E18 | 10.91 | 3.0 | PASS |
+| N15 | ink #F6EDE2 (focus outline (switch access, keyboard)) | bg #1A1410 | 15.74 | 3.0 | PASS |
+| N16 | onBrand #10201F (switch thumb ON) | brand #4FC3BA | 7.88 | 3.0 | PASS |
+| N17 | inkMuted #BFAF9E (switch thumb OFF) | surfaceRaised #30261E | 6.92 | 3.0 | PASS |
+
+### Pairs that must NOT be expressible as a label (documenting D-2)
+
+| id | foreground | background | ratio | needs | result |
+|---|---|---|---|---|---|
+| X1 | onBrand #10201F (the D-2 pair: white label on the beige fill) | surfaceRaised #30261E | 1.13 | below 4.5 | FAILS as intended |
+| X2 | onBrand #10201F | bg #1A1410 | 1.08 | below 4.5 | FAILS as intended |
+| X3 | onBrand #10201F | surface #261E18 | 1.02 | below 4.5 | FAILS as intended |
+
+## Money in against money out (comfort)
+
+| view | money-in ink | money-out ink | colour difference (CIE76 dE) | lightness-only contrast between the two |
+|---|---|---|---|---|
+| normal vision | #195926 | #84340A | 66.8 | 1.00 |
+| deuteranopia (simulated) | #524B2A | #5F5406 | 21.2 | 1.14 |
+| protanopia (simulated) | #5A5121 | #4B4202 | 9.5 | 1.26 |
+| tritanopia (simulated) | #04574D | #92202D | 75.6 | 1.00 |
+
+Reading: a small dE and a lightness contrast near 1.00 mean the two inks look alike to that viewer, so the printed sign, the arrow and the word must carry the direction. They always do (FLOW.md, COMPONENTS.md).
+
+TOTAL pairs checked: 152; unexpected results: 0

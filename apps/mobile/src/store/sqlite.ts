@@ -34,6 +34,8 @@ import {
   type HeldCorrection,
   type OutboxRow,
   type PersistencePort,
+  type RestoreCursor,
+  type RestoreKind,
   type StoreState,
 } from './index.ts';
 
@@ -94,6 +96,31 @@ function migrateParking(db: Db, now: string): void {
     }
   });
 }
+
+/** D4 · the table each restored kind lands in. */
+const RESTORE_TABLE: Readonly<Record<RestoreKind, string>> = {
+  days: 'day',
+  parties: 'party',
+  items: 'item',
+  entries: 'entry',
+  itemLines: 'item_line',
+  upiConfirmations: 'upi_confirmation',
+  adjustments: 'adjustment',
+  creditLimits: 'credit_limit',
+};
+
+/** D4 · a server day as this phone's record: nulls are absent on the wire, `skippedSections` is local-only. */
+const restoredDay = (r: Record<string, unknown>): DayRecord =>
+  ({
+    date: String(r.date),
+    state: String(r.state),
+    openingCash: typeof r.openingCash === 'number' ? r.openingCash : null,
+    countedCash: typeof r.countedCash === 'number' ? r.countedCash : null,
+    ...(typeof r.differenceReason === 'string' ? { differenceReason: r.differenceReason } : {}),
+    ...(typeof r.closedAt === 'string' ? { closedAt: r.closedAt } : {}),
+    ...(typeof r.startsAt === 'string' ? { startsAt: r.startsAt } : {}),
+    skippedSections: [],
+  }) as DayRecord;
 
 const rows = <T>(db: Db, sql: string, params: readonly unknown[] = []): T[] =>
   db.executeSync(sql, params).rows.map((r) => JSON.parse(String(r.json)) as T);
@@ -253,6 +280,62 @@ export function sqlitePort(db: Db, wallClock: () => string, shopId = 'pending-si
 
     putDayStart(startsAt) {
       db.executeSync("INSERT OR REPLACE INTO meta (k, v) VALUES ('dayStartsAt', ?)", [startsAt]);
+    },
+
+    /*
+     * D4 · A RESTORE PAGE: INSERT OR IGNORE, so a row already on this phone (an unsynced one above all) is
+     * never replaced, and a page applied twice adds nothing. The cursor commits with the rows, so a kill
+     * leaves either the page and its cursor or neither. No outbox row: the server already has these.
+     */
+    restorePage(kind, pageRows, next) {
+      let added = 0;
+      tx(db, () => {
+        const count = () => Number(db.executeSync('SELECT COUNT(*) AS n FROM ' + RESTORE_TABLE[kind]).rows[0]?.n ?? 0);
+        const before = count();
+        for (const r of pageRows as Record<string, unknown>[]) {
+          const json = JSON.stringify(kind === 'days' ? restoredDay(r) : r);
+          const id = String(r.id);
+          switch (kind) {
+            case 'days':
+              db.executeSync('INSERT OR IGNORE INTO day (date, json) VALUES (?, ?)', [String(r.date), json]);
+              break;
+            case 'parties':
+              db.executeSync('INSERT OR IGNORE INTO party (id, json) VALUES (?, ?)', [id, json]);
+              break;
+            case 'items':
+              db.executeSync('INSERT OR IGNORE INTO item (id, json) VALUES (?, ?)', [id, json]);
+              break;
+            case 'entries':
+              db.executeSync('INSERT OR IGNORE INTO entry (id, day_id, json) VALUES (?, ?, ?)', [id, String(r.dayId), json]);
+              break;
+            case 'itemLines':
+              db.executeSync('INSERT OR IGNORE INTO item_line (id, day_id, entry_id, json) VALUES (?, ?, ?, ?)', [id, String(r.dayId), String(r.entryId), json]);
+              break;
+            case 'upiConfirmations':
+              db.executeSync('INSERT OR IGNORE INTO upi_confirmation (id, day_id, entry_id, json) VALUES (?, ?, ?, ?)', [id, String(r.dayId), String(r.entryId), json]);
+              break;
+            case 'adjustments':
+              db.executeSync('INSERT OR IGNORE INTO adjustment (id, day_id, json) VALUES (?, ?, ?)', [id, String(r.dayId), json]);
+              break;
+            case 'creditLimits':
+              db.executeSync('INSERT OR IGNORE INTO credit_limit (id, party_id, json) VALUES (?, ?, ?)', [id, String(r.partyId), json]);
+              break;
+          }
+        }
+        added = count() - before;
+        db.executeSync("INSERT OR REPLACE INTO meta (k, v) VALUES ('restoreCursor', ?)", [JSON.stringify(next)]);
+      });
+      return added;
+    },
+
+    restoreCursor() {
+      const v = db.executeSync("SELECT v FROM meta WHERE k = 'restoreCursor'").rows[0]?.v;
+      if (v === undefined) return null;
+      try {
+        return JSON.parse(String(v)) as RestoreCursor;
+      } catch {
+        return null;
+      }
     },
 
     load(): StoreState {

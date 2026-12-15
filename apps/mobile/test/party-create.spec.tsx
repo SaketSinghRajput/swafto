@@ -91,9 +91,8 @@ describe('F-10: a party can be created from the picker, mid-entry', () => {
     press(s, 't8-picker-add');
     typeInto(s, 't8-picker-new-name', 'Agarwal Traders');
     press(s, 't8-picker-new-save');
+    // WP-S2: no advance prompt for a supplier payment.
     press(s, 't8-commit');
-    // QA-03: nothing is owed, so Add asks first; the test is about the section, so say yes.
-    press(s, 't8-advance-yes');
 
     expect(s.store.state.parties[0]?.kind).toBe('supplier');
     expect(s.store.state.entries[0]?.section).toBe('party_payment');
@@ -102,7 +101,7 @@ describe('F-10: a party can be created from the picker, mid-entry', () => {
   it('an udhar purchase on T9 can add its supplier too', () => {
     const s = newShop();
     s.openSection('purchase');
-    s.selectCommit(3); // udhar
+    s.selectCommit(2); // on credit (WP-S2: Cash, UPI, On credit)
     type(s, '3200');
     press(s, 't9-party');
     press(s, 't9-picker-add');

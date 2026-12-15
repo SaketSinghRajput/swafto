@@ -196,8 +196,8 @@ describe('P1 in every language, including the adversarial worst case', () => {
     it(language + ': the title and both group headings are in that language', () => {
       const tree = render(<PartiesList store={canonicalStore()} language={language} />);
       expect(text(byTestId(tree, 'p1-title'))).toBe(phrase('p1.title', language));
-      expect(text(byTestId(tree, 'p1-customers-title'))).toBe(phrase('p1.customers', language));
-      expect(text(byTestId(tree, 'p1-suppliers-title'))).toBe(phrase('p1.suppliers', language));
+      expect(text(byTestId(tree, 'p1-customers-title'))).toBe(phrase('s4.p1.customers', language));
+      expect(text(byTestId(tree, 'p1-suppliers-title'))).toBe(phrase('s4.p1.suppliers', language));
     });
   }
 
@@ -327,5 +327,46 @@ describe('USABILITY item 5 - the Ledger answers "who owes me, how much"', () => 
     } as never);
     expect(order()[0]).toBe('p1-customer-' + last);
     expect(customers.length).toBeGreaterThan(1);
+  });
+});
+
+describe('NAV-19 - the group heading says which way the money is owed, and is true of every row under it', () => {
+  /** The party ids drawn inside one card. */
+  const idsIn = (tree: ReturnType<typeof render>, card: string, prefix: string): string[] =>
+    all(byTestId(tree, card))
+      .map((n) => String(n.props?.testID ?? ''))
+      .filter((id) => id.startsWith(prefix) && !/-(name|balance|today)$/.test(id))
+      .map((id) => id.slice(prefix.length));
+
+  it('"Customers who owe you" holds only customers who owe; the rest are still listed, under "Customers"', () => {
+    const store = canonicalStore();
+    // Ramesh takes goods on udhar: he owes. Sunita pays more than she owes: an advance, not a debt.
+    store.append(partyLine('nav19-0', 'udhar_sales', 9_000_000, 'p-ramesh'));
+    store.append(partyLine('nav19-1', 'udhar_collection', 9_000_000, 'p-sunita'));
+    const tree = render(<PartiesList store={store} />);
+    const owing = idsIn(tree, 'p1-customers', 'p1-customer-');
+    const rest = idsIn(tree, 'p1-customers-rest', 'p1-customer-');
+    expect(owing).toContain('p-ramesh');
+    expect(owing.every((id) => store.partyBalance(id) > 0)).toBe(true);
+    expect(rest).toContain('p-sunita');
+    expect(rest.every((id) => store.partyBalance(id) <= 0)).toBe(true);
+    expect(text(byTestId(tree, 'p1-customers-rest-title'))).toBe(phrase('p1.customers', 'en'));
+    // complete: every customer, exactly once
+    const customers = store.state.parties.filter((p) => p.kind === 'customer').map((p) => p.id);
+    expect([...owing, ...rest].sort()).toEqual([...customers].sort());
+  });
+
+  it('"Suppliers you owe" holds only suppliers owed; one paid in advance moves to "Suppliers"', () => {
+    const store = canonicalStore();
+    store.append(partyLine('nav19-3', 'purchase', 9_000_000, 'p-dairy'));
+    store.append(partyLine('nav19-2', 'party_payment', 9_000_000, 'p-wholesale'));
+    const tree = render(<PartiesList store={store} />);
+    const owed = idsIn(tree, 'p1-suppliers', 'p1-supplier-');
+    const rest = idsIn(tree, 'p1-suppliers-rest', 'p1-supplier-');
+    expect(owed).toContain('p-dairy');
+    expect(owed.every((id) => store.partyBalance(id) > 0)).toBe(true);
+    expect(rest).toContain('p-wholesale');
+    expect(rest.every((id) => store.partyBalance(id) <= 0)).toBe(true);
+    expect(text(byTestId(tree, 'p1-suppliers-rest-title'))).toBe(phrase('p1.suppliers', 'en'));
   });
 });

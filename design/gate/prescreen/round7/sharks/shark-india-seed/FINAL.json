@@ -1,0 +1,11 @@
+{
+ "first_impression": 4,
+ "flow": 3,
+ "fundable_design": "no",
+ "verdict": "PASS: The Supplier tile logic (Item 1) is sound for the seed stage; however, the critical 'Money out' reconciliation defect (Item 4) and the contradictory 'closed day stays closed' copy (Item 3) are fatal to user trust. Fix these two before we touch Hindi/Odia.",
+ "_stats": {
+  "secs": 9.5,
+  "prompt_tokens": 4607,
+  "output_tokens": 104
+ }
+}

@@ -19,3 +19,16 @@ description = "i18n message keys named labelKey (false positive of generic-api-k
 targetRules = ["generic-api-key"]
 regexTarget = "line"
 regexes = ['''labelKey: ['"][a-z0-9]+\.[A-Za-z0-9]+['"]''']
+
+# Added 2026-11-29. The same false positive in a second shape: a constant typed
+# as an i18n message key, `export const UNEXPLAINED: StringKey = 't12.reason.unknown';`
+# in apps/mobile/src/screens/T12.tsx. `StringKey` is the TypeScript union of the
+# keys in apps/mobile/src/i18n/strings.ts; the value is a dotted lowercase message
+# id, never a credential. Scoped, like the one above, to one rule and one line
+# shape (the literal `: StringKey = ` annotation followed by a dotted id of
+# lowercase/alphanumeric segments), so a real key in the same file still fails.
+[[allowlists]]
+description = "constants typed StringKey holding a dotted i18n message id (false positive of generic-api-key)"
+targetRules = ["generic-api-key"]
+regexTarget = "line"
+regexes = [''': StringKey = ['"][a-z0-9]+(\.[A-Za-z0-9]+)+['"]''']

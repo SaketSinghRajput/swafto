@@ -10,7 +10,7 @@
  * The note under the rows is not decoration. A form with two buttons and no
  * explanation is a form where the distinction lives only in the developer's head.
  */
-import { EntryForm, type CommitOption } from '../components/EntryForm.tsx';
+import { EntryForm, type CancelControls, type CommitOption } from '../components/EntryForm.tsx';
 import type { LoadStatus } from '../components/Shell.tsx';
 import type { Mode as DisplayMode } from '../theme/tokens.ts';
 import type { RenderLanguage } from '../i18n/strings.ts';
@@ -43,14 +43,22 @@ export interface FormDProps {
   readonly entryPartyId?: string | null;
   /** USABILITY item 6: the entry this form just saved - said, and shown first. */
   readonly savedId?: string | null;
+  /** Round 7b: after a save the footer is Done / Add another. */
+  readonly onDone?: () => void;
+  readonly onAddAnother?: () => void;
+  /** What the saved entry's party was owed BEFORE it, for the saved line. */
+  readonly savedOwedBefore?: Paise | null;
   readonly pickingParty?: boolean;
   readonly onOpenPartyPicker?: () => void;
   readonly onChooseParty?: (partyId: string) => void;
   readonly onCancelPartyPicker?: () => void;
-  readonly selectedCommit?: number;
+  /** O-3: null is "not chosen yet" - the default, and what a tile tap opens with. */
+  readonly selectedCommit?: number | null;
   readonly onSelectCommit?: (index: number) => void;
   /** Explicit `| undefined`: the project runs `exactOptionalPropertyTypes`. */
   readonly onBack?: (() => void) | undefined;
+  /** Cancel this entry: the session's half (EntryForm's CancelControls). */
+  readonly cancel?: CancelControls | undefined;
   readonly onRetry?: () => void;
 }
 
@@ -64,13 +72,17 @@ export function FormD({
   onCommit = () => {},
   entryPartyId = null,
   savedId = null,
+  onDone = () => {},
+  onAddAnother = () => {},
+  savedOwedBefore = null,
   pickingParty = false,
   onOpenPartyPicker = () => {},
   onChooseParty = () => {},
   onCancelPartyPicker = () => {},
-  selectedCommit = 0,
+  selectedCommit = null,
   onSelectCommit = () => {},
   onBack,
+  cancel,
   onRetry = () => {},
 }: FormDProps) {
   return (
@@ -92,6 +104,9 @@ export function FormD({
       onCommit={onCommit}
       entryPartyId={entryPartyId}
       savedId={savedId}
+      onDone={onDone}
+      onAddAnother={onAddAnother}
+      savedOwedBefore={savedOwedBefore}
       pickingParty={pickingParty}
       onOpenPartyPicker={onOpenPartyPicker}
       onChooseParty={onChooseParty}
@@ -99,6 +114,7 @@ export function FormD({
       selectedCommit={selectedCommit}
       onSelectCommit={onSelectCommit}
       onBack={onBack}
+      cancel={cancel}
       onRetry={onRetry}
     />
   );

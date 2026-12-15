@@ -140,7 +140,7 @@ Engine functions actually present: **26 of 26** named by TRACEABILITY
 | P5 | What did the stock really cost me | `netPurchase` | 1 | T14 summary | **DONE** |
 | P6 | What did it cost me to keep the doors open | `totalExpenses` | 1 | T14 summary, R1 Reports | **DONE** |
 | P7 | How much of my money are my customers holding | `creditOutstanding` | 1 | T1 Today, P1 Parties, P2 Customer, R1 Reports, C1 Ask | **DONE** |
-| P8 | How much do I owe my suppliers | `supplierOutstanding` | 1 | T1 Today, P1 Parties, P3 Supplier | **DONE** |
+| P8 | How much do I owe my suppliers | `supplierOutstanding` | 1 | T1 Today, P1 Parties, P3 Supplier, P7 Supplier choice (owed per supplier, from duesByAge) | **DONE** |
 
 ### Operational outputs
 
@@ -529,12 +529,12 @@ SOURCES: package.json · docs/governance/VERIFIERS.md
 ---
 
 <!-- PLANHASH:START -->
-1e05ea8f9c4e2663  traceability  docs/spec/TRACEABILITY.md
+39c76d51af6d3643  traceability  docs/spec/TRACEABILITY.md
 02755df03079a51b  buildMap  docs/spec/source/SWAFTO-Retail-Desk-Build-Map.txt
 7de37bc9c491bedf  benchmarksResults  docs/benchmarks/BENCHMARKS-RESULTS.md
 b89e4d932c2b86a2  decisions  docs/governance/DECISIONS-AUTONOMOUS.md
 4a44974bd0ff4052  deferred  docs/handover/DEFERRED.md
-fe9bb22cfe403767  humanActions  docs/handover/HUMAN-ACTIONS.md
+f89e34c9071a56a3  humanActions  docs/handover/HUMAN-ACTIONS.md
 ecdfd659e5c7e247  legal  docs/audits/LEGAL-AUDIT.md
 a3108c480133b9e6  security  docs/audits/SECURITY-AUDIT.md
 c5434732575831f1  techDecisions  docs/spec/TECH-DECISIONS.md

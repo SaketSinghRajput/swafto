@@ -1,0 +1,39 @@
+{
+ "images": [
+  "NAV-04-day-detail-en-s1.png",
+  "NAV-20-day-detail-correction-fri20-en-s1.png",
+  "J9-07-correction-preview-en-s1.png",
+  "NAV-21-day-detail-correction-fri20-posted-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "image_2",
+   "quote": "Fri 20 Nov stays closed and does not change.",
+   "what": "This line appears directly under the entry heading in the preview.",
+   "severity": 3
+  },
+  {
+   "file": "image_1",
+   "quote": "Money out = cash expenses ₹150.00",
+   "what": "The decomposition is missing 'cash purchases' and 'cash supplier payments', which were present in previous rounds.",
+   "severity": 3
+  },
+  {
+   "file": "image_4",
+   "quote": "Correction posted on Sat 21 Nov: + ₹150.00 to Purchase · Cash, Fri 20 Nov 11:30.",
+   "what": "The correction is shown as a new entry in 'Entries today' with the same date and time as the original.",
+   "severity": 2
+  },
+  {
+   "file": "image_3",
+   "quote": "Nothing posted is ever deleted. A correction can only add what was missed; a wrong one can be cancelled from its row only while Sat 21 Nov is open.",
+   "what": "The copy for the correction preview does not match the 'Fri 20 Nov stays closed and does not change' line in item 3, which states that corrections are posted on the next business day.",
+   "severity": 4
+  }
+ ],
+ "_stats": {
+  "secs": 22.6,
+  "prompt_tokens": 7329,
+  "output_tokens": 348
+ }
+}

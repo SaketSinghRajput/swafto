@@ -44,6 +44,12 @@ export interface PrimaryButtonProps {
    * is derived from the registry minimum, so none can go under it.
    */
   readonly size?: 'md' | 'lg' | 'xl';
+  /**
+   * A SECOND LINE INSIDE THE BUTTON, for a choice whose consequence belongs to the choice ("Start a new
+   * book" and what happens to the old one). The button becomes a rounded box (radius 24, design
+   * COMPONENTS.md round 5) rather than a pill, because a pill clips two wrapped lines. Body copy: it wraps.
+   */
+  readonly detail?: string;
 }
 
 export function PrimaryButton({
@@ -54,6 +60,7 @@ export function PrimaryButton({
   disabled = false,
   variant = 'primary',
   size = 'xl',
+  detail,
 }: PrimaryButtonProps) {
   const t = tokens(display);
 
@@ -98,7 +105,7 @@ export function PrimaryButton({
     <Pressable
       testID={testID}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={detail === undefined ? label : label + '. ' + detail}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -115,7 +122,8 @@ export function PrimaryButton({
         minWidth: t.touchTarget,
         margin: t.space.sm,
         paddingHorizontal: t.space.md,
-        borderRadius: t.radius.pill,
+        ...(detail === undefined ? {} : { paddingVertical: t.space.sm }),
+        borderRadius: detail === undefined ? t.radius.pill : t.radius.xl,
         backgroundColor: fill,
         borderWidth: rim === undefined ? 0 : t.edgeWidth,
         borderColor: rim,
@@ -136,6 +144,22 @@ export function PrimaryButton({
       >
         {label}
       </Text>
+      {detail === undefined ? null : (
+        <Text
+          testID={testID + '-detail'}
+          maxFontSizeMultiplier={t.maxFontScale}
+          style={{
+            marginTop: t.space.xs,
+            fontFamily: t.font.regular,
+            fontSize: t.type.label,
+            lineHeight: t.leading(t.type.label),
+            color: disabled ? t.color.inkMuted : t.color.ink,
+            textAlign: 'center',
+          }}
+        >
+          {detail}
+        </Text>
+      )}
     </Pressable>
   );
 }

@@ -1,0 +1,39 @@
+{
+ "images": [
+  "J6-04-supplier-bought-saved-en-s1.png",
+  "J6-06-supplier-paid-owed-en-s1.png",
+  "J6-07-supplier-paid-excess-en-s1.png",
+  "NAV-19-ledger-suppliers-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "J6-06-supplier-paid-owed-en-s1.png",
+   "quote": "Saved ₹300.00. Settles ₹300.00 of the ₹600.00 you owe Mahesh Traders.",
+   "what": "The copy is correct for this scenario (settling exactly what is owed), but it fails to distinguish between a 'Settlement' and an 'Advance'. The user pays ₹300, owes ₹600. This is a partial settlement. The current phrasing treats the entire transaction as if it were settling the debt, which is factually incomplete.",
+   "severity": 2
+  },
+  {
+   "file": "J6-07-supplier-paid-excess-en-s1.png",
+   "quote": "Saved ₹900.00. Settles ₹600.00 of the ₹600.00 you owe Mahesh Traders, and an advance of ₹300.00.",
+   "what": "The copy correctly identifies the advance component (₹300), but it frames the entire transaction as 'Settles'. The user is not settling anything here; they are paying off a debt AND giving an advance. The verb 'Settles' is misleading because ₹600 of the ₹900 paid is NOT settling anything—it's creating new debt.",
+   "severity": 2
+  },
+  {
+   "file": "NAV-19-ledger-suppliers-en-s1.png",
+   "quote": "Suppliers you owe",
+   "what": "The heading 'Suppliers you owe' implies that the list below contains only suppliers with outstanding balances. However, this screen also serves as a picker for suppliers you have paid off but want to record a purchase on credit against. The current copy is too narrow and doesn't reflect the dual purpose of this section.",
+   "severity": 1
+  },
+  {
+   "file": "J6-04-supplier-bought-saved-en-s1.png",
+   "quote": "Saved ₹200.00.",
+   "what": "This screen shows a purchase made 'On credit from the supplier'. The 'Saved' line is present, but it lacks context. Unlike the 'Pay supplier' screens (images 2 & 3), there is no mention of settling an existing debt or creating new debt. This creates inconsistency in how different transaction types are communicated.",
+   "severity": 1
+  }
+ ],
+ "_stats": {
+  "secs": 28.3,
+  "prompt_tokens": 7328,
+  "output_tokens": 529
+ }
+}

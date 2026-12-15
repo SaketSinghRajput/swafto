@@ -1,0 +1,39 @@
+{
+ "images": [
+  "NAV-03-past-days-scrolled-en-s1.png",
+  "NAV-17-reports-bridge-week-en-s1.png",
+  "J8-16-day-closed-en-s1.png",
+  "J8-17-day-closed-details-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "NAV-17-reports-bridge-week-en-s1.png",
+   "quote": "Money out ₹6,820.00 = cash purchases ₹3,800.00 + cash expenses ₹1,020.00 + cash supplier payments ₹2,000.00",
+   "what": "The 'Money out' line in the Reports bridge is decomposed into three parts (cash purchases, cash expenses, cash supplier payments). This contradicts the thesis for Item 4, which states: 'Today's hero... is not decomposed'. The decomposition only applies to 'Past days rows', 'Reports card', and 'drawer detail', but the image shows it on the main Reports bridge summary.",
+   "severity": 3
+  },
+  {
+   "file": "NAV-03-past-days-scrolled-en-s1.png",
+   "quote": "Money out ₹3,220.00 = cash purchases ₹3,000.00 + cash expenses ₹220.00",
+   "what": "The 'Past days' row for Fri 20 Nov is decomposed into three parts (cash purchases, cash expenses). The thesis for Item 4 states: 'Today's hero... is not decomposed'. While the image shows decomposition in 'Past days', it does not show the 'Today' hero screen. However, the absence of a clear visual example of the 'Today' hero being non-decomposed (as per the thesis) suggests this design rule may not be fully implemented or tested.",
+   "severity": 2
+  },
+  {
+   "file": "J8-17-day-closed-details-en-s1.png",
+   "quote": "Adjustment: Fake note received Takes it off the cash you should have. -₹50.00",
+   "what": "The adjustment entry is shown as a separate line item with its own amount (-₹50.00), but the thesis for Item 4 states: 'It is now decomposed... Shown as one extra muted line'. The image shows the adjustment as a distinct, non-muted line item, which may not align with the intended design for how adjustments should be presented in the context of 'Money out' decomposition.",
+   "severity": 2
+  },
+  {
+   "file": "NAV-03-past-days-scrolled-en-s1.png",
+   "quote": "Matched ✓",
+   "what": "The 'Matched' status is shown with a checkmark next to the Fri 20 Nov entry. The thesis for Item 3 states: 'Check before posting (J9-07), Post this correction (J9-08)'. The image shows a 'Matched' status, which may not be related to the correction flow described in the thesis. This could indicate a lack of clarity or consistency in how corrections are handled.",
+   "severity": 1
+  }
+ ],
+ "_stats": {
+  "secs": 31.2,
+  "prompt_tokens": 7295,
+  "output_tokens": 623
+ }
+}

@@ -12,16 +12,18 @@
  */
 import { describe, it, expect } from 'vitest';
 import { CorrectDay } from './T16.tsx';
-import { canonicalStore, adversarialStore, closedStore, closedAdversarialStore, returnsStore } from './registry.tsx';
+import { canonicalStore, adversarialStore, closedStore, closedAdversarialStore, returnsStore, historyStore, openHistoryStore } from './registry.tsx';
 import { Session } from '../app/session.tsx';
 import { App } from '../app/App.tsx';
 import { render, all, byTestId, byType, text } from '../../test/render.tsx';
 import { undersizedTargets, undersizedText, failingContrast } from '../../test/a11y.tsx';
 import { CANONICAL_DATE } from '@swafto/fixtures';
-import { formatPaise, isEventSection } from '@swafto/formula-engine';
-import { TOUCH_TARGET_MIN_DP, CHROME_FONT_SCALE_CAP } from '@swafto/values';
-import { phrase, type Language } from '../i18n/strings.ts';
+import { add, addDays, formatPaise, isEventSection } from '@swafto/formula-engine';
 import type { Store } from '../store/index.ts';
+import { dateLine, fill } from '../components/DayParts.tsx';
+import { partyName } from '../components/ReportParts.tsx';
+import { TOUCH_TARGET_MIN_DP, CHROME_FONT_SCALE_CAP } from '@swafto/values';
+import { phrase, strings, type Language } from '../i18n/strings.ts';
 
 const T0 = CANONICAL_DATE + 'T22:00:00.000Z';
 
@@ -84,6 +86,9 @@ describe('D7 - the closed day is never written', () => {
     press(s, 't16-entry-c-01');
     for (const d of '50') s.press(d as '0');
     press(s, 't16-add');
+    // NAV-20: Add shows what will happen; only "Post this correction" posts.
+    expect(store.state.heldCorrections ?? []).toEqual([]);
+    press(s, 't16-post');
 
     expect(store.state.entries).toEqual(entriesBefore);
     expect(store.primary().p4NetSales.value).toBe(salesBefore);
@@ -103,6 +108,17 @@ describe('D7 - the closed day is never written', () => {
     expect(text(byTestId(tree, 't16-target-line'))).toContain(phrase('section.cash_sales', 'en') + ' of ');
     expect(byTestId(tree, 't16-add').props.disabled).toBe(true);
     expect(byTestId(tree, 'keypad')).toBeTruthy();
+  });
+
+  it('HT-06: with an entry chosen, the "Adds to" card comes before the explanation, so a 2.0 text scale cannot push it under the keypad', () => {
+    const s = sessionOn(closedStore());
+    s.openCorrection();
+    s.chooseCorrectionTarget('c-01');
+    const order = all(render(<App session={s} />)).map((n) => n.props?.testID);
+    const at = (id: string) => order.indexOf(id);
+    expect(at('t16-target')).toBeGreaterThan(-1);
+    expect(at('t16-target')).toBeLessThan(at('t16-frozen'));
+    expect(at('t16-target')).toBeLessThan(at('t16-next-day'));
   });
 
   it('the recorded outcome is said in its own words', () => {
@@ -188,5 +204,98 @@ describe('T16 accessibility and its keypad', () => {
           .filter((id) => /nav|tabbar|bottom-bar/i.test(id)),
       ).toEqual([]);
     }
+  });
+});
+
+describe('NAV-20 · check before posting - the preview says what posting will do (O-10, N32)', () => {
+  const en = strings('en');
+  const money = (n: number) => formatPaise(n, { withSign: false });
+  const yesterday = addDays(CANONICAL_DATE, -1);
+  /** Earlier closed days with TODAY OPEN: the correction lands today. */
+  const openToday = (): Store => openHistoryStore(3);
+  /** Day detail of yesterday -> tap a row -> type -> Add. */
+  const checking = (store: Store, id: string, digits: string): Session => {
+    const s = sessionOn(store);
+    s.openDay(yesterday);
+    s.correctEntry(id);
+    for (const d of digits) s.press(d as '0');
+    expect(s.checkCorrection()).toBe(true);
+    return s;
+  };
+
+  it('says the closed day stays closed, names the day it is posted on, and shows no keypad', () => {
+    const store = openToday();
+    const s = checking(store, 'h1-c-08', '150');
+    expect(s.state.screen).toBe('T16');
+    const tree = render(<App session={s} />);
+    expect(text(byTestId(tree, 't16-check-title'))).toBe(en('s4.check.title'));
+    expect(text(byTestId(tree, 't16-check-stays'))).toBe(fill(en('s4.check.stays'), { d: dateLine(yesterday, en) }));
+    expect(text(byTestId(tree, 't16-check-posted'))).toBe(
+      fill(en('s4.check.postedOn'), { x: money(15000), d: dateLine(CANONICAL_DATE, en) }),
+    );
+    expect(text(byTestId(tree, 't16-check-note'))).toBe(en('s4.check.note'));
+    expect(all(tree).some((n) => n.props?.testID === 'keypad')).toBe(false);
+    expect(all(tree).some((n) => n.props?.testID === 't16-add')).toBe(false);
+  });
+
+  it('before and after: every figure it shows is what posting then shows', () => {
+    const store = openToday();
+    const s = checking(store, 'h1-c-08', '150');
+    const p = store.correctionPreview('h1-c-08', 15000);
+    const original = store.findEntry('h1-c-08')!;
+    const tree = render(<App session={s} />);
+    expect(text(byTestId(tree, 't16-check-entry'))).toContain(money(original.amount));
+    expect(text(byTestId(tree, 't16-check-entry'))).toContain(money(add(original.amount, 15000)));
+    expect(text(byTestId(tree, 't16-check-section'))).toContain(money(p.section.before));
+    expect(text(byTestId(tree, 't16-check-section'))).toContain(money(p.section.after));
+    expect(text(byTestId(tree, 't16-check-party'))).toContain(fill(en('s4.check.owe'), { name: partyName(store, p.party!.partyId) }));
+    expect(text(byTestId(tree, 't16-check-party'))).toContain(money(p.party!.after));
+    const revision = store.revision;
+    byTestId(tree, 't16-post').props.onPress();
+    expect(store.revision).not.toBe(revision);
+    expect(store.sectionTotal('purchase')).toBe(p.section.after);
+    expect(store.partyBalance(p.party!.partyId)).toBe(p.party!.after);
+  });
+
+  it('Back on the preview returns to the amount, posts nothing, and Back again returns to the Day detail', () => {
+    const store = openToday();
+    const s = checking(store, 'h1-c-08', '150');
+    const revision = store.revision;
+    expect(s.back()).toBe(true);
+    expect(s.state.screen).toBe('T16');
+    expect(s.state.correction?.checking ?? false).toBe(false);
+    expect(s.state.draftPaise).toBe(15000);
+    expect(store.revision).toBe(revision);
+    s.back();
+    expect(s.state.screen).toBe('T15');
+    expect(s.state.viewDay).toBe(yesterday);
+  });
+
+  it('today closed: it says the correction waits for the next day, and draws no cash line it cannot know', () => {
+    const store = historyStore(3);
+    const s = checking(store, 'h1-c-08', '150');
+    const tree = render(<App session={s} />);
+    expect(text(byTestId(tree, 't16-check-posted'))).toBe(
+      fill(en('s4.check.held'), { x: money(15000), d: dateLine(addDays(CANONICAL_DATE, 1), en) }),
+    );
+    expect(all(tree).some((n) => n.props?.testID === 't16-check-cash')).toBe(false);
+  });
+
+  it('a cash correction shows the book cash before and after', () => {
+    const store = openToday();
+    const s = checking(store, 'h1-c-10', '20');
+    const p = store.correctionPreview('h1-c-10', 2000);
+    const tree = render(<App session={s} />);
+    expect(text(byTestId(tree, 't16-check-cash'))).toContain(money(p.cash!.before));
+    expect(text(byTestId(tree, 't16-check-cash'))).toContain(money(p.cash!.after));
+    expect(all(tree).some((n) => n.props?.testID === 't16-check-party')).toBe(false);
+  });
+
+  it('nothing typed: the check refuses and no preview is shown', () => {
+    const s = sessionOn(openToday());
+    s.openDay(yesterday);
+    s.correctEntry('h1-c-08');
+    expect(s.checkCorrection()).toBe(false);
+    expect(s.state.correction?.checking ?? false).toBe(false);
   });
 });

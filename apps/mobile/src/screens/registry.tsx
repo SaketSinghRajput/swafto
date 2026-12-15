@@ -28,6 +28,7 @@ import { DayCloseList } from './T5.tsx';
 import { OpeningCash } from './T6.tsx';
 import { FormB } from './T8.tsx';
 import { FormC } from './T9.tsx';
+import { LockOffer } from './X4.tsx';
 import { FormD } from './T10.tsx';
 import { CashCheck } from './T11.tsx';
 import { CashDifference } from './T12.tsx';
@@ -41,6 +42,8 @@ import { Onboarding } from './X1.tsx';
 import { PartiesList } from './P1.tsx';
 import { CustomerDetail } from './P2.tsx';
 import { SupplierDetail } from './P3.tsx';
+import { Supplier } from './P7.tsx';
+import { PastDay } from './T15.tsx';
 import { Settings } from './S1.tsx';
 import { About } from './S5.tsx';
 import { Help } from './S6.tsx';
@@ -60,6 +63,9 @@ import { CodeProblem } from './A5.tsx';
 import { SessionExpired } from './A6.tsx';
 import { NumberChanged } from './A7.tsx';
 import { LogoutConfirm } from './A8.tsx';
+import { BookFound } from './A9.tsx';
+import { GetHelp } from './A10.tsx';
+import type { BookState } from '../app/session.tsx';
 import { ReturnOrExchange } from './T18.tsx';
 import { CorrectDay } from './T16.tsx';
 import { Session, type ChatState, type ReturnFlow } from '../app/session.tsx';
@@ -89,6 +95,7 @@ import {
   CANONICAL_DATE,
 } from '@swafto/fixtures';
 import {
+  add,
   addDays,
   buildReturnEvent,
   divideMoney,
@@ -223,6 +230,18 @@ export const historyStore = (days = 30): Store => {
 };
 
 /**
+ * WP-S4: `historyStore`'s earlier closed days with TODAY OPEN - the canonical
+ * day as typed, not closed. A correction of an earlier day lands on it now
+ * (O-10) instead of being held, which is the case Day detail and the
+ * correction preview are mostly read in.
+ */
+export const openHistoryStore = (days = 3): Store => {
+  const base = canonicalInput();
+  const state: StoreState = { ...historyStore(days).state, day: base.day, entries: base.entries };
+  return new Store(memoryPort(state), () => state.day.date + 'T12:00:00.000+05:30');
+};
+
+/**
  * A DAY WITH RETURNS IN IT, BUILT THE WAY THE APP BUILDS THEM - through
  * `buildReturnEvent` and `store.appendEvent`, never as hand-typed rows, so a
  * fixture can never hold an event the engine would refuse.
@@ -256,6 +275,50 @@ export const returnsStore = (store: Store): Store => {
   };
   record(cash, RETURN_IDS.partial, big ? 12345600 : 120000, 'cash');
   if (udhar !== undefined) record(udhar, RETURN_IDS.pending, udhar.amount, 'pending');
+  return store;
+};
+
+/**
+ * CANCEL THIS ENTRY: the canonical shop with its first cash sale cancelled
+ * through `store.cancel` - the same path the phone takes - so the panel shows
+ * the original struck through and the pair gone from the total.
+ */
+const CANCEL_ROW_ID = '01890000-0000-7000-8000-c0000000ca01';
+const firstCashOf = (store: Store): string => store.state.entries.find((e) => e.section === 'cash_sales')?.id ?? '';
+const cancelledStore = (): Store => {
+  const store = canonicalStore();
+  store.cancel({ targetId: firstCashOf(store), id: CANCEL_ROW_ID, createdAt: store.state.day.date + 'T13:05:00.000+05:30' });
+  return store;
+};
+const cancelControls = (asking: string | null, justCancelled: string | null) => ({
+  asking,
+  justCancelled,
+  onAsk: () => {},
+  onConfirm: () => {},
+  onDismiss: () => {},
+  onEnterAgain: () => {},
+});
+const linkedSaleOf = (store: Store): string => store.findEntry(RETURN_IDS.partial)?.refersToEntryId ?? '';
+
+/**
+ * LIVE DEMO S3-6: the canonical shop after paying a supplier ₹300 more than the
+ * shop owed all its suppliers together, so the shop total is an advance. Paid
+ * through `append` like any payment; the figure is the engine's own total plus
+ * a typed constant, so the panel reads -₹300 whatever the fixture holds.
+ */
+const supplierAdvanceStore = (): Store => {
+  const store = canonicalStore();
+  const owed = store.primary().p8SupplierOutstanding.value;
+  store.append({
+    id: '01890000-0000-7000-8000-c0000000a036',
+    dayId: store.state.day.date,
+    section: 'party_payment',
+    amount: add(owed > 0 ? owed : 0, 30000),
+    mode: 'cash',
+    partyId: 'p-wholesale',
+    source: 'manual',
+    createdAt: store.state.day.date + 'T12:17:00.000+05:30',
+  } as Entry);
   return store;
 };
 
@@ -476,6 +539,34 @@ const authCase = (screen: string, id: string, caption: string, el: ReactElement)
   element: () => cloneElement(el, { language: 'en', display: 'comfort' } as never),
 });
 
+/**
+ * INVITE GATE: ONE INVITE-MODE STATE IN EVERY LANGUAGE. `authCase` lays a state
+ * out in English only, and the invite copy is new in all three - so each state
+ * is laid out in Hindi, Odia and the longest pseudo-locale as well, where a
+ * line that fits in English is most likely to clip.
+ */
+const LANGUAGE_PASS: readonly { readonly language: RenderLanguage; readonly display: DisplayMode; readonly sheet: boolean }[] = [
+  { language: 'en', display: 'comfort', sheet: true },
+  { language: 'hi', display: 'comfort', sheet: false },
+  { language: 'or', display: 'comfort', sheet: true },
+  { language: 'longest', display: 'focus', sheet: false },
+];
+const everyLanguage = (screen: string, id: string, caption: string, el: ReactElement): ScreenCase[] =>
+  LANGUAGE_PASS.map(({ language, display, sheet }) => ({
+    id: id + '-' + language,
+    screen,
+    caption: caption + ' - ' + language + ', ' + display,
+    language,
+    display,
+    sheet,
+    element: () => cloneElement(el, { language, display } as never),
+  }));
+
+/** RTI-7: a phone that signed in the day before the canonical day, as the host hands it to Today. Synthetic. */
+const CASE_NEW_PHONE = { id: 'dev-new', date: '2026-07-14' } as const;
+/** F1: the local date the server's pending erasure falls on. */
+const CASE_ERASURE = { date: '2026-08-13' } as const;
+
 export const SCREEN_CASES: readonly ScreenCase[] = [
   ...standardCases('T2', 'T2 Today - the first run', (_store, language, display) => (
     <TodayFirstRun store={firstRunStore()} language={language} display={display} />
@@ -546,6 +637,24 @@ export const SCREEN_CASES: readonly ScreenCase[] = [
     sheet: true,
     element: () => <Onboarding language="or" display="comfort" />,
   },
+  {
+    id: 'X1-day-sheet',
+    screen: 'X1',
+    caption: 'X1 Onboarding - the business-day sheet open (J1-11)',
+    language: 'or',
+    display: 'comfort',
+    sheet: true,
+    element: () => <Onboarding language="or" display="comfort" shopName={CANONICAL_SHOP_NAME} dayStartSheetOpen />,
+  },
+  {
+    id: 'X1-day-sheet-longest',
+    screen: 'X1',
+    caption: 'X1 Onboarding - business-day sheet, longest strings at the largest type',
+    language: 'longest',
+    display: 'focus',
+    sheet: false,
+    element: () => <Onboarding language="longest" display="focus" dayStartSheetOpen dayStartsAt="04:00" />,
+  },
   ...standardCases('P1', 'P1 Parties', (store, language, display) => (
     <PartiesList store={store} language={language} display={display} />
   )),
@@ -565,6 +674,80 @@ export const SCREEN_CASES: readonly ScreenCase[] = [
       display={display}
     />
   )),
+  /* WP-S2 J6-01: the supplier picker, each row with what is owed from `duesByAge`. */
+  ...standardCases('P7', 'P7 Supplier - the picker', (store, language, display) => (
+    <Supplier store={store} language={language} display={display} />
+  )),
+  /* WP-S2 J6-02: one chosen - "You owe ..." leads, Bought and Paid below. */
+  {
+    id: 'P7-choice',
+    screen: 'P7',
+    caption: 'P7 Supplier - chosen, what is owed, Bought or Paid',
+    language: 'en',
+    display: 'comfort',
+    sheet: true,
+    element: () => {
+      const store = canonicalStore();
+      return <Supplier store={store} supplierId={firstOf(store, 'supplier')} language="en" display="comfort" />;
+    },
+  },
+  {
+    id: 'P7-choice-or',
+    screen: 'P7',
+    caption: 'P7 Supplier - chosen, Odia, Comfort',
+    language: 'or',
+    display: 'comfort',
+    sheet: true,
+    element: () => {
+      const store = canonicalStore();
+      return <Supplier store={store} supplierId={firstOf(store, 'supplier')} language="or" display="comfort" />;
+    },
+  },
+  ...standardCases('T15', 'T15 Earlier day - read-only', (store, language, display) => (
+    <PastDay store={store} date={CANONICAL_DATE} language={language} display={display} />
+  )),
+  /* WP-S2 NAV-03: the loaded state - a day this phone holds, which the canonical shop alone does not. */
+  ...(['en', 'or'] as const).map((language) => ({
+    id: 'T15-loaded' + (language === 'or' ? '-or' : ''),
+    screen: 'T15',
+    caption: 'T15 Earlier day - entries listed, ' + (language === 'or' ? 'Odia' : 'English'),
+    language,
+    display: 'comfort' as const,
+    sheet: true,
+    element: () => {
+      const store = historyStore(3);
+      const days = store.state.pastDays ?? [];
+      return <PastDay store={store} date={days[days.length - 1]?.date ?? null} language={language} display="comfort" />;
+    },
+  })),
+  /*
+   * WP-S4 NAV-07/08/20: Day detail as Reports opens it - every engine figure for
+   * the day, a correction of it already posted (and the day it landed on), and
+   * the rows offered for correcting. Today is open, so the correction landed today.
+   */
+  ...everyLanguage(
+    'T15',
+    'T15-detail',
+    'T15 Day detail - engine figures, a correction posted, rows offered for correcting',
+    (() => {
+      const store = openHistoryStore(3);
+      store.postCorrection({ id: 'cor-s4', originalId: 'h1-c-08', amount: 15000 });
+      return <PastDay store={store} date={addDays(CANONICAL_DATE, -1)} onBack={() => {}} onCorrect={() => {}} />;
+    })(),
+  ),
+  /* WP-S4 NAV-02/05/06: the period picker on Day (stepping the closed days) and on Custom (two ends). */
+  ...everyLanguage(
+    'R1',
+    'R1-period-day',
+    'R1 Reports - Day chosen: one closed day, its bridge and its line',
+    <Reports store={historyStore()} period={{ kind: 'day', day: addDays(CANONICAL_DATE, -1) }} />,
+  ),
+  ...everyLanguage(
+    'R1',
+    'R1-period-custom',
+    'R1 Reports - Custom: from and to stepped through closed days, up to 366',
+    <Reports store={historyStore()} period={{ kind: 'custom', from: addDays(CANONICAL_DATE, -10), to: addDays(CANONICAL_DATE, -1) }} />,
+  ),
   /*
    * R1 - THE THIRD TAB, WRITTEN OUT RATHER THAN PRODUCED, FOR TWO REASONS.
    *
@@ -979,6 +1162,38 @@ export const SCREEN_CASES: readonly ScreenCase[] = [
     />
   )),
 
+  /*
+   * NAV-13 - THE APP-LOCK SHEET over Settings, in Odia, Hindi and English and at
+   * the largest type (longest strings, Focus). The sheet is the screen here.
+   */
+  ...(
+    [
+      ['S1-lock-sheet-en', 'en', 'comfort', false],
+      ['S1-lock-sheet-od', 'or', 'comfort', true],
+      ['S1-lock-sheet-hi', 'hi', 'comfort', false],
+      ['S1-lock-sheet-longest', 'longest', 'focus', false],
+    ] as const
+  ).map(
+    ([id, language, display, adversarial]): ScreenCase => ({
+      id,
+      screen: 'S1',
+      caption: 'S1 Settings - the app-lock sheet open (' + language + ', ' + display + ')',
+      language,
+      display,
+      sheet: language !== 'longest',
+      element: () => (
+        <Settings
+          store={adversarial ? adversarialStore() : canonicalStore()}
+          language={language}
+          display={display}
+          shopName={ADVERSARIAL_SHOP.name}
+          lockSheet
+          onBack={() => {}}
+        />
+      ),
+    }),
+  ),
+
   ...standardCases('S5', 'S5 About this app', (store, language, display) => (
     <About
       store={store}
@@ -1096,6 +1311,42 @@ export const SCREEN_CASES: readonly ScreenCase[] = [
       <ConfirmDelete store={adversarialStore()} language="longest" display="focus" signedIn={false} />
     ),
   },
+  /*
+   * F1: the deletion-code step - a code typed in part, and a refused code said
+   * in words. Longest copy, largest type: the keypad sits in the scroll.
+   */
+  {
+    id: 'S8-code',
+    screen: 'S8',
+    caption: 'S8 F1 - the deletion code sent to the registered number, half typed',
+    language: 'longest',
+    display: 'focus',
+    sheet: true,
+    element: () => (
+      <ConfirmDelete
+        store={adversarialStore()}
+        language="longest"
+        display="focus"
+        codeStep={{ code: '482', busy: false, problem: null }}
+      />
+    ),
+  },
+  {
+    id: 'S8-code-invalid',
+    screen: 'S8',
+    caption: 'S8 F1 - the server refused the code; the boxes are empty and the reason is said',
+    language: 'longest',
+    display: 'focus',
+    sheet: true,
+    element: () => (
+      <ConfirmDelete
+        store={emptyStore()}
+        language="longest"
+        display="focus"
+        codeStep={{ code: '', busy: false, problem: 'invalid' }}
+      />
+    ),
+  },
   {
     id: 'S8-scheduled',
     screen: 'S8',
@@ -1155,6 +1406,7 @@ export const SCREEN_CASES: readonly ScreenCase[] = [
         display="comfort"
         answer={planAnswer({ previewAvailable: false, everPremium: true }, true)}
         offer={READY_OFFER}
+        purchaseOpen
         onBack={() => {}}
       />
     ),
@@ -1498,6 +1750,46 @@ export const SCREEN_CASES: readonly ScreenCase[] = [
     sheet: false,
     element: () => <Today store={adversarialStore()} language="longest" display="focus" />,
   },
+  ...everyLanguage(
+    'T1',
+    'T1-new-phone',
+    'T1 Today - RTI-7: a new phone signed in to the shop',
+    <Today store={canonicalStore()} newPhone={CASE_NEW_PHONE} />,
+  ),
+  ...everyLanguage(
+    'T1',
+    'T1-erasure',
+    'T1 Today - F1: this shop\'s account is set to be deleted, with Keep my account',
+    <Today store={canonicalStore()} pendingErasure={CASE_ERASURE} />,
+  ),
+  {
+    id: 'T1-erasure-adversarial',
+    screen: 'T1',
+    caption: 'T1 Today - F1 pending-erasure notice with the new-phone notice, longest strings',
+    language: 'longest',
+    display: 'focus',
+    sheet: false,
+    element: () => (
+      <Today
+        store={adversarialStore()}
+        language="longest"
+        display="focus"
+        newPhone={CASE_NEW_PHONE}
+        pendingErasure={CASE_ERASURE}
+      />
+    ),
+  },
+  {
+    id: 'T1-new-phone-adversarial',
+    screen: 'T1',
+    caption: 'T1 Today - RTI-7 notice over the adversarial shop, longest strings',
+    language: 'longest',
+    display: 'focus',
+    sheet: false,
+    element: () => (
+      <Today store={adversarialStore()} language="longest" display="focus" newPhone={CASE_NEW_PHONE} />
+    ),
+  },
   {
     id: 'T1-error',
     screen: 'T1',
@@ -1767,6 +2059,19 @@ export const SCREEN_CASES: readonly ScreenCase[] = [
     'A3 Phone number - no signal when sending',
     <PhoneNumber phone={CASE_PHONE} problem="offline" onBack={() => {}} />,
   ),
+  ...everyLanguage(
+    'A3',
+    'A3-invite',
+    'A3 Phone number - invite mode: no SMS, "Next"',
+    <PhoneNumber phone={CASE_PHONE} mode="invite" digits={8} onBack={() => {}} />,
+  ),
+  // LIVE DEMO S3-4: a first run, before any reply - no digit count, no promise of an SMS.
+  ...everyLanguage(
+    'A3',
+    'A3-neutral',
+    'A3 Phone number - first run, no reply yet: no digit count',
+    <PhoneNumber phone={CASE_PHONE} mode={null} onBack={() => {}} />,
+  ),
   ...standardCases('A4', 'A4 Enter the code - three digits in', (_store, language, display) => (
     <CodeEntry
       language={language}
@@ -1788,6 +2093,18 @@ export const SCREEN_CASES: readonly ScreenCase[] = [
     'A4 Enter the code - no signal when checking, after two resends',
     <CodeEntry phone={CASE_PHONE} code="987654" problem="offline" resends={2} onBack={() => {}} />,
   ),
+  ...everyLanguage(
+    'A4',
+    'A4-invite',
+    'A4 Enter the code - invite mode, eight boxes in two fours, five in',
+    <CodeEntry phone={CASE_PHONE} code="48210" mode="invite" digits={8} onPaste={() => {}} onBack={() => {}} />,
+  ),
+  ...everyLanguage(
+    'A4',
+    'A4-invite-full',
+    'A4 Enter the code - invite mode, all eight in, checking',
+    <CodeEntry phone={CASE_PHONE} code="48210937" mode="invite" digits={8} busy onBack={() => {}} />,
+  ),
   ...standardCases('A5', 'A5 Code problem - it does not match', (_store, language, display) => (
     <CodeProblem language={language} display={display} problem="mismatch" onBack={() => {}} />
   )),
@@ -1799,6 +2116,91 @@ export const SCREEN_CASES: readonly ScreenCase[] = [
     <CodeProblem problem="locked" retryAfterSeconds={598} onBack={() => {}} />,
   ),
   authCase('A5', 'A5-no-code', 'A5 Code problem - still no code', <CodeProblem problem="noCode" onBack={() => {}} />),
+  ...everyLanguage(
+    'A5',
+    'A5-invite-expired',
+    'A5 Code problem - invite mode, dead: ask SWAFTO, no send button',
+    <CodeProblem problem="expired" mode="invite" digits={8} onBack={() => {}} />,
+  ),
+  ...everyLanguage(
+    'A5',
+    'A5-invite-locked',
+    'A5 Code problem - invite mode, too many tries, plus the ask line',
+    <CodeProblem problem="locked" retryAfterSeconds={598} mode="invite" digits={8} onBack={() => {}} />,
+  ),
+  ...everyLanguage(
+    'A5',
+    'A5-invite-mismatch',
+    'A5 Code problem - invite mode, does not match (eight digits)',
+    <CodeProblem problem="mismatch" mode="invite" digits={8} onBack={() => {}} />,
+  ),
+  /*
+   * LIVE DEMO: THE FOUR DEFECTS THAT ARE A MATTER OF LAYOUT, IN EVERY LANGUAGE.
+   * S4-1: five expense modes wrap to two rows, the chosen one (Udhar) in the
+   * second row's corner. S3-6: the Ledger with suppliers paid in advance. S3-1:
+   * the Sales list with one sale returned in full and one in part.
+   */
+  /* X4 (Saket, 2026-11-20): the app-lock offer at the end of setup, and its no-screen-lock note. */
+  ...standardCases('X4', 'X4 App lock offer - Turn on or Not now', (_store, language, display) => (
+    <LockOffer language={language} display={display} />
+  )),
+  ...everyLanguage(
+    'X4',
+    'X4-no-screen-lock',
+    'X4 App lock offer - this phone has no screen lock: the note and Continue',
+    <LockOffer noScreenLock />,
+  ),
+  /*
+   * CANCEL THIS ENTRY (docs/design/CANCEL-ENTRY-GATE.md section 4), every language:
+   * the confirm naming the entry; the line struck through with "Enter it again
+   * correctly" above it; and a returned sale, whose sheet says to cancel the
+   * return first and offers no cancel.
+   */
+  ...(() => {
+    const store = canonicalStore();
+    return everyLanguage(
+      'T7',
+      'T7-cancel-confirm',
+      'T7 Sales - "Cancel this entry?" naming the line and its figure',
+      <FormA store={store} cancel={cancelControls(firstCashOf(store), null)} />,
+    );
+  })(),
+  ...(() => {
+    const store = cancelledStore();
+    return everyLanguage(
+      'T7',
+      'T7-cancelled',
+      'T7 Sales - a sale cancelled: struck through, "cancelled", and "Enter it again correctly"',
+      <FormA store={store} cancel={cancelControls(null, firstCashOf(store))} />,
+    );
+  })(),
+  ...(() => {
+    const store = returnsStore(canonicalStore());
+    return everyLanguage(
+      'T7',
+      'T7-cancel-linked',
+      'T7 Sales - a returned sale: "Cancel the return first", no cancel button',
+      <FormA store={store} cancel={cancelControls(linkedSaleOf(store), null)} />,
+    );
+  })(),
+  ...everyLanguage(
+    'T9',
+    'T9-five-modes',
+    'T9 Expense - five modes on two rows, Udhar chosen',
+    <FormC store={canonicalStore()} draftPaise={12500} selectedCommit={3} />,
+  ),
+  ...everyLanguage(
+    'P1',
+    'P1-supplier-advance',
+    'P1 Ledger - suppliers paid in advance: "Advance to suppliers", no minus',
+    <PartiesList store={supplierAdvanceStore()} />,
+  ),
+  ...everyLanguage(
+    'T7',
+    'T7-returned',
+    'T7 Sales - a sale returned in full and one in part, each line says so',
+    <FormA store={returnsStore(canonicalStore())} />,
+  ),
   ...standardCases('A6', 'A6 Session expired', (store, language, display) => (
     <SessionExpired
       language={language}
@@ -1831,12 +2233,40 @@ export const SCREEN_CASES: readonly ScreenCase[] = [
     'A8 Log out - everything synced',
     <LogoutConfirm shopName={CANONICAL_SHOP_NAME} phone={CASE_PHONE} />,
   ),
+  /** A9 Book found (J1-07): each phase of the restore, and A10 Get help. Counts are synthetic fixtures. */
+  ...standardCases('A9', 'A9 Book found - ready to restore', (store, language, display) => (
+    <BookFound language={language} display={display} book={bookCase('found', shopNameOf(store))} />
+  )),
+  authCase('A9', 'A9-restoring', 'A9 Book found - restoring', <BookFound book={bookCase('restoring')} />),
+  authCase('A9', 'A9-waiting', 'A9 Book found - server asked to wait', <BookFound book={bookCase('waiting')} />),
+  authCase(
+    'A9',
+    'A9-waiting-unknown',
+    'A9 Book found - waiting, no seconds given',
+    <BookFound book={{ ...bookCase('waiting'), retryAfterSeconds: null }} />,
+  ),
+  authCase('A9', 'A9-interrupted', 'A9 Book found - did not finish', <BookFound book={bookCase('interrupted')} />),
+  authCase('A9', 'A9-failed', 'A9 Book found - failed', <BookFound book={bookCase('failed')} />),
+  ...standardCases('A10', 'A10 Get help', (_store, language, display) => (
+    <GetHelp language={language} display={display} />
+  )),
   ...TODAY_FLOW_CASES(),
   ...MITRA_CASES(),
   ...RETURN_CASES(),
   ...CORRECTION_CASES(),
   ...ASK_CASES(),
 ];
+
+/** A synthetic restore state for the A9 cases. The numbers are fixtures, not anyone's book. */
+function bookCase(phase: BookState['phase'], shopName: string | null = null): BookState {
+  return {
+    phase,
+    shopName,
+    facts: { entries: 412, last: '2026-10-21' },
+    progress: phase === 'found' ? null : { kindIndex: 5, kindCount: 8, rowsRestored: 260 },
+    retryAfterSeconds: phase === 'waiting' ? 30 : null,
+  };
+}
 
 /**
  * A CONVERSATION, ASKED THROUGH THE REAL SESSION - so a panel holds exactly what
@@ -2063,6 +2493,27 @@ function CORRECTION_CASES(): ScreenCase[] {
     c('T16-held', 'T16 Post a correction - held for the next day, Odia', 'or', 'comfort', true, held),
     c('T16-empty', 'T16 Post a correction - no closed day, Hindi', 'hi', 'comfort', false,
       () => <CorrectDay store={canonicalStore()} language="hi" display="comfort" onBack={back} />),
+    /*
+     * WP-S4 NAV-20 / N32: Check before posting. Opened from Day detail, so the
+     * closed day is an earlier one: posted today when today is open, and held
+     * for tomorrow - with no cash line - when today is closed too.
+     */
+    ...everyLanguage('T16', 'T16-check', 'T16 Check before posting - posted today, payable before and after', (
+      <CorrectDay
+        store={openHistoryStore(3)}
+        onBack={back}
+        correction={{ originalId: 'h1-c-08', outcome: null, checking: true }}
+        draftPaise={15000}
+      />
+    )),
+    ...everyLanguage('T16', 'T16-check-held', 'T16 Check before posting - today closed, held for the next day', (
+      <CorrectDay
+        store={historyStore(3)}
+        onBack={back}
+        correction={{ originalId: 'h1-c-08', outcome: null, checking: true }}
+        draftPaise={15000}
+      />
+    )),
   ];
 }
 
@@ -2269,8 +2720,70 @@ function TODAY_FLOW_CASES(): ScreenCase[] {
         } as Entry);
         return <FormA store={store} language="longest" display="focus" savedId={id} />;
       }),
-    c('T11-folded-hindi', 'T11', 'T11 Cash check - large text: the pad folded, the working list whole, Hindi', 'hi', 'comfort', true,
+    c('T11-folded-hindi', 'T11', 'T11 Cash check - large text: the pad folded, the count still blind, Hindi', 'hi', 'comfort', true,
       () => <CashCheck store={canonicalStore()} language="hi" display="comfort" keypadOpen={false} />),
+    /*
+     * WP-S3, J8-01 to J8-17. Scale 1.0 is Comfort and 2.0 is Focus ('longest' is
+     * Focus with the longest strings). The count is saved SHORT by ₹50.00 or OVER
+     * by ₹50.00 of the engine's own expected figure - nothing here is a typed
+     * constant that could drift from the fixture.
+     */
+    c('T11-blind-en', 'T11', 'T11 Cash check - the blind count, English, 1.0', 'en', 'comfort', true,
+      () => <CashCheck store={canonicalStore()} language="en" display="comfort" countedPaise={199237} />),
+    c('T11-blind-or-focus', 'T11', 'T11 Cash check - the blind count, Odia, 2.0', 'or', 'focus', false,
+      () => <CashCheck store={canonicalStore()} language="or" display="focus" countedPaise={199237} />),
+    c('T11-saved-short-en', 'T11', 'T11 Cash check - saved, short by 50.00, English, 1.0', 'en', 'comfort', true,
+      () => {
+        const store = canonicalStore();
+        return <CashCheck store={store} language="en" display="comfort" savedPaise={subtract(store.expectedCash().value, 5000)} />;
+      }),
+    c('T11-saved-short-or', 'T11', 'T11 Cash check - saved, short, Odia, 1.0', 'or', 'comfort', true,
+      () => {
+        const store = canonicalStore();
+        return <CashCheck store={store} language="or" display="comfort" savedPaise={subtract(store.expectedCash().value, 5000)} />;
+      }),
+    c('T11-saved-hi-focus', 'T11', 'T11 Cash check - saved, short, Hindi, 2.0', 'hi', 'focus', false,
+      () => {
+        const store = canonicalStore();
+        return <CashCheck store={store} language="hi" display="focus" savedPaise={subtract(store.expectedCash().value, 5000)} />;
+      }),
+    c('T11-saved-matched-en', 'T11', 'T11 Cash check - saved, matched, English, 1.0', 'en', 'comfort', true,
+      () => {
+        const store = canonicalStore();
+        return <CashCheck store={store} language="en" display="comfort" savedPaise={store.expectedCash().value} />;
+      }),
+    c('T12-reason-short-en', 'T12', 'T12 Reason - short by 50.00, typed adjustments, English, 1.0', 'en', 'comfort', true,
+      () => {
+        const store = canonicalStore();
+        return <CashDifference store={store} language="en" display="comfort" countedPaise={subtract(store.expectedCash().value, 5000)} onBack={back} />;
+      }),
+    c('T12-reason-over-or', 'T12', 'T12 Reason - over by 50.00, Odia, 1.0', 'or', 'comfort', true,
+      () => {
+        const store = canonicalStore();
+        return <CashDifference store={store} language="or" display="comfort" countedPaise={add(store.expectedCash().value, 5000)} onBack={back} />;
+      }),
+    c('T12-reason-short-hi-focus', 'T12', 'T12 Reason - short, Hindi, 2.0', 'hi', 'focus', false,
+      () => {
+        const store = canonicalStore();
+        return <CashDifference store={store} language="hi" display="focus" countedPaise={subtract(store.expectedCash().value, 5000)} onBack={back} />;
+      }),
+    c('T12-review-hi', 'T12', 'T12 Review - left unexplained, Money out line, Hindi, 1.0', 'hi', 'comfort', true,
+      () => {
+        const store = canonicalStore();
+        return <CashDifference store={store} language="hi" display="comfort" countedPaise={subtract(store.expectedCash().value, 5000)} reason="t12.reason.unknown" onBack={back} />;
+      }),
+    c('T19-count-empty-en', 'T19', 'T19 Adjustment from the count - the difference above an empty field, English, 1.0', 'en', 'comfort', true,
+      () => <Adjustment store={canonicalStore()} language="en" display="comfort" type="counterfeit_note" differencePaise={subtract(0, 5000)} onBack={back} />),
+    c('T19-count-typed-or', 'T19', 'T19 Adjustment from the count - amount typed, Odia, 2.0', 'or', 'focus', false,
+      () => <Adjustment store={canonicalStore()} language="or" display="focus" type="rounding_given" amountPaise={5000} differencePaise={subtract(0, 5000)} onBack={back} />),
+    c('T19-count-hi', 'T19', 'T19 Adjustment from the count - over, Hindi, 1.0', 'hi', 'comfort', true,
+      () => <Adjustment store={canonicalStore()} language="hi" display="comfort" type="rounding_kept" differencePaise={5000} onBack={back} />),
+    c('T14-details-closed-en', 'T14', 'T14 Day closed - Details closed, Money out with its parts, English, 1.0', 'en', 'comfort', true,
+      () => <DayClosed store={closedStore()} language="en" display="comfort" detailsOpen={false} onBack={back} onDone={back} />),
+    c('T14-details-open-or', 'T14', 'T14 Day closed - Details open, arrow turned, Odia, 1.0', 'or', 'comfort', true,
+      () => <DayClosed store={closedStore()} language="or" display="comfort" detailsOpen onBack={back} onDone={back} />),
+    c('T14-details-closed-hi-focus', 'T14', 'T14 Day closed - Details closed, Hindi, 2.0', 'hi', 'focus', false,
+      () => <DayClosed store={closedStore()} language="hi" display="focus" detailsOpen={false} onBack={back} onDone={back} />),
     c('P1-hindi', 'P1', 'P1 Ledger - sorted by what is owed, Hindi', 'hi', 'comfort', true,
       () => <PartiesList store={canonicalStore()} language="hi" display="comfort" />),
     c('T6-back', 'T6', 'T6 Opening cash - with back, nothing typed yet', 'en', 'comfort', true,

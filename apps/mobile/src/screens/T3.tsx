@@ -76,6 +76,15 @@ export interface TodayClosedProps {
   readonly onPostCorrection?: () => void;
   /** T14, the day summary. */
   readonly onOpenSummary?: () => void;
+  /**
+   * ROUND-7 S3 (NAV-03): "Yesterday", ON THE CLOSED-DAY CARD. A closed day's
+   * correction used to be found only through Reports > Past days, and eight of
+   * nine panellists needed difficulty to find it. The link opens the most recent
+   * earlier day this phone holds, read-only (T15, which WP-S4 fills). Reports >
+   * Past days stays as the second path. Absent, or with no earlier day, no link
+   * is drawn - a link to nothing is the worse failure.
+   */
+  readonly onOpenYesterday?: ((date: string) => void) | undefined;
   /** P1 IS A TAB AND SO IS THIS: SPEC-DIGEST C-5 rules three destinations. */
   readonly onSelectTab?: (key: TabKey) => void;
   /** M3: "Exit the app?" after a hardware Back; present only while it is up. */
@@ -95,6 +104,7 @@ export function TodayClosed({
   display = 'comfort',
   onPostCorrection = () => {},
   onOpenSummary = () => {},
+  onOpenYesterday,
   onSelectTab = () => {},
   onRetry = () => {},
   onOpenSettings = () => {},
@@ -105,10 +115,16 @@ export function TodayClosed({
   const t = tokens(display);
   const s = strings(language);
 
-  const entries = store.state.entries;
+  const entries = store.live;
   const day = store.state.day;
   const closedTime = timeOf(day.closedAt);
   const progress = progressOf(store);
+  // The latest day BEFORE this one that the phone holds - read, never computed from a calendar.
+  const earlier = (store.state.pastDays ?? [])
+    .map((d) => d.date)
+    .filter((d) => d < day.date)
+    .sort()
+    .pop();
 
   const quiet = {
     fontFamily: t.font.regular,
@@ -172,6 +188,16 @@ export function TodayClosed({
           variant="tonal"
           size="lg"
         />
+        {earlier === undefined || onOpenYesterday === undefined ? null : (
+          <PrimaryButton
+            testID="t3-yesterday"
+            label={s('t3.yesterday')}
+            onPress={() => onOpenYesterday(earlier)}
+            display={display}
+            variant="ghost"
+            size="md"
+          />
+        )}
       </ProgressCard>
 
       <SoFarHeader id="t3" store={store} s={s} display={display} />

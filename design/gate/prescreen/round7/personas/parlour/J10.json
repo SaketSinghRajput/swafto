@@ -1,0 +1,45 @@
+{
+ "journey": "J10",
+ "images": [
+  "NAV-12-settings-en-s1.png",
+  "NAV-14-language-en-s1.png",
+  "X02a-language-after-switch-en-s1.png",
+  "X02b-today-after-switch-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Language and text size",
+ "reason": "NAV-12-settings-en-s1.png: 'Language and text size'",
+ "quote": "English",
+ "file": "NAV-14-language-en-s1.png",
+ "frictions": [
+  {
+   "file": "NAV-14-language-en-s1.png",
+   "quote": "DRAFT translation, not reviewed",
+   "what": "Hindi and Odia are unreviewed drafts; I can't trust them for daily use.",
+   "severity": 3
+  },
+  {
+   "file": "X02a-language-after-switch-en-s1.png",
+   "quote": "DRAFT translation, not reviewed",
+   "what": "Even after switching to Hindi, the preview still shows the DRAFT warning.",
+   "severity": 3
+  },
+  {
+   "file": "X02b-today-after-switch-en-s1.png",
+   "quote": "मसौदा अनुवाद, समीक्षा नहीं हुई",
+   "what": "The Hindi text is not reviewed; I might misread it.",
+   "severity": 3
+  },
+  {
+   "file": "X02b-today-after-switch-en-s1.png",
+   "quote": "शनि 21 नवंबर · आज",
+   "what": "Date format is okay, but I need more confidence in the unreviewed text.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 34.6,
+  "prompt_tokens": 7451,
+  "output_tokens": 357
+ }
+}

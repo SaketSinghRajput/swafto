@@ -1,0 +1,47 @@
+{
+ "journey": "J6",
+ "images": [
+  "J6-01-supplier-picker-en-s1.png",
+  "J6-02-supplier-owed-choices-en-s1.png",
+  "J6-05-supplier-paid-en-s1.png",
+  "J6-06-supplier-paid-owed-en-s1.png",
+  "X01b-expense-typed-en-s1.png",
+  "X01c-expense-saved-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "J6-05-supplier-paid-en-s1.png",
+ "reason": "The flow is clean; I tap 'Paid' on the owed ₹600.00 row, enter 300, and it auto-calculates that this settles ₹300 of the debt.",
+ "quote": "Saved ₹300.00. Settles ₹300.00 of the ₹600.00 you owe Mahesh Traders.",
+ "file": "J6-05-supplier-paid-en-s1.png",
+ "frictions": [
+  {
+   "file": "J6-02-supplier-owed-choices-en-s1.png",
+   "quote": "You owe Mahesh Traders ₹600.00",
+   "what": "Clear debt summary shown upfront; no ambiguity.",
+   "severity": 0
+  },
+  {
+   "file": "J6-05-supplier-paid-en-s1.png",
+   "quote": "Settles ₹300.00 of the ₹600.00 you owe Mahesh Traders",
+   "what": "Feedback is explicit; I know exactly what this transaction does.",
+   "severity": 0
+  },
+  {
+   "file": "J6-06-supplier-paid-owed-en-s1.png",
+   "quote": "₹300.00 remaining",
+   "what": "Remaining balance is visible; I can track my debt.",
+   "severity": 0
+  },
+  {
+   "file": "X01b-expense-typed-en-s1.png",
+   "quote": "Cash UPI Other",
+   "what": "Expense entry flow is separate and simple; no confusion between purchase and expense.",
+   "severity": 0
+  }
+ ],
+ "_stats": {
+  "secs": 28.9,
+  "prompt_tokens": 9724,
+  "output_tokens": 436
+ }
+}

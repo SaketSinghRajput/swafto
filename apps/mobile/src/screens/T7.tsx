@@ -15,7 +15,7 @@
  * caller creates the entry through the IN1 parser, which is the only path that
  * refuses a credit sale naming nobody.
  */
-import { EntryForm } from '../components/EntryForm.tsx';
+import { EntryForm, type CancelControls } from '../components/EntryForm.tsx';
 import { FORM_A_COMMITS as COMMITS } from './entryRoutes.ts';
 import type { LoadStatus } from '../components/Shell.tsx';
 import type { Mode as DisplayMode } from '../theme/tokens.ts';
@@ -49,16 +49,24 @@ export interface FormAProps {
   readonly entryPartyId?: string | null;
   /** USABILITY item 6: the entry this form just saved - said, and shown first. */
   readonly savedId?: string | null;
+  /** Round 7b: after a save the footer is Done / Add another. */
+  readonly onDone?: () => void;
+  readonly onAddAnother?: () => void;
+  /** What the saved entry's party was owed BEFORE it, for the saved line. */
+  readonly savedOwedBefore?: Paise | null;
   readonly pickingParty?: boolean;
   readonly onOpenPartyPicker?: () => void;
   readonly onChooseParty?: (partyId: string) => void;
   readonly onCancelPartyPicker?: () => void;
   /** F-10: add a party from inside the picker. */
   readonly newParty?: NewPartyControls | undefined;
-  readonly selectedCommit?: number;
+  /** O-3: null is "not chosen yet" - the default, and what a tile tap opens with. */
+  readonly selectedCommit?: number | null;
   readonly onSelectCommit?: (index: number) => void;
   /** Explicit `| undefined`: the project runs `exactOptionalPropertyTypes`. */
   readonly onBack?: (() => void) | undefined;
+  /** Cancel this entry: the session's half (EntryForm's CancelControls). */
+  readonly cancel?: CancelControls | undefined;
   readonly onRetry?: () => void;
   /** T18: "Return or exchange a sale", one ghost action under the lines (EX-7). */
   readonly onOpenReturns?: (() => void) | undefined;
@@ -80,14 +88,18 @@ export function FormA({
   onCommit = () => {},
   entryPartyId = null,
   savedId = null,
+  onDone = () => {},
+  onAddAnother = () => {},
+  savedOwedBefore = null,
   pickingParty = false,
   onOpenPartyPicker = () => {},
   onChooseParty = () => {},
   onCancelPartyPicker = () => {},
   newParty,
-  selectedCommit = 0,
+  selectedCommit = null,
   onSelectCommit = () => {},
   onBack,
+  cancel,
   onRetry = () => {},
   onOpenReturns,
   plan = 'free',
@@ -111,6 +123,9 @@ export function FormA({
       onCommit={(option) => onCommit(option.mode)}
       entryPartyId={entryPartyId}
       savedId={savedId}
+      onDone={onDone}
+      onAddAnother={onAddAnother}
+      savedOwedBefore={savedOwedBefore}
       pickingParty={pickingParty}
       onOpenPartyPicker={onOpenPartyPicker}
       onChooseParty={onChooseParty}
@@ -119,6 +134,7 @@ export function FormA({
       selectedCommit={selectedCommit}
       onSelectCommit={onSelectCommit}
       onBack={onBack}
+      cancel={cancel}
       onRetry={onRetry}
       secondaryAction={
         onOpenReturns === undefined ? undefined : { labelKey: 't18.open', onPress: onOpenReturns }

@@ -1,0 +1,45 @@
+{
+ "journey": "J4",
+ "images": [
+  "J4-02-customer-picker-en-s1.png",
+  "J4-04-new-customer-typed-en-s2.png",
+  "J4-05-udhar-typed-en-s1.png",
+  "J4-06-udhar-saved-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Use Sunita Das (owes ₹850.00)",
+ "reason": "J4-04-new-customer-typed-en-s2.png: 'Sunita Das is already in your list.'",
+ "quote": "Sunita Das is already in your list.",
+ "file": "J4-04-new-customer-typed-en-s2.png",
+ "frictions": [
+  {
+   "file": "J4-06-udhar-saved-en-s1.png",
+   "quote": "nothing in the drawer.",
+   "what": "The app says 'nothing in the drawer' for an udhar sale, which is confusing because I don't have cash to give anyway. It makes me think I made a mistake.",
+   "severity": 2
+  },
+  {
+   "file": "J4-06-udhar-saved-en-s1.png",
+   "quote": "Undo this entry",
+   "what": "The 'Undo' option is at the bottom, not near the entry itself. I have to scroll down to find it.",
+   "severity": 2
+  },
+  {
+   "file": "J4-05-udhar-typed-en-s1.png",
+   "quote": "Sunita Das",
+   "what": "The customer name is at the top, but I have to tap it to see if she's already in my list. It's a bit of an extra step.",
+   "severity": 2
+  },
+  {
+   "file": "J4-04-new-customer-typed-en-s2.png",
+   "quote": "Add as a new person",
+   "what": "The 'Add as a new person' button is at the bottom of the screen. I have to scroll down to find it.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 36.9,
+  "prompt_tokens": 7487,
+  "output_tokens": 440
+ }
+}

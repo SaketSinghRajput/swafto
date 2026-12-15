@@ -14,12 +14,12 @@
  * the fixed list there.
  */
 import { View, Text, Pressable } from '@swafto/ui';
-import { adjustmentKey, formatPaise, subtract, type Entry, type UpiCheck } from '@swafto/formula-engine';
+import { adjustmentKey, formatPaise, subtract, upiCheck, type Entry, type UpiCheck } from '@swafto/formula-engine';
 import { Card, Row, PrimaryButton } from './Shell.tsx';
 import { fill } from './DayParts.tsx';
 import { tokens, type Mode as DisplayMode } from '../theme/tokens.ts';
 import type { Strings, StringKey } from '../i18n/strings.ts';
-import type { Store } from '../store/index.ts';
+import type { DaySource } from './DayReview.tsx';
 
 /** The status in words. The only source of the phrase, so no screen can soften it. */
 export function upiStatusLine(check: UpiCheck, s: Strings): string {
@@ -31,7 +31,7 @@ export function upiStatusLine(check: UpiCheck, s: Strings): string {
 
 export interface UpiCheckCardProps {
   readonly testID: string;
-  readonly store: Store;
+  readonly store: DaySource;
   readonly s: Strings;
   readonly display?: DisplayMode;
   /**
@@ -44,8 +44,8 @@ export interface UpiCheckCardProps {
 
 export function UpiCheckCard({ testID, store, s, display = 'comfort', onConfirm }: UpiCheckCardProps) {
   const t = tokens(display);
-  const check = store.upiCheck();
-  const open = onConfirm !== undefined && store.state.day.state !== 'closed';
+  const check = upiCheck(store.input);
+  const open = onConfirm !== undefined && store.input.day.state !== 'closed';
   const line = (muted: boolean) =>
     ({
       paddingHorizontal: t.space.md,
@@ -195,7 +195,7 @@ function ReceiptRow({
 
 export interface AdjustmentsCardProps {
   readonly testID: string;
-  readonly store: Store;
+  readonly store: DaySource;
   readonly s: Strings;
   readonly display?: DisplayMode;
   /** T5 on an open day: opens T19. Absent, the card only lists. */
@@ -204,8 +204,8 @@ export interface AdjustmentsCardProps {
 
 export function AdjustmentsCard({ testID, store, s, display = 'comfort', onAdd }: AdjustmentsCardProps) {
   const t = tokens(display);
-  const list = store.state.adjustments ?? [];
-  const open = onAdd !== undefined && store.state.day.state !== 'closed';
+  const list = store.input.adjustments ?? [];
+  const open = onAdd !== undefined && store.input.day.state !== 'closed';
   if (list.length === 0 && !open) return null;
   return (
     <Card testID={testID} display={display} title={s('adjust.title')}>

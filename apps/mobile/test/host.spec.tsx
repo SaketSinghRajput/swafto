@@ -648,3 +648,166 @@ describe('HT-4 - the book syncs while the app is in front', () => {
     expect(store.pendingOutbox).toEqual([]);
   });
 });
+
+/** Fake platform triggers: the test fires connectivity and foreground by hand. */
+function triggers() {
+  let online: (() => void) | null = null;
+  let foreground: (() => void) | null = null;
+  const timers: { fn: () => void; ms: number; live: boolean }[] = [];
+  return {
+    onOnline: (cb: () => void) => {
+      online = cb;
+      return () => {
+        online = null;
+      };
+    },
+    onForeground: (cb: () => void) => {
+      foreground = cb;
+      return () => {
+        foreground = null;
+      };
+    },
+    schedule: (fn: () => void, ms: number) => {
+      const t = { fn, ms, live: true };
+      timers.push(t);
+      return t;
+    },
+    cancel: (h: unknown) => {
+      (h as { live: boolean }).live = false;
+    },
+    fireOnline: () => online?.(),
+    fireForeground: () => foreground?.(),
+    timers,
+  };
+}
+const settle = () => new Promise((r) => setTimeout(r, 0));
+
+describe('D-1: the outbox resumes by itself', () => {
+  it('RECONNECT flushes the queue without anything else prompting it', async () => {
+    let up = false;
+    const { doFetch, calls } = fakeFetch(() => PUSH_OK);
+    const gated: FetchLike = async (u, i) => {
+      if (!up) throw new Error('ENETUNREACH');
+      return doFetch(u, i);
+    };
+    const { host: h, store } = host(gated);
+    const t = triggers();
+    h.startAutoSync(t);
+    store.append(sale(1, 45000));
+    expect((await h.sync()).offline).toBe(true);
+    expect(store.pendingOutbox.length).toBe(2);
+
+    up = true;
+    t.fireOnline();
+    await settle();
+    expect(calls.length).toBe(1);
+    expect(store.pendingOutbox).toEqual([]);
+  });
+
+  it('FOREGROUND flushes a non-empty outbox, and sends nothing when it is empty', async () => {
+    const { doFetch, calls } = fakeFetch(() => PUSH_OK);
+    const { host: h, store } = host(doFetch);
+    const t = triggers();
+    h.startAutoSync(t);
+    t.fireForeground();
+    await settle();
+    expect(calls).toHaveLength(0);
+
+    store.append(sale(1, 45000));
+    t.fireForeground();
+    await settle();
+    expect(calls).toHaveLength(1);
+    expect(store.pendingOutbox).toEqual([]);
+  });
+
+  it('SINGLE-FLIGHT: triggers while a flush runs share it and never double-post', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => {
+      release = r;
+    });
+    const { doFetch, calls } = fakeFetch(() => PUSH_OK);
+    const slow: FetchLike = async (u, i) => {
+      await gate;
+      return doFetch(u, i);
+    };
+    const { host: h, store } = host(slow);
+    const t = triggers();
+    h.startAutoSync(t);
+    store.append(sale(1, 45000));
+    t.fireOnline();
+    t.fireForeground();
+    t.fireOnline();
+    const direct = h.sync();
+    release();
+    await direct;
+    await settle();
+    expect(calls).toHaveLength(1);
+    expect(store.pendingOutbox).toEqual([]);
+  });
+
+  it('FAILURE BACKS OFF with a growing delay, not a busy loop, and success resets it', async () => {
+    let up = false;
+    const { doFetch, calls } = fakeFetch(() => PUSH_OK);
+    const gated: FetchLike = async (u, i) => {
+      if (!up) throw new Error('ENETUNREACH');
+      return doFetch(u, i);
+    };
+    const { host: h, store } = host(gated);
+    const t = triggers();
+    h.startAutoSync(t);
+    store.append(sale(1, 45000));
+
+    t.fireForeground();
+    await settle();
+    expect(t.timers.filter((x) => x.live)).toHaveLength(1);
+    const first = t.timers.find((x) => x.live)!;
+    first.live = false;
+    first.fn();
+    await settle();
+    const second = t.timers.find((x) => x.live)!;
+    expect(second.ms).toBeGreaterThan(first.ms);
+    expect(calls).toHaveLength(0); // nothing reached the server; no spin
+
+    up = true;
+    second.live = false;
+    second.fn();
+    await settle();
+    expect(store.pendingOutbox).toEqual([]);
+    expect(t.timers.filter((x) => x.live)).toHaveLength(0);
+  });
+
+  it('a REFUSED row is not retried in a loop', async () => {
+    const { doFetch, calls } = fakeFetch(() => ({
+      status: 200,
+      body: {
+        daysWritten: 0,
+        entriesInserted: 0,
+        entriesAlreadyPresent: 0,
+        rejected: [{ id: 'x', reason: 'day_closed' }],
+      },
+    }));
+    const { host: h, store } = host(doFetch);
+    const t = triggers();
+    h.startAutoSync(t);
+    store.append(sale(1, 45000));
+    t.fireForeground();
+    await settle();
+    expect(calls).toHaveLength(1);
+    expect(t.timers.filter((x) => x.live)).toHaveLength(0);
+  });
+
+  it('stop() unsubscribes and cancels a pending retry', async () => {
+    const doFetch: FetchLike = async () => {
+      throw new Error('down');
+    };
+    const { host: h, store } = host(doFetch);
+    const t = triggers();
+    const stop = h.startAutoSync(t);
+    store.append(sale(1, 45000));
+    t.fireForeground();
+    await settle();
+    stop();
+    expect(t.timers.filter((x) => x.live)).toHaveLength(0);
+    expect(() => t.fireOnline()).not.toThrow();
+  });
+});

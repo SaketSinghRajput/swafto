@@ -1,0 +1,5 @@
+11-20 12:17:10.102 16073 16126 E Adreno-AppProfiles: QSPM AIDL service doesn't exist
+11-20 12:17:10.330 16073 16137 W unknown:ReactNative: The packager does not seem to be running as we got an IOException requesting its status: Failed to connect to localhost/127.0.0.1:8081
+11-20 12:17:10.378 16073 16073 E BufferQueueProducer: Unable to open libpenguin.so: dlopen failed: library "libpenguin.so" not found.
+11-20 12:17:10.378 16073 16073 E com.swafto: Unable to open libpenguin.so: dlopen failed: library "libpenguin.so" not found.
+11-20 12:17:10.680 16073 16141 I ReactNativeJS: Running "SWAFTO"

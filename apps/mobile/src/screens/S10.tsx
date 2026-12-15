@@ -62,6 +62,14 @@ export interface YourPlanProps {
   readonly offer?: ProductsResult | null;
   readonly busy?: boolean;
   readonly notice?: PlanNotice | null;
+  /**
+   * NAV-16: buying is not open, so by default this screen is a READ-ONLY
+   * preview - the prices and what Premium holds, with no buy button. The
+   * billing paths stay behind this flag, dormant, until buying opens.
+   * FIXTURE-ONLY ON PURPOSE: App.tsx never sets it (buying is not open); only
+   * the registry and tests do, to keep the dormant billing paths exercised.
+   */
+  readonly purchaseOpen?: boolean;
   readonly onStartPreview?: () => void;
   readonly onBuy?: (basePlan: BasePlan) => void;
   /** Opens Play's subscription page. The caller owns the URL and `Linking`. */
@@ -132,6 +140,7 @@ export function YourPlan({
   offer = null,
   busy = false,
   notice = null,
+  purchaseOpen = false,
   onStartPreview = () => {},
   onBuy = () => {},
   onCancel = () => {},
@@ -294,7 +303,15 @@ export function YourPlan({
             the fold on a 360x800 screen, leaving two disabled buttons with the
             reason out of sight - which reads as a broken screen, not a closed one.
           */}
-          {anyClosed ? (
+          {!purchaseOpen ? (
+            <Text
+              testID="s10-judgement"
+              maxFontSizeMultiplier={t.maxFontScale}
+              style={{ ...body, paddingHorizontal: t.space.md, paddingTop: t.space.sm }}
+            >
+              {s('s5.preview.judgement')}
+            </Text>
+          ) : anyClosed ? (
             <Text
               testID="s10-not-open"
               maxFontSizeMultiplier={t.maxFontScale}
@@ -343,6 +360,7 @@ export function YourPlan({
                     {s(base === 'monthly' ? 's10.renew.monthly' : 's10.renew.yearly')}
                   </Text>
                 </View>
+                {purchaseOpen ? (
                 <PrimaryButton
                   testID={'s10-buy-' + base}
                   label={s(base === 'monthly' ? 's10.buy.monthly' : 's10.buy.yearly')}
@@ -352,6 +370,7 @@ export function YourPlan({
                   variant="secondary"
                   size="lg"
                 />
+                ) : null}
               </View>
             ))}
           </View>

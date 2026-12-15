@@ -37,6 +37,7 @@ import { TodayFirstRun } from '../screens/T2.tsx';
 import { TodayClosed } from '../screens/T3.tsx';
 import { CashBalanced } from '../screens/T13.tsx';
 import { Onboarding } from '../screens/X1.tsx';
+import { LockOffer } from '../screens/X4.tsx';
 import { PartiesList } from '../screens/P1.tsx';
 import { Settings } from '../screens/S1.tsx';
 import { ShopProfile } from '../screens/S2.tsx';
@@ -46,6 +47,7 @@ import { About } from '../screens/S5.tsx';
 import { Help } from '../screens/S6.tsx';
 import { DeleteAccount } from '../screens/S7.tsx';
 import { ConfirmDelete } from '../screens/S8.tsx';
+import type { KeypadKey } from '../components/Keypad.tsx';
 import { YourPlan } from '../screens/S10.tsx';
 import { playSubscriptionsUrl, type BasePlan } from './plan.ts';
 import { Reports } from '../screens/R1.tsx';
@@ -53,6 +55,8 @@ import { Dashboard } from '../screens/M1.tsx';
 import { Ask } from '../screens/C1.tsx';
 import { CustomerDetail } from '../screens/P2.tsx';
 import { SupplierDetail } from '../screens/P3.tsx';
+import { Supplier } from '../screens/P7.tsx';
+import { PastDay } from '../screens/T15.tsx';
 import { Splash } from '../screens/A1.tsx';
 import { LanguageChoice } from '../screens/A2.tsx';
 import { PhoneNumber } from '../screens/A3.tsx';
@@ -61,6 +65,8 @@ import { CodeProblem } from '../screens/A5.tsx';
 import { SessionExpired } from '../screens/A6.tsx';
 import { NumberChanged } from '../screens/A7.tsx';
 import { LogoutConfirm } from '../screens/A8.tsx';
+import { BookFound } from '../screens/A9.tsx';
+import { GetHelp } from '../screens/A10.tsx';
 import { AppLocked } from '../screens/S11.tsx';
 import { CreditLimit } from '../screens/P6.tsx';
 import { AccountantExport } from '../screens/S12.tsx';
@@ -73,7 +79,7 @@ import type { Session, ScreenId } from './session.tsx';
 import type { LoadStatus, TabKey } from '../components/Shell.tsx';
 import type { CommitOption } from '../components/EntryForm.tsx';
 import type { Entry, Mode as PaymentMode, Section } from '@swafto/formula-engine';
-import { addDays, DEMAND_GATES } from '@swafto/formula-engine';
+import { addDays, subtract, DEMAND_GATES } from '@swafto/formula-engine';
 import { ItemCards } from '../components/ItemCards.tsx';
 import { CHROME_FONT_SCALE_CAP, type ConsentPurpose } from '@swafto/values';
 import { WEB_PAGE_URLS } from '../platform/endpoint.ts';
@@ -125,6 +131,8 @@ export interface AppProps {
   readonly onExportMyData?: () => void;
   readonly onLoadDevices?: () => void;
   readonly onSignOutDevice?: (deviceId: string) => void;
+  /** RTI-7: "It was me" on Today's new-phone notice. `Host.dismissNewPhone`; absent, it does nothing. */
+  readonly onDismissNewPhone?: (deviceId: string) => void;
   /**
    * PR-7: the plan's network half - the server's answer, the preview, Play's
    * purchase sheet. `Host` implements it; absent, S10 still renders and its
@@ -137,6 +145,8 @@ export interface AppProps {
    */
   readonly onUnlock?: () => void;
   readonly onToggleAppLock?: () => void;
+  /** X4 "Turn on": the host's enable flow (the phone's lock first). Absent, as in a test, it does nothing. */
+  readonly onTurnOnAppLock?: () => void;
   /**
    * R5 FR-1, FR-2, FR-4: HANDING TEXT TO ANOTHER APP, which the host owns.
    * `onOpenWhatsApp` tries the app link and then the web one; `onShareText`
@@ -163,6 +173,18 @@ export interface AuthActions {
   logOut(): unknown;
   /** F-22: S8's "Delete everything". `Host.deleteAccount`. */
   deleteAccount?(): unknown;
+  /** F1: one key into S8's deletion code. `Host.pressEraseCode`. */
+  pressEraseCode?(key: KeypadKey): unknown;
+  /** F1: S8's "Delete everything" once the code is typed. `Host.confirmEraseCode`. */
+  confirmEraseCode?(): unknown;
+  /** F1: "Keep my account" on the pending-erasure notice. `Host.cancelErasure`. */
+  cancelErasure?(): unknown;
+  /** F-1: A4's "Paste code". `Host.pasteCode`. */
+  pasteCode?(): unknown;
+  /** J1-07: A9's "Bring my book to this phone". `Host.restoreBook`; the same call resumes. */
+  restoreBook?(): unknown;
+  /** J1-07: A9's "Start a new book on this phone". `Host.startNewBook`. */
+  startNewBook?(): unknown;
 }
 
 /**
@@ -204,8 +226,10 @@ function Screen({
   onExportMyData,
   onLoadDevices = () => {},
   onSignOutDevice = () => {},
+  onDismissNewPhone = () => {},
   plan,
   onToggleAppLock = () => {},
+  onTurnOnAppLock = () => {},
   onOpenWhatsApp = () => {},
   onShareText = () => {},
   onShareFile = () => {},
@@ -260,6 +284,10 @@ function Screen({
    */
   const todayFace = () => {
     const day = store.state.day;
+    // RTI-7: set by the host on launch and foreground; drawn on the open day's Today.
+    const newPhone = session.state.newPhone ?? null;
+    // F1: the server says this shop's erasure is pending; every signed-in phone shows it.
+    const pendingErasure = session.state.pendingErasure ?? null;
     // M3: "Exit the app?" - the same question on every face of Today.
     const exitPrompt =
       session.state.exitPrompt === true
@@ -281,6 +309,7 @@ function Screen({
           /* HT-11: to T16, the correction itself - T5 is the open day's list, and a frozen day has none. */
           onPostCorrection={() => session.openCorrection()}
           onOpenSummary={() => session.goTo('T14')}
+          onOpenYesterday={(date) => session.openDay(date)}
           onOpenPrivacy={onOpenPrivacy}
           onOpenSettings={() => session.goTo('S1')}
           onOpenChat={() => session.openChat('T1')}
@@ -316,9 +345,27 @@ function Screen({
         onSelectTab={onSelectTab}
         onOpenSettings={() => session.goTo('S1')}
         onOpenChat={() => session.openChat('T1')}
-        onOpenSection={(s) => session.openSection(s as Section)}
+        onOpenSection={(s) => (s === 'supplier' ? session.openSupplier() : session.openSection(s as Section, true))}
+        boxShown={session.state.boxShown ?? false}
+        onToggleBox={() => session.toggleBox()}
         onOpenParty={(id) => session.openParty(id)}
         onOpenDateSettings={onOpenDateSettings}
+        {...(newPhone
+          ? {
+              newPhone: { id: newPhone.id, date: session.localDate(newPhone.createdAt) },
+              onOpenDevices: () => {
+                session.openDevices();
+                onLoadDevices();
+              },
+              onDismissNewPhone: () => onDismissNewPhone(newPhone.id),
+            }
+          : {})}
+        {...(pendingErasure
+          ? {
+              pendingErasure: { date: session.localDate(pendingErasure.erasesAt) },
+              onCancelErasure: () => void auth?.cancelErasure?.(),
+            }
+          : {})}
         exitPrompt={exitPrompt}
       />
     );
@@ -338,8 +385,22 @@ function Screen({
      * the half-typed amount survives being interrupted to choose a customer.
      */
     entryPartyId: session.state.entryPartyId,
+    /* Cancel this entry: the confirm sheet, the cancel, and "Enter it again correctly". */
+    cancel: {
+      asking: session.state.cancelAsk ?? null,
+      justCancelled: session.state.cancelledId ?? null,
+      onAsk: (entryId: string) => session.askCancel(entryId),
+      onConfirm: () => {
+        session.confirmCancel();
+      },
+      onDismiss: () => session.dismissCancel(),
+      onEnterAgain: () => session.enterAgain(),
+    },
     /* USABILITY item 6: the entry just saved, so the form can say so and show it first. */
     savedId: session.state.lastSavedId ?? null,
+    onDone: () => session.done(),
+    onAddAnother: () => session.addAnother(),
+    savedOwedBefore: session.state.lastSavedOwedBefore ?? null,
     pickingParty: session.state.pickingParty,
     onOpenPartyPicker: () => {
       session.openPartyPicker();
@@ -419,6 +480,7 @@ function Screen({
           }}
           justWithdrawn={session.state.consentWithdrawn ?? null}
           onBack={() => session.back()}
+          onOpenPrivacyPolicy={() => onOpenUrl(WEB_PAGE_URLS.privacy)}
         />
       );
 
@@ -446,6 +508,11 @@ function Screen({
           store={store}
           type={session.state.adjustmentType ?? null}
           amountPaise={draftPaise}
+          differencePaise={
+            session.state.adjustFromCount === true && countedPaise !== null
+              ? subtract(countedPaise, store.expectedCash().value)
+              : null
+          }
           onChooseType={(type) => session.chooseAdjustmentType(type)}
           onKey={(k) => session.press(k)}
           onSave={() => {
@@ -573,8 +640,12 @@ function Screen({
           onKey={(k) => session.press(k)}
           onChoose={(id) => session.chooseCorrectionTarget(id)}
           onAdd={() => {
+            session.checkCorrection();
+          }}
+          onPost={() => {
             session.commitCorrection();
           }}
+          onUncheck={() => session.uncheckCorrection()}
           onBack={() => session.back()}
         />
       );
@@ -614,6 +685,8 @@ function Screen({
           {...common}
           store={store}
           countedPaise={draftPaise}
+          savedPaise={countedPaise}
+          onContinue={() => session.continueFromCount()}
           onKey={(k) => session.press(k)}
           onConfirm={() => session.confirmCount()}
           /* USABILITY item 9: above the chrome cap the pad waits for a tap, so the working list has the screen. */
@@ -631,7 +704,7 @@ function Screen({
           countedPaise={countedPaise ?? 0}
           reason={reason}
           onChooseReason={(key) => session.setReason(key)}
-          onRecount={() => session.back()} // HT-23: T12's parent is the count, T11
+          onChooseAdjustment={(type) => session.startCountAdjustment(type)}
           onClose={() => session.closeDay()}
           onBack={() => session.back()}
         />
@@ -655,6 +728,8 @@ function Screen({
           store={store}
           onBack={() => session.back()}
           onDone={() => session.goTo('T1')}
+          detailsOpen={session.state.detailsOpen === true}
+          onToggleDetails={() => session.toggleDetails()}
         />
       );
 
@@ -665,12 +740,25 @@ function Screen({
           shopName={shopName}
           openingCashPaise={draftPaise}
           onShopName={(name) => session.setShopName(name)}
-          onLanguage={(l) => session.setLanguage(l)}
+          dayStartsAt={store.state.dayStartsAt ?? '00:00'}
+          dayStartSheetOpen={session.state.dayStartSheet === true}
+          onDayStartSheet={(open) => session.setDayStartSheet(open)}
+          onDayStart={(startsAt) => session.setDayStart(startsAt)}
           onDisplay={(d) => session.setDisplay(d)}
           onKey={(k) => session.press(k)}
           keypadOpen={session.state.onboardingKeypad}
           onKeypad={(open) => session.setOnboardingKeypad(open)}
           onFinish={() => session.finishOnboarding()}
+        />
+      );
+
+    case 'X4':
+      return (
+        <LockOffer
+          {...common}
+          noScreenLock={session.state.lockNote === 'noScreenLock'}
+          onTurnOn={onTurnOnAppLock}
+          onNotNow={() => session.finishLockOffer()}
         />
       );
 
@@ -731,7 +819,13 @@ function Screen({
           onLogOut={auth?.signedIn ? () => session.goTo('A8') : undefined}
           appLock={session.state.appLock === true}
           appLockUnavailable={session.state.lockNote === 'noScreenLock'}
-          onToggleAppLock={onToggleAppLock}
+          lockSheet={session.state.lockSheet === true}
+          onOpenLockSheet={() => session.openLockSheet()}
+          onCloseLockSheet={() => session.closeLockSheet()}
+          onToggleAppLock={() => {
+            session.closeLockSheet();
+            onToggleAppLock();
+          }}
           onOpenExport={() => session.goTo('S12')}
           // M3 (M2-approved): Your data, and - with an account - Signed-in phones.
           onOpenYourData={() => session.openYourData()}
@@ -752,10 +846,24 @@ function Screen({
      * request succeeded - the host does, and only after the response.
      */
     case 'A1':
-      return <Splash language={language} display={display} onContinue={() => session.goTo('A2')} />;
+      return <Splash language={language} display={display} onChoose={(l) => session.chooseLanguage(l)} />;
 
     case 'A2':
       return <LanguageChoice {...common} onChoose={(l) => session.chooseLanguage(l)} />;
+
+    case 'A9':
+      return (
+        <BookFound
+          {...common}
+          book={session.state.book}
+          onRestore={() => void auth?.restoreBook?.()}
+          onNewBook={() => (auth?.startNewBook ? void auth.startNewBook() : session.startNewBook())}
+          onHelp={() => session.goTo('A10')}
+        />
+      );
+
+    case 'A10':
+      return <GetHelp {...common} onBack={() => session.back()} />;
 
     case 'A3':
       return (
@@ -764,6 +872,8 @@ function Screen({
           phone={session.state.auth.phone}
           busy={session.state.auth.busy}
           problem={session.state.auth.problem}
+          mode={session.state.auth.codeModeKnown ? session.state.auth.codeMode : null}
+          digits={session.state.auth.codeDigits}
           onKey={(k) => session.pressPhone(k)}
           onSend={() => void auth?.sendCode()}
           onChangedNumber={() => session.openNumberChange()}
@@ -780,6 +890,9 @@ function Screen({
           busy={session.state.auth.busy}
           problem={session.state.auth.problem}
           resends={session.state.auth.resends}
+          mode={session.state.auth.codeMode}
+          digits={session.state.auth.codeDigits}
+          onPaste={auth?.pasteCode ? () => void auth.pasteCode?.() : undefined}
           onKey={(k) => {
             if (session.pressCode(k)) void auth?.verifyCode();
           }}
@@ -798,8 +911,11 @@ function Screen({
           {...common}
           problem={session.state.auth.problem}
           retryAfterSeconds={session.state.auth.retryAfterSeconds}
+          mode={session.state.auth.codeMode}
+          digits={session.state.auth.codeDigits}
           busy={session.state.auth.busy}
           onSendNew={() => void auth?.sendCode()}
+          onTryAgain={() => session.retryCode()}
           onBack={() => session.back()}
         />
       );
@@ -914,6 +1030,32 @@ function Screen({
         />
       );
 
+    case 'P7':
+      return (
+        <Supplier
+          {...common}
+          store={store}
+          supplierId={session.state.supplierId ?? null}
+          onChoose={(id) => session.chooseSupplier(id)}
+          onChooseAnother={() => session.clearSupplier()}
+          onBought={() => session.supplierBought()}
+          onPaid={() => session.supplierPaid()}
+          newParty={entry.newParty}
+          onBack={() => session.back()}
+        />
+      );
+
+    case 'T15':
+      return (
+        <PastDay
+          {...common}
+          store={store}
+          date={session.state.viewDay ?? null}
+          onBack={() => session.back()}
+          onCorrect={(id) => session.correctEntry(id)}
+        />
+      );
+
     case 'P3':
       return partyId === null ? (
         todayFace()
@@ -940,6 +1082,11 @@ function Screen({
           onSelectTab={onSelectTab}
           onOpenDashboard={() => session.goTo('M1')}
           onOpenChat={() => session.openChat('R1')}
+          {...(session.state.reportPeriod === undefined ? {} : { period: session.state.reportPeriod })}
+          onPeriod={(p) => session.setReportPeriod(p)}
+          onOpenDay={(d) => {
+            session.openDay(d);
+          }}
         />
       );
 
@@ -1112,7 +1259,12 @@ function Screen({
           store={store}
           signedIn={auth?.signedIn !== false}
           outcome={session.state.deletion ?? null}
-          onConfirm={() => void auth?.deleteAccount?.()}
+          codeStep={session.state.eraseCode ?? null}
+          onKey={(key) => void auth?.pressEraseCode?.(key)}
+          // F1: the first press asks for the code; with the code typed, the press sends it.
+          onConfirm={() =>
+            void ((session.state.eraseCode ?? null) === null ? auth?.deleteAccount?.() : auth?.confirmEraseCode?.())
+          }
           onDone={() => session.finishDeletion()}
           onCancel={() => session.back()}
           onBack={() => session.back()}
@@ -1169,6 +1321,9 @@ const REFUSAL_HINT: Readonly<Record<string, StringKey>> = {
   eraseOffline: 'refusal.eraseOffline',
   eraseSignIn: 'refusal.eraseSignIn',
   eraseLocal: 'refusal.eraseLocal',
+  // F1: the pending-erasure notice's "Keep my account" did not reach the server.
+  eraseCancel: 'refusal.eraseCancel',
+  eraseCancelOffline: 'refusal.eraseCancelOffline',
   openUrl: 'refusal.openUrl',
   shopName: 'x1.refusal.shopName',
   wrongShop: 'refusal.wrongShop',
@@ -1189,6 +1344,20 @@ const REFUSAL_HINT: Readonly<Record<string, StringKey>> = {
   // QA-04 / QA-06 (CTO decisions, 2026-11-18): a Rs 0 entry; the phone's date is behind the book.
   amountZero: 'refusal.amountZero',
   dayFuture: 'refusal.dayFuture',
+  /*
+   * CANCEL THIS ENTRY: the engine's and the server's refusal codes, each in
+   * words. None reaches the screen as a code.
+   */
+  has_linked_entries: 'cancel.linkedFirst',
+  already_cancelled: 'cancel.refusal.already',
+  cancel_of_cancel: 'cancel.refusal.already',
+  target_cancelled: 'cancel.refusal.already',
+  cancel_event_leg: 'cancel.refusal.cannot',
+  cancel_mismatch: 'cancel.refusal.cannot',
+  cancel_target_missing: 'cancel.refusal.cannot',
+  cancel_other_day: 't3.banner',
+  entries_closed_day: 't3.banner',
+  party_kind_mismatch: 'refusal.partyKind',
 };
 
 /**
@@ -1208,6 +1377,8 @@ const NOT_A_SAVE: ReadonlySet<string> = new Set([
   'eraseOffline',
   'eraseSignIn',
   'eraseLocal',
+  'eraseCancel',
+  'eraseCancelOffline',
   'dayClosedOpen',
   'dayStale',
   'dayClosedWrongDate',

@@ -1,0 +1,11 @@
+{
+ "first_impression": 4,
+ "flow": 3,
+ "fundable_design": "no",
+ "verdict": "The math is broken at the core: corrections are posting to the wrong day and inflating profit by creating 'unexplained' cash buckets; supplier flows hide transaction intent with ambiguous labels; and a critical guardrail allowing risky restore messaging was bypassed in the render.",
+ "_stats": {
+  "secs": 9.1,
+  "prompt_tokens": 4800,
+  "output_tokens": 92
+ }
+}

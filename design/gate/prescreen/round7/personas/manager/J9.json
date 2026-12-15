@@ -1,0 +1,47 @@
+{
+ "journey": "J9",
+ "images": [
+  "J9-01-cancel-sheet-en-s1.png",
+  "J9-03-closed-today-locked-en-s1.png",
+  "J9-04-locked-sheet-en-s1.png",
+  "J9-06-correction-typed-en-s1.png",
+  "J9-08-correction-confirm-en-s1.png",
+  "NAV-09-day-detail-correction-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Undo this entry (in the open day)",
+ "reason": "image 1: 'Undo this entry'",
+ "quote": "image 1: 'Keep it' / 'Undo this entry'",
+ "file": "J9-01-cancel-sheet-en-s1.png",
+ "frictions": [
+  {
+   "file": "J9-01-cancel-sheet-en-s1.png",
+   "quote": "'Keep it' button is green and looks like the primary action, but 'Undo this entry' is also a large button.",
+   "what": "Primary action ambiguity",
+   "severity": 2
+  },
+  {
+   "file": "J9-03-closed-today-locked-en-s1.png",
+   "quote": "'Today is closed. Post a correction'",
+   "what": "Correction flow starts on the main screen instead of being a direct action from the entry",
+   "severity": 2
+  },
+  {
+   "file": "J9-04-locked-sheet-en-s1.png",
+   "quote": "'Amount that was missed'",
+   "what": "Terminology is confusing for a user who wants to correct an error, not just add money",
+   "severity": 3
+  },
+  {
+   "file": "J9-08-correction-confirm-en-s1.png",
+   "quote": "'Correction posted on Sun 22 Nov: + ₹150.00 to Purchase · On credit, Sat 21 Nov'",
+   "what": "It is not clear that the correction was successful until you see the confirmation screen",
+   "severity": 3
+  }
+ ],
+ "_stats": {
+  "secs": 26.6,
+  "prompt_tokens": 9712,
+  "output_tokens": 395
+ }
+}

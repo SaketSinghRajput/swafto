@@ -31,6 +31,8 @@
  */
 import { Text } from '@swafto/ui';
 import { Shell, Card, LinkRow, type LoadStatus } from '../components/Shell.tsx';
+import { Sheet } from '../components/Sheet.tsx';
+import { PrimaryButton } from '../components/Button.tsx';
 import { tokens, type Mode as DisplayMode } from '../theme/tokens.ts';
 import { strings, type RenderLanguage } from '../i18n/strings.ts';
 import type { Store } from '../store/index.ts';
@@ -70,6 +72,13 @@ export interface SettingsProps {
   /** True after he tried to turn it on and the phone has no screen lock. */
   readonly appLockUnavailable?: boolean;
   readonly onToggleAppLock?: () => void;
+  /**
+   * NAV-13: the row opens a sheet that says what the lock does; only the sheet's
+   * button calls `onToggleAppLock`. Nothing changes from the row's own tap.
+   */
+  readonly lockSheet?: boolean;
+  readonly onOpenLockSheet?: () => void;
+  readonly onCloseLockSheet?: () => void;
   /** R5 FR-4: to S12, entries for the accountant. */
   readonly onOpenExport?: () => void;
   /** M3 (M2-approved): S13, everything the server holds - DPDP access. Always drawn. */
@@ -99,6 +108,9 @@ export function Settings({
   appLock = false,
   appLockUnavailable = false,
   onToggleAppLock = () => {},
+  lockSheet = false,
+  onOpenLockSheet = () => {},
+  onCloseLockSheet = () => {},
   onOpenExport = () => {},
   onOpenYourData = () => {},
   onOpenDevices,
@@ -129,6 +141,25 @@ export function Settings({
       empty={false}
       onBack={onBack}
       onRetry={onRetry}
+      overlay={
+        lockSheet ? (
+          <Sheet
+            testID="s1-lock-sheet"
+            title={s('s1.appLock')}
+            body={s(appLock ? 's5.lock.offBody' : 's5.lock.onBody')}
+            closeLabel={s('common.close')}
+            onClose={onCloseLockSheet}
+            display={display}
+          >
+            <PrimaryButton
+              testID="s1-lock-sheet-confirm"
+              label={s(appLock ? 's5.lock.turnOff' : 'x4.turnOn')}
+              onPress={onToggleAppLock}
+              display={display}
+            />
+          </Sheet>
+        ) : undefined
+      }
     >
       {/*
         v2 / M2: THE HUB IS GROUPED, AND EACH GROUP SAYS WHAT IT IS - your shop,
@@ -186,7 +217,7 @@ export function Settings({
           label={s('s1.appLock')}
           detail={s(appLock ? 's1.appLockOn' : 's1.appLockOff')}
           display={display}
-          onPress={onToggleAppLock}
+          onPress={onOpenLockSheet}
         />
         {appLockUnavailable ? (
           <Text

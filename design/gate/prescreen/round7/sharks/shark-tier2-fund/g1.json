@@ -1,0 +1,39 @@
+{
+ "images": [
+  "J2-01-today-en-s1.png",
+  "J6-01-supplier-picker-en-s1.png",
+  "J6-02-supplier-owed-choices-en-s1.png",
+  "J6-03-supplier-bought-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "image_3",
+   "quote": "You owe Mahesh Traders ₹600.00",
+   "what": "The copy is English only.",
+   "severity": 4
+  },
+  {
+   "file": "image_1",
+   "quote": "On the server · 10:05",
+   "what": "The restore state text is not in Hindi or Odia; it should be translated to match the vernacular mandate.",
+   "severity": 3
+  },
+  {
+   "file": "image_2",
+   "quote": "Add a supplier",
+   "what": "This is English-only copy; the Supplier tile and its flow must support Hindi and Odia as per Round 7 item 1.",
+   "severity": 3
+  },
+  {
+   "file": "image_4",
+   "quote": "Choose Cash, UPI or On credit",
+   "what": "This is English-only copy; the Purchase flow must support Hindi and Odia as per Round 7 item 1.",
+   "severity": 3
+  }
+ ],
+ "_stats": {
+  "secs": 20.0,
+  "prompt_tokens": 7318,
+  "output_tokens": 272
+ }
+}

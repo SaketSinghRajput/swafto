@@ -28,10 +28,22 @@ import {
 import { fill } from '../components/DayParts.tsx';
 import { render, all, byTestId, byType, text } from '../../test/render.tsx';
 import { undersizedTargets, undersizedText, failingContrast } from '../../test/a11y.tsx';
-import { formatPaise, formatBasisPoints, type Entry } from '@swafto/formula-engine';
+import {
+  addDays,
+  estimatedProfit,
+  formatBasisPoints,
+  formatPaise,
+  profitAfterCashDifference,
+  sum,
+  type DayInput,
+  type Entry,
+} from '@swafto/formula-engine';
+import { CUSTOM_MAX_DAYS, type PeriodChoice } from '../components/bridge.ts';
 import { TOUCH_TARGET_MIN_DP, CHROME_FONT_SCALE_CAP } from '@swafto/values';
 import { phrase, type Language } from '../i18n/strings.ts';
 import { CANONICAL_DATE } from '@swafto/fixtures';
+import { Session } from '../app/session.tsx';
+import { App } from '../app/App.tsx';
 
 /** One cash sale, appended through the real store like any other entry. */
 const cashSale = (id: string, amount: number): Entry =>
@@ -483,5 +495,110 @@ describe('R1 free basic reports (FR-7)', () => {
       expect(text(byTestId(tree, 'r1-month-title'))).toBe(phrase('rep.month.this', language));
       expect(text(byTestId(tree, 'r1-cash-title'))).toBe(phrase('rep.cash.title', language));
     }
+  });
+});
+
+describe('R1 period, bridge and past days (WP-S4, NAV-02/05/06)', () => {
+  const store = () => historyStore(10);
+  const engineProfit = (i: DayInput) => profitAfterCashDifference(i)?.value ?? estimatedProfit(i).value;
+
+  it('This week by default: the bridge ends at the engine profit of the closed days in it, and says how many', () => {
+    const st = store();
+    const tree = render(<Reports store={st} />);
+    const days = st.closedDayInputs(addDays(CANONICAL_DATE, -6), CANONICAL_DATE);
+    expect(days).toHaveLength(7);
+    expect(text(byTestId(tree, 'r1-bridge-profit'))).toContain(formatPaise(sum(days.map(engineProfit)), { withSign: false }));
+    expect(text(byTestId(tree, 'r1-bridge-title'))).toContain(fill(phrase('s4.closedDays', 'en'), { n: 7 }));
+    expect(text(byTestId(tree, 'r1-bridge-took'))).toContain(phrase('s4.notInProfit', 'en'));
+  });
+
+  it('past days: one row per closed day of the period, newest first, each opening that day', () => {
+    const opened: string[] = [];
+    const tree = render(<Reports store={store()} onOpenDay={(d) => opened.push(d)} />);
+    const ids = all(tree)
+      .map((n) => String(n.props?.testID ?? ''))
+      .filter((id) => /^r1-day-\d/.test(id));
+    expect(ids[0]).toBe('r1-day-' + CANONICAL_DATE);
+    expect(ids).toHaveLength(7);
+    byTestId(tree, 'r1-day-' + addDays(CANONICAL_DATE, -6)).props.onPress();
+    expect(opened).toEqual([addDays(CANONICAL_DATE, -6)]);
+    // historyStore shorts every sixth day by ₹100 with no reason it knows
+    expect(text(byTestId(tree, 'r1-day-' + addDays(CANONICAL_DATE, -6)))).toContain(phrase('j8.shortBy', 'en'));
+    expect(text(byTestId(tree, 'r1-day-' + addDays(CANONICAL_DATE, -1)))).toContain(phrase('s4.matched', 'en'));
+  });
+
+  it('choosing a period reports it; Day starts on the latest closed day', () => {
+    const asked: PeriodChoice[] = [];
+    const tree = render(<Reports store={store()} onPeriod={(p) => asked.push(p)} />);
+    byTestId(tree, 'r1-period-kind-month').props.onPress();
+    byTestId(tree, 'r1-period-kind-day').props.onPress();
+    expect(asked).toEqual([{ kind: 'month' }, { kind: 'day', day: CANONICAL_DATE }]);
+  });
+
+  it('Day is one closed day, and steps only to days the book holds closed', () => {
+    const asked: PeriodChoice[] = [];
+    const day = addDays(CANONICAL_DATE, -1);
+    const tree = render(<Reports store={store()} period={{ kind: 'day', day }} onPeriod={(p) => asked.push(p)} />);
+    expect(text(byTestId(tree, 'r1-bridge-title'))).toContain(fill(phrase('s4.closedDays', 'en'), { n: 1 }));
+    byTestId(tree, 'r1-period-day-earlier').props.onPress();
+    byTestId(tree, 'r1-period-day-later').props.onPress();
+    expect(asked).toEqual([
+      { kind: 'day', day: addDays(CANONICAL_DATE, -2) },
+      { kind: 'day', day: CANONICAL_DATE },
+    ]);
+    const last = render(<Reports store={store()} period={{ kind: 'day', day: CANONICAL_DATE }} />);
+    expect(byTestId(last, 'r1-period-day-later').props.disabled).toBe(true);
+  });
+
+  it('Custom states its maximum, and a period with no closed day says so rather than drawing zeroes', () => {
+    const custom = render(<Reports store={store()} period={{ kind: 'custom', from: '2001-01-01', to: '2001-01-05' }} />);
+    expect(text(byTestId(custom, 'r1-period-max'))).toBe(fill(phrase('s4.max', 'en'), { n: CUSTOM_MAX_DAYS }));
+    expect(text(byTestId(custom, 'r1-period-none-note'))).toBe(phrase('s4.noClosed', 'en'));
+    expect(all(custom).some((n) => n.props?.testID === 'r1-bridge-profit')).toBe(false);
+  });
+});
+
+describe('R1 -> Day detail -> back, through the session (NAV-04)', () => {
+  const sessionAt = () => {
+    let n = 0;
+    const s = new Session(historyStore(3), { now: () => CANONICAL_DATE + 'T22:00:00.000Z', newId: () => 'n' + String(++n) });
+    s.goTo('R1');
+    return s;
+  };
+
+  it('the chosen period is kept, a past-day row opens that day, and Back returns to Reports', () => {
+    const s = sessionAt();
+    byTestId(render(<App session={s} />), 'r1-period-kind-day').props.onPress();
+    expect(s.state.reportPeriod).toEqual({ kind: 'day', day: CANONICAL_DATE });
+    const day = addDays(CANONICAL_DATE, -1);
+    byTestId(render(<App session={s} />), 'r1-period-day-earlier').props.onPress();
+    byTestId(render(<App session={s} />), 'r1-day-' + day).props.onPress();
+    expect(s.state.screen).toBe('T15');
+    expect(s.state.viewDay).toBe(day);
+    expect(s.back()).toBe(true);
+    expect(s.state.screen).toBe('R1');
+    expect(s.state.reportPeriod).toEqual({ kind: 'day', day });
+  });
+
+  it("today, once closed, is a day Reports can open", () => {
+    const s = sessionAt();
+    expect(s.openDay(CANONICAL_DATE)).toBe(true);
+    expect(s.state.screen).toBe('T15');
+  });
+
+  it('opened from Today, Back returns to Today', () => {
+    const s = sessionAt();
+    s.goTo('T1');
+    s.openDay(addDays(CANONICAL_DATE, -1));
+    s.back();
+    expect(s.state.screen).toBe('T1');
+  });
+});
+
+describe('HT-10 - the period tray keeps its chosen pill off its own border', () => {
+  it('a two-column tray is padded, so the selected pill sits inside the rim rather than on it', () => {
+    const tray = byTestId(render(<Reports store={closedStore()} />), 'r1-period-kind');
+    // prototype.html `.seg`: padding 3px inside a 2px border.
+    expect(tray.props.style.padding).toBeGreaterThan(0);
   });
 });

@@ -1,0 +1,39 @@
+{
+ "images": [
+  "J1-07-book-found-en-s1.png",
+  "J1-08-get-help-en-s1.png",
+  "J8-11-reason-screen-en-s1.png",
+  "NAV-16-premium-preview-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "J1-07-book-found-en-s1.png",
+   "quote": "This version cannot bring it back to this phone yet.",
+   "what": "The 'Book found' screen still displays the old, confusing restore warning. The new logic requires a single, clear fact: the data is safe on the server and not deleted. The previous text ('until it is restored') was removed in Round 7 item 5(d), but this screenshot violates that rule.",
+   "severity": 3
+  },
+  {
+   "file": "J1-08-get-help-en-s1.png",
+   "quote": "Grievance officer Not yet published. This app will not show a contact it has not been given.",
+   "what": "The 'Get help' screen displays the old, banned text from Round 7 item 5(d). The new copy ('Your book is safe on our server, and nothing is deleted...') is present in the screenshot, but the Grievance officer section still shows the placeholder text that was explicitly removed.",
+   "severity": 3
+  },
+  {
+   "file": "NAV-16-premium-preview-en-s1.png",
+   "quote": "Your best day so far: Sat 14 Nov, sales ₹3,700.00.\nPremium preview, read only. A figure derived from your own closed days. It is not a prediction, and nothing is filled in for you.\n₹99 a month or ₹799 a year, GST included.\nA judgement, not yet tested with shops.\nBuying is not open yet.",
+   "what": "The 'Premium preview' card is visible in the Reports tab. This is a major design oversight: the entire 'Buying' flow for the Premium plan is disabled ('Buying is not open yet'). Showing this UI element to users without the ability to purchase is bad UX and contradicts the purpose of the feature.",
+   "severity": 2
+  },
+  {
+   "file": "J8-11-reason-screen-en-s1.png",
+   "quote": "Which of these happened? Your answer is recorded as a typed adjustment from a fixed list.",
+   "what": "The 'Why is the cash different?' screen presents a rigid, multiple-choice format ('Fake note received', 'Chhutta: gave extra change'). This approach is too restrictive for Bharat's reality. A disciplined investor would demand a flexible entry where the shopkeeper can type their own reason or explain the variance, rather than forcing them into a pre-defined list.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 29.0,
+  "prompt_tokens": 7312,
+  "output_tokens": 553
+ }
+}

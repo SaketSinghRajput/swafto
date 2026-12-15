@@ -1,0 +1,33 @@
+{
+ "journey": "J12",
+ "images": [
+  "NAV-02-reports-week-en-s1.png",
+  "NAV-03-past-days-scrolled-en-s1.png",
+  "X03-wed18-detail-en-s1-part1.png",
+  "X03-wed18-detail-en-s1-part2.png"
+ ],
+ "result": "Y",
+ "first_tap": "Sat 21 Nov (in image 2)",
+ "reason": "<image 2>: 'Past days' list shows Fri 20 Nov with 'Matched', but I need Wed 18 Nov for J12.",
+ "quote": "<image 2>: 'Wed 18 Nov'",
+ "file": "NAV-03-past-days-scrolled-en-s1.png",
+ "frictions": [
+  {
+   "file": "X03-wed18-detail-en-s1-part1.png",
+   "quote": "<image 3>: 'Read only. This day is closed.'",
+   "what": "Closed days are locked, but the design now lets me fix mistakes on them.",
+   "severity": 0
+  },
+  {
+   "file": "X03-wed18-detail-en-s1-part2.png",
+   "quote": "<image 4>: 'Post a correction' buttons on every entry.",
+   "what": "I can now correct past entries, which is better than before.",
+   "severity": 0
+  }
+ ],
+ "_stats": {
+  "secs": 20.5,
+  "prompt_tokens": 7468,
+  "output_tokens": 266
+ }
+}

@@ -13,9 +13,10 @@
  * Decided here: a hand-written UUIDv7 for ids, and `Host.sync()` driven from
  * AppState. Each has its reasoning in its own file or beside the code below.
  *
- * The secure store was MMKV, then memory (the native module crashed on launch -
- * `storage.tsx` has the diagnosis), and is now a row in the ledger's own SQLite
- * file, so a restart keeps him signed in.
+ * The token store was MMKV, then memory (the native module crashed on launch -
+ * `storage.tsx` has the diagnosis), then a row in the ledger's file, and is now
+ * a row in a SQLite file of its own (F3): plain, app-private, deleted bytes
+ * zeroed - not encrypted. A restart keeps him signed in.
  *
  * Left open, and recorded rather than guessed:
  *
@@ -27,17 +28,19 @@
  *   in the development plan, and it is not hidden behind a cast.
  *
  *   PERSISTENCE (W4) is on disk through `store/sqlite.ts` over op-sqlite,
- *   and so are the session tokens and the account record (storage.tsx).
+ *   and so is the account record; the session tokens are in a second op-sqlite
+ *   file (storage.tsx).
  */
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { AppState, BackHandler, Linking, NativeModules, Share, type AppStateStatus } from 'react-native';
 import { playBilling, type NativeBilling } from '../net/billing.ts';
 import { App } from '../app/App.tsx';
 import { Host } from '../host.tsx';
+import { startNativeAutoSync } from '../autosync.tsx';
 import { open } from '@op-engineering/op-sqlite';
 import { Store } from '../store/index.ts';
 import { sqlitePort, type Db } from '../store/sqlite.ts';
-import { sqliteSecureStorage } from './storage.tsx';
+import { SESSION_DB_NAME, moveLegacySession, sessionStorage, sqliteStorage } from './storage.tsx';
 import { uuidv7 } from './ids.ts';
 import { localIso } from './clock.ts';
 import { device } from './device.ts';
@@ -63,24 +66,32 @@ export function Root() {
   const host = useMemo(() => {
     initApiBaseUrl();
     /*
-     * ONE DATABASE, opened once: the ledger, the tokens and the account record
-     * share the file, so there is one thing on disk to protect, back up or
-     * erase rather than three that can disagree.
+     * TWO FILES (F3). The ledger and the account record share one, so there is
+     * one book to protect, back up or erase. The session tokens - a 180-day
+     * refresh token is the account - are in another, so a copy of the book is
+     * not also a live sign-in, and a sign-out zeroes the token's bytes
+     * (storage.tsx). Same op-sqlite `open`, no new native code.
      */
     const db = open({ name: 'swafto-ledger.db' }) as Db;
+    const sessionDb = open({ name: SESSION_DB_NAME }) as Db;
+    const session = sessionStorage(sessionDb);
+    // Every install before F3 kept the tokens in the ledger's meta: move once, scrub.
+    moveLegacySession(db, sessionDb);
     return new Host({
         baseUrl: apiBaseUrl(),
         // RN supplies a WHATWG fetch on the global; the transport narrows it.
         // `as never` on init: RN's AbortSignal typing differs from the DOM lib's.
         fetch: (url, init) => fetch(url, init as never) as never,
-        storage: sqliteSecureStorage(db, 'session'),
-        account: sqliteSecureStorage(db, 'account'),
-        install: sqliteSecureStorage(db, 'install'),
-        prefs: sqliteSecureStorage(db, 'prefs'),
+        storage: session,
+        account: sqliteStorage(db, 'account'),
+        install: sqliteStorage(db, 'install'),
+        prefs: sqliteStorage(db, 'prefs'),
         // HT-21: a half-typed entry survives the process being killed.
-        draft: sqliteSecureStorage(db, 'draft'),
+        draft: sqliteStorage(db, 'draft'),
         // PR-7: the server's last plan answer, so the plan survives a launch with no signal.
-        planCache: sqliteSecureStorage(db, 'plan'),
+        planCache: sqliteStorage(db, 'plan'),
+        // RTI-7: which "new phone signed in" notices he dismissed. Device ids only.
+        notices: sqliteStorage(db, 'notices'),
         // PR-7: Play Billing. A build or device without it answers 'unavailable', never success.
         billing: playBilling(NativeModules.SwaftoBilling as NativeBilling | undefined),
         /*
@@ -129,6 +140,8 @@ export function Root() {
     drain(true);
     // PR-7: what the plan is now. Offline, the cached answer stands until its own expiry.
     void host.refreshPlan();
+    // RTI-7: is there a new phone on this shop? One device-list request, launch and foreground only.
+    void host.checkNewPhone();
     // HT-4: and whenever the book changes while the app is in front.
     const unsubscribe = host.session.subscribe(() => void host.syncLatest());
 
@@ -142,6 +155,7 @@ export function Root() {
         host.session.refreshDay(); // F-19: last night's close gives way to today
         drain(true);
         void host.refreshPlan();
+        void host.checkNewPhone();
       }
     };
     const subscription = AppState.addEventListener('change', onChange);
@@ -151,6 +165,12 @@ export function Root() {
      * in front. One slow tick does both.
      * ponytail: fixed 30 s poll; switch to NetInfo if battery or data shows it.
      */
+    // D-1: resume on reconnect (reachability probe) and foreground, with doubling retry.
+    const stopAutoSync = startNativeAutoSync(host, {
+      appState: AppState,
+      fetch: (url, init) => fetch(url, init as never) as never,
+      baseUrl: apiBaseUrl(),
+    });
     const tick = setInterval(() => {
       if (AppState.currentState !== 'active') return;
       host.session.refreshDay();
@@ -160,6 +180,7 @@ export function Root() {
     return () => {
       alive = false;
       clearInterval(tick);
+      stopAutoSync();
       subscription.remove();
       unsubscribe();
     };
@@ -233,6 +254,8 @@ export function Root() {
       // F-23: the policy, terms and deletion page open in the phone's browser.
       onUnlock={() => void host.unlock()}
       onToggleAppLock={() => void host.setAppLock(host.session.state.appLock !== true)}
+      // X4: the lock offered at the end of setup - the same enable flow.
+      onTurnOnAppLock={() => void host.turnOnLockFromSetup()}
       onOpenUrl={(url) => {
         Linking.openURL(url).catch((e: Error) => host.session.refuse('openUrl', e.message));
       }}
@@ -254,6 +277,8 @@ export function Root() {
       onExportMyData={() => void host.exportMyData()}
       onLoadDevices={() => void host.loadDevices()}
       onSignOutDevice={(id) => void host.signOutDevice(id)}
+      // RTI-7: "It was me" on Today's new-phone notice. Stored on this phone only.
+      onDismissNewPhone={(id) => host.dismissNewPhone(id)}
       /*
        * R5 FR-1: HIS WhatsApp, opened with the text in it; he presses send. The
        * app link first; with WhatsApp not installed, the web link, which offers

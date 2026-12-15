@@ -2,6 +2,11 @@
 
 **L-08. DPDP Act 2023 s.8(6) and DPDP Rules 2025, Rule 7.**
 
+> **Status: draft - not reviewed by counsel (H9).** The templates in §9 are drafts for
+> counsel and must not be sent as written without that review. In an actual incident,
+> do not wait for review to meet the "without delay" duty: send the closest accurate
+> text and have counsel review in parallel.
+
 This is written to be followed by a tired person at three in the morning who did not
 write it. Everything here is a step or a decision, not an explanation. The reasoning
 lives in `docs/audits/LEGAL-AUDIT.md` §1.8; if you are reading this because something
@@ -27,6 +32,26 @@ anybody at SWAFTO becomes aware of it.
 **Penalty for not doing this:** up to **₹200 crore** per incident, DPDP Act s.8(6). It
 is one of the largest in the Act, and it is for the FAILURE TO TELL, not for the
 breach.
+
+**Clock-start definition (T0).** T0 is the earliest moment any SWAFTO person, or a
+processor who tells us, has information that a personal data breach (§1) has probably
+occurred - an alert, a report from a shopkeeper, a vendor email, a finding while
+debugging. Not confirmation, not scoping. Write T0 in IST in the log (§12) before
+anything else. If T0 is disputed afterwards, the earlier reading is the safe one.
+
+**Wording, checked 2026-12-11.** Rule 7(1): intimate each affected Data Principal
+"without delay", in a concise, clear and plain manner. Rule 7(2): intimate the Board
+"without delay" with a description of the breach, then, "within seventy-two hours of
+becoming aware of the breach, or within such longer period as the Board may allow on a
+request made in writing", the updated report. Quoted via a secondary transcription
+([dpdpa.com](https://www.dpdpa.com/dpdparules/rule7.html)); the notified text is
+G.S.R. 846(E) and counsel should confirm against it. The criteria and length of any
+extension are not stated in what was found: unknown.
+
+**Commencement.** Secondary sources (Mondaq, via search) say Rule 7 comes into force
+18 months after notification on 13 November 2025, i.e. about 13 May 2027. Not
+verified against the Gazette. This runbook applies the standard from today, as the
+conservative reading.
 
 **The 72 hours do not pause** for a weekend, a festival, a colleague on a flight, or
 the investigation being incomplete. File what you know at 72 hours and update it.
@@ -234,10 +259,108 @@ because it produces confidence instead of readiness.
 
 ---
 
+## 9 · Detection, triage and severity
+
+**Detection sources:** a shopkeeper's report (via Grievance Officer mailbox); API
+error and auth-failure logs; `docs/runbooks/error-tracking.md` alerts; AWS notices;
+SMS provider notices; a security researcher; a lost-device report.
+
+**Severity** sets effort, not whether to notify. Any §1 breach is notified.
+
+| Level | Meaning | Example | Target |
+|-------|---------|---------|--------|
+| S1 | Cross-tenant exposure, key or database leak, backup exposure | One shop sees another's entries | Contain within 30 min |
+| S2 | Limited exposure, one account or one device | A lost handset with a live session | Contain within 4 h |
+| S3 | Suspected, no evidence of access | Anomalous login pattern | Investigate, record decision |
+
+Triage questions, in the log: what data classes (phone numbers, shop names, entries,
+third-party customer names); how many shops; is it still happening; can we tell who
+accessed it. Note that customer and supplier names are Third-party data entered by the
+shopkeeper (AD-006) - the shopkeeper is the Fiduciary for them and must be told too.
+
+## 10 · Containment and evidence preservation
+
+Containment: revoke sessions and rotate keys (§2); disable the affected route or
+deploy a block; revoke the affected IAM credential or bucket policy **by narrowing
+access, not deleting the resource**.
+
+Evidence, in this order, each recorded in the log with who and when:
+
+1. Snapshot the database and copy it to a restricted location.
+2. Export API, load-balancer and AWS CloudTrail logs for the window to a write-once
+   location. Do not rotate or shorten retention until the incident closes.
+3. Record hashes of the exported files.
+4. Screenshot or export the reporter's evidence; keep original messages.
+5. Note every command run on production, with time and operator.
+
+Do not contact the suspected actor, and do not discuss the incident outside the named
+roles until counsel advises.
+
+## 11 · Who does what, mapped to the clock
+
+| Step | Owner | Due |
+|------|-------|-----|
+| Log T0 and open the incident log | Scribe | At T0 |
+| Triage, severity, breach/not-breach decision | Decider | T0 + 30 min |
+| Contain, preserve evidence | Decider (engineer) | T0 + 30 min to 4 h |
+| Notify counsel | Decider | T0 + 2 h (target, our own, not from the Rules) |
+| Notify affected Data Principals (§3) | Decider | Without delay |
+| First intimation to the Board (§4a) | Decider | Without delay |
+| Detailed report to the Board (§4b) | Decider, with counsel | T0 + 72 h, or longer period if the Board allows on a written request made before it lapses |
+| Notify processors/third parties as needed (SMS provider, AWS support) | Decider | As needed |
+| Post-incident review (§13) | Both | T0 + 7 days (our own target) |
+
+## 12 · Templates - DRAFTS FOR COUNSEL REVIEW
+
+Fill every bracket with a fact. Delete nothing required by Rule 7. Translate into Odia
+and Hindi using a native reviewer (H13); the translations are not drafted here.
+
+**A. To affected Data Principals (SMS or in-app, plain language, Rule 7(1))**
+
+> SWAFTO: On [date, time IST] we found that [what happened, in one plain sentence]
+> affecting [what data: e.g. your phone number and shop name]. This could mean
+> [likely consequence for this person, e.g. you may receive unwanted calls]. We have
+> [measures taken]. You can [protective steps, e.g. be careful of calls asking for
+> codes; never share your OTP]. Contact [name, role, phone, email].
+
+**B. First intimation to the Board (Rule 7(2) - description of the breach)**
+
+> Data Fiduciary: SWAFTO [legal name once known]. Date/time aware (IST): [T0].
+> Nature: [..]. Extent: [number of Data Principals, data classes]. Timing of
+> occurrence: [known or provisional]. Location of occurrence: [system, region
+> ap-south-1, third party]. Likely impact: [..]. Items provisional: [list].
+> Contact: [Grievance Officer name, phone, email].
+
+**C. Detailed report to the Board (within 72 h)**
+
+> 1. Updated, detailed information. 2. Broad facts, events, circumstances and causes.
+> 3. Mitigation measures taken or proposed. 4. Findings on who caused it, if known.
+> 5. Remedial measures to prevent recurrence. 6. Report of intimations given to
+> affected Data Principals: who, when, channel (attach the log).
+> Extension request (only if needed, in writing, sent before 72 h lapse): [reason].
+
+## 13 · Post-incident review
+
+Within 7 days, blameless, written, appended below the log. Cover: timeline from T0;
+whether each clock was met and by how much; root cause; what detection missed; what
+the log could not answer; changes made (code, config, this runbook) with owners and
+dates. Update §7 and §8 of this file. Counsel confirms nothing in the review is sent
+externally without advice.
+
+## 14 · Incident log (append-only; one row per event, never edit a row)
+
+| Time (IST) | Who | Event / decision | Evidence reference | Clock status (hours since T0) |
+|------------|-----|------------------|--------------------|-------------------------------|
+| *(no incidents recorded; this table is the template)* | | | | |
+
+---
+
 ## Sources
 
 - [Rule 7, DPDP Rules 2025 - Intimation of personal data breach](https://dpdprules.org/rules/7)
 - [DPDP Rules 2025 (PIB)](https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf)
+- [Rule 7 transcription, dpdpa.com](https://www.dpdpa.com/dpdparules/rule7.html) (secondary; 2026-12-11)
+- [Taxmann on Rule 7](https://www.taxmann.com/post/blog/personal-data-breach-intimation-rule-7-dpdp) (secondary, not opened)
 - [DPDP breach notification: the 72-hour rule and the s.8(6) penalty](https://www.matters.ai/article/dpdp-breach-notification)
 - `docs/audits/LEGAL-AUDIT.md` §1.8 and `docs/audits/SECURITY-AUDIT.md` §7
 

@@ -43,7 +43,7 @@ import { DELETION_GRACE_DAYS, EXPORT_DISCLAIMER } from '@swafto/values';
 import { NO_BODY, NO_QUERY } from '../schemas.ts';
 
 /** When a deletion requested at `at` actually happens. One place, both routes. */
-const purgeDueAt = (at: string): string =>
+export const purgeDueAt = (at: string): string =>
   new Date(Date.parse(at) + DELETION_GRACE_DAYS * 86_400_000).toISOString();
 
 /**
@@ -134,6 +134,9 @@ export function registerDpdpRoutes(
   app.post(
     '/v1/me/consent',
     {
+      // Security audit F2: this append-only write had no per-shop ceiling, so a loop could grow the
+      // consent log without bound. It shares the `read` bucket (10 at once, then 1 a second).
+      ...(hooks.read ? { preHandler: hooks.read } : {}),
       schema: {
         body: {
           type: 'object',
@@ -296,7 +299,60 @@ export function registerDpdpRoutes(
    *
    * `confirm` must be the literal word. Erasure is irreversible and this is a
    * financial record - a mis-tap must not be able to do it.
+   *
+   * F1 (ASVS 3.7.1) · A FRESH CODE TO THE REGISTERED NUMBER, TOO. A bearer token lives 24 hours, and
+   * somebody holding an unlocked phone for a minute - or a copied token - could otherwise schedule
+   * the erasure of the shop's book. In sms mode the body must carry a code minted by
+   * POST /v1/me/erase/code: the SAME `delete:` namespace and `otp_account_deletion` template as the
+   * web path, so the same limits, attempt tickets, constant-time compare and single use apply, and a
+   * sign-in code cannot be spent here. A wrong code is a 403, not a 401: the session is fine, the
+   * code is not, and the app treats a 401 as "signed out".
+   *
+   * INVITE MODE HAS NO MESSAGE CHANNEL (the SMS port throws there), so there the step-up cannot be
+   * sent and the old confirm-only path stands. That residual is stated, not hidden.
    */
+  const deletionKey = (phone: string) => 'delete:' + phone;
+
+  app.post(
+    '/v1/me/erase/code',
+    {
+      schema: {
+        body: {
+          type: 'object',
+          required: ['language'],
+          additionalProperties: false,
+          properties: { language: { type: 'string', enum: ['od', 'hi', 'en'] } },
+        },
+      },
+    },
+    async (req, reply) => {
+      const shopId = req.claims?.shop;
+      const userId = req.claims?.sub;
+      if (!shopId || !userId) return reply.code(401).send({ error: 'unauthenticated' });
+      if (deps.authMode === 'invite') return reply.code(202).send({ sent: false, mode: 'invite' });
+      const user = await deps.repo.findUserOfShop(shopId, userId);
+      if (!user) return reply.code(401).send({ error: 'unauthenticated' });
+      const out = await requestOtp(deps, {
+        key: deletionKey(user.phone),
+        phone: user.phone,
+        templateId: 'otp_account_deletion',
+        language: (req.body as { language: 'od' | 'hi' | 'en' }).language,
+        ip: req.ip,
+        // No deviceId on purpose: the owner-device bypass must not lift the per-number limits here.
+        user,
+        log: req.log,
+        send: true,
+      });
+      if (out.kind === 'limited') {
+        return reply
+          .code(429)
+          .header('Retry-After', String(out.decision.retryAfterSeconds))
+          .send({ error: 'too_many_requests', retryAfterSeconds: out.decision.retryAfterSeconds });
+      }
+      return reply.code(202).send({ sent: true, expiresInSeconds: OTP_TTL_SECONDS });
+    },
+  );
+
   app.post(
     '/v1/me/erase',
     {
@@ -305,13 +361,34 @@ export function registerDpdpRoutes(
           type: 'object',
           required: ['confirm'],
           additionalProperties: false,
-          properties: { confirm: { type: 'string', enum: ['DELETE'] } },
+          properties: {
+            confirm: { type: 'string', enum: ['DELETE'] },
+            code: { type: 'string', minLength: 4, maxLength: 10 },
+          },
         },
       },
     },
     async (req, reply) => {
       const shopId = req.claims?.shop;
-      if (!shopId) return reply.code(401).send({ error: 'unauthenticated' });
+      const userId = req.claims?.sub;
+      if (!shopId || !userId) return reply.code(401).send({ error: 'unauthenticated' });
+
+      if (deps.authMode !== 'invite') {
+        const code = (req.body as { code?: string }).code;
+        if (code === undefined) return reply.code(403).send({ error: 'code_required' });
+        // F-1: digits only; a malformed code costs no attempt.
+        if (!/^[0-9]+$/.test(code)) return reply.code(400).send({ error: 'invalid_input', message: 'the request is not valid' });
+        const user = await deps.repo.findUserOfShop(shopId, userId);
+        if (!user) return reply.code(401).send({ error: 'unauthenticated' });
+        const v = await verifyOtp(deps, { key: deletionKey(user.phone), code, ip: req.ip, log: req.log });
+        if (!v.ok && v.status === 429) {
+          return reply
+            .code(429)
+            .header('Retry-After', String(v.retryAfterSeconds))
+            .send({ error: 'too_many_requests', retryAfterSeconds: v.retryAfterSeconds });
+        }
+        if (!v.ok) return reply.code(403).send({ error: 'code_invalid' });
+      }
 
       const now = deps.now();
       await deps.repo.requestDeletion(shopId, now);
@@ -374,8 +451,7 @@ export function registerDpdpRoutes(
    * denial-of-service against a shopkeeper in the whole product.
    * ================================================================== */
 
-  /** The namespace. A deletion code is not a sign-in code, ever. */
-  const deletionKey = (phone: string) => 'delete:' + phone;
+  /* The namespace (`deletionKey`, above): a deletion code is not a sign-in code, ever. */
 
   app.post(
     '/v1/deletion/request',
@@ -404,6 +480,14 @@ export function registerDpdpRoutes(
        */
       const phone = normaliseIndianMobile(body.phone);
       if (!phone) return reply.code(400).send(INVALID_PHONE);
+
+      /*
+       * INVITE MODE: WEB DELETION IS PAUSED (founder decision D3). No message channel exists to deliver
+       * a deletion code, and the throwing SMS port must never be reached (that would be a 500). The reply
+       * is constant for every number and does nothing: no lookup, no limiter write. The page reads
+       * `paused` and tells the person to delete in the app (POST /v1/me/erase is unaffected).
+       */
+      if (deps.authMode === 'invite') return reply.code(202).send({ sent: false, mode: 'invite', paused: true });
 
       const user = await deps.repo.findUserByPhone(phone);
       const out = await requestOtp(deps, {
@@ -456,6 +540,15 @@ export function registerDpdpRoutes(
       const body = req.body as { phone: string; code: string; confirm: 'DELETE' };
       const phone = normaliseIndianMobile(body.phone);
       if (!phone) return reply.code(400).send(INVALID_PHONE);
+
+      /*
+       * INVITE MODE: THE CONFIRM SIDE IS PAUSED TOO (RTI-4). A deletion code minted in sms mode seconds
+       * before the flip must not be able to schedule an erase while the request side is paused. The same
+       * bare 401 as a wrong code, before any ticket is taken.
+       */
+      if (deps.authMode === 'invite') return reply.code(401).send({ error: 'code_invalid' });
+      // F-1: digits only; a malformed code costs no attempt.
+      if (!/^[0-9]+$/.test(body.code)) return reply.code(400).send({ error: 'invalid_input', message: 'the request is not valid' });
 
       const checked = await verifyOtp(deps, { key: deletionKey(phone), code: body.code, ip: req.ip });
       if (!checked.ok) {

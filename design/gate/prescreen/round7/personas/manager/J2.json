@@ -1,0 +1,33 @@
+{
+ "journey": "J2",
+ "images": [
+  "J2-01-today-en-s1.png",
+  "J2-02-today-box-shown-en-s1.png",
+  "J2-03-sale-entry-empty-en-s1.png",
+  "J2-04-sale-cash-typed-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Sale button",
+ "reason": "J2-01-today-en-s1.png: 'Sale' button is clear and accessible.",
+ "quote": "J2-03-sale-entry-empty-en-s1.png: 'Type the amount'",
+ "file": "J2-03-sale-entry-empty-en-s1.png",
+ "frictions": [
+  {
+   "file": "J2-01-today-en-s1.png",
+   "quote": "'Sale' button",
+   "what": "Clear primary action for cash sales.",
+   "severity": 0
+  },
+  {
+   "file": "J2-03-sale-entry-empty-en-s1.png",
+   "quote": "'Type the amount'",
+   "what": "Standard numeric input field is intuitive.",
+   "severity": 0
+  }
+ ],
+ "_stats": {
+  "secs": 18.5,
+  "prompt_tokens": 7463,
+  "output_tokens": 213
+ }
+}

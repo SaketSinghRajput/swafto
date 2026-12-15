@@ -1,0 +1,39 @@
+{
+ "journey": "J10",
+ "images": [
+  "NAV-12-settings-en-s1.png",
+  "NAV-14-language-en-s1.png",
+  "X02a-language-after-switch-en-s1.png",
+  "X02b-today-after-switch-en-s1.png"
+ ],
+ "result": "Y",
+ "first_tap": "Language and text size",
+ "reason": "NAV-12-settings-en-s1.png: 'Language and text size'",
+ "quote": "Language and text size",
+ "file": "NAV-12-settings-en-s1.png",
+ "frictions": [
+  {
+   "file": "NAV-14-language-en-s1.png",
+   "quote": "DRAFT translation, not reviewed",
+   "what": "Hindi and Odia are marked as DRAFT; user must manually switch to Hindi/Odia to see draft text.",
+   "severity": 2
+  },
+  {
+   "file": "X02a-language-after-switch-en-s1.png",
+   "quote": "मसौदा अनुवाद, समीक्षा नहीं हुई",
+   "what": "Hindi preview shows 'Draft translation, not reviewed' in Hindi; user must read to understand.",
+   "severity": 1
+  },
+  {
+   "file": "X02b-today-after-switch-en-s1.png",
+   "quote": "शनि 21 नवंबर · आज",
+   "what": "Language switch works; Hindi text appears correctly on Today screen.",
+   "severity": 0
+  }
+ ],
+ "_stats": {
+  "secs": 21.6,
+  "prompt_tokens": 7452,
+  "output_tokens": 300
+ }
+}

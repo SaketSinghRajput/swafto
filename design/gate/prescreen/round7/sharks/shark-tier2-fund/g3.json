@@ -1,0 +1,39 @@
+{
+ "images": [
+  "NAV-04-day-detail-en-s1.png",
+  "NAV-20-day-detail-correction-fri20-en-s1.png",
+  "J9-07-correction-preview-en-s1.png",
+  "NAV-21-day-detail-correction-fri20-posted-en-s1.png"
+ ],
+ "objections": [
+  {
+   "file": "NAV-20-day-detail-correction-fri20-en-s1.png",
+   "quote": "Fri 20 Nov stays closed and does not change.",
+   "what": "The correction flow explicitly tells the user that posting will not alter the historical record of a closed day, which is technically true but creates cognitive dissonance for daily close users who expect the ledger to reconcile instantly.",
+   "severity": 3
+  },
+  {
+   "file": "NAV-20-day-detail-correction-fri20-en-s1.png",
+   "quote": "Nothing posted is ever deleted. A correction can only add what was missed; a wrong one can be cancelled from its row only while Sat 21 Nov is open.",
+   "what": "The 'cancel' language is too restrictive for a tool used by shopkeepers who make mistakes daily. The rule that corrections can only be cancelled when the day is open creates friction and potential data loss anxiety.",
+   "severity": 3
+  },
+  {
+   "file": "NAV-04-day-detail-en-s1.png",
+   "quote": "Money out = cash expenses ₹150.00",
+   "what": "The decomposition of 'Money out' into its parts is technically correct per the engine, but for a Bharat user, seeing 'Cash Expenses' as a sub-component of 'Money Out' obscures the real problem: the discrepancy between what was counted and what the book says.",
+   "severity": 2
+  },
+  {
+   "file": "NAV-21-day-detail-correction-fri20-posted-en-s1.png",
+   "quote": "Correction posted on Sat 21 Nov: + ₹150.00 to Purchase · Cash, Fri 20 Nov 11:30.",
+   "what": "The notification format is too precise and technical for a seed-stage tool. It reads like an audit log rather than a helpful reminder, failing the PMF signal of simplicity that defines this user base.",
+   "severity": 2
+  }
+ ],
+ "_stats": {
+  "secs": 25.2,
+  "prompt_tokens": 7323,
+  "output_tokens": 425
+ }
+}
