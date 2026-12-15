@@ -13,9 +13,10 @@
  * Decided here: a hand-written UUIDv7 for ids, and `Host.sync()` driven from
  * AppState. Each has its reasoning in its own file or beside the code below.
  *
- * The secure store was MMKV, then memory (the native module crashed on launch -
- * `storage.tsx` has the diagnosis), and is now a row in the ledger's own SQLite
- * file, so a restart keeps him signed in.
+ * The token store was MMKV, then memory (the native module crashed on launch -
+ * `storage.tsx` has the diagnosis), then a row in the ledger's file, and is now
+ * a row in a SQLite file of its own (F3): plain, app-private, deleted bytes
+ * zeroed - not encrypted. A restart keeps him signed in.
  *
  * Left open, and recorded rather than guessed:
  *
@@ -27,7 +28,8 @@
  *   in the development plan, and it is not hidden behind a cast.
  *
  *   PERSISTENCE (W4) is on disk through `store/sqlite.ts` over op-sqlite,
- *   and so are the session tokens and the account record (storage.tsx).
+ *   and so is the account record; the session tokens are in a second op-sqlite
+ *   file (storage.tsx).
  */
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { AppState, BackHandler, Linking, NativeModules, Share, type AppStateStatus } from 'react-native';
@@ -38,7 +40,7 @@ import { startNativeAutoSync } from '../autosync.tsx';
 import { open } from '@op-engineering/op-sqlite';
 import { Store } from '../store/index.ts';
 import { sqlitePort, type Db } from '../store/sqlite.ts';
-import { sqliteSecureStorage } from './storage.tsx';
+import { SESSION_DB_NAME, moveLegacySession, sessionStorage, sqliteStorage } from './storage.tsx';
 import { uuidv7 } from './ids.ts';
 import { localIso } from './clock.ts';
 import { device } from './device.ts';
@@ -64,26 +66,32 @@ export function Root() {
   const host = useMemo(() => {
     initApiBaseUrl();
     /*
-     * ONE DATABASE, opened once: the ledger, the tokens and the account record
-     * share the file, so there is one thing on disk to protect, back up or
-     * erase rather than three that can disagree.
+     * TWO FILES (F3). The ledger and the account record share one, so there is
+     * one book to protect, back up or erase. The session tokens - a 180-day
+     * refresh token is the account - are in another, so a copy of the book is
+     * not also a live sign-in, and a sign-out zeroes the token's bytes
+     * (storage.tsx). Same op-sqlite `open`, no new native code.
      */
     const db = open({ name: 'swafto-ledger.db' }) as Db;
+    const sessionDb = open({ name: SESSION_DB_NAME }) as Db;
+    const session = sessionStorage(sessionDb);
+    // Every install before F3 kept the tokens in the ledger's meta: move once, scrub.
+    moveLegacySession(db, sessionDb);
     return new Host({
         baseUrl: apiBaseUrl(),
         // RN supplies a WHATWG fetch on the global; the transport narrows it.
         // `as never` on init: RN's AbortSignal typing differs from the DOM lib's.
         fetch: (url, init) => fetch(url, init as never) as never,
-        storage: sqliteSecureStorage(db, 'session'),
-        account: sqliteSecureStorage(db, 'account'),
-        install: sqliteSecureStorage(db, 'install'),
-        prefs: sqliteSecureStorage(db, 'prefs'),
+        storage: session,
+        account: sqliteStorage(db, 'account'),
+        install: sqliteStorage(db, 'install'),
+        prefs: sqliteStorage(db, 'prefs'),
         // HT-21: a half-typed entry survives the process being killed.
-        draft: sqliteSecureStorage(db, 'draft'),
+        draft: sqliteStorage(db, 'draft'),
         // PR-7: the server's last plan answer, so the plan survives a launch with no signal.
-        planCache: sqliteSecureStorage(db, 'plan'),
+        planCache: sqliteStorage(db, 'plan'),
         // RTI-7: which "new phone signed in" notices he dismissed. Device ids only.
-        notices: sqliteSecureStorage(db, 'notices'),
+        notices: sqliteStorage(db, 'notices'),
         // PR-7: Play Billing. A build or device without it answers 'unavailable', never success.
         billing: playBilling(NativeModules.SwaftoBilling as NativeBilling | undefined),
         /*

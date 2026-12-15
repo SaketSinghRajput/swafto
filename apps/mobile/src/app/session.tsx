@@ -644,7 +644,37 @@ export interface SessionState {
    * and foreground; absent or null draws nothing.
    */
   readonly newPhone?: NewPhone | null;
+  /**
+   * F1: S8's deletion-code step. Set once the server has sent a code to the
+   * registered number; absent or null on every other screen and before that.
+   */
+  readonly eraseCode?: EraseCodeStep | null;
+  /**
+   * F1: THIS SHOP'S ACCOUNT IS SCHEDULED FOR ERASURE, as the server's own
+   * `GET /v1/devices` reply said on launch or foreground. Every phone still
+   * signed in to the shop shows it with a Cancel, so a deletion asked for on a
+   * lost or borrowed phone is seen by the owner's other phone. Null draws nothing.
+   */
+  readonly pendingErasure?: PendingErasure | null;
 }
+
+/** F1: what the server said is pending. Both are the server's stamps, never computed here. */
+export interface PendingErasure {
+  readonly requestedAt: string;
+  readonly erasesAt: string;
+}
+
+/**
+ * F1: the deletion code as typed on S8's keypad. `problem` is the server's
+ * 403 in words: 'invalid' (wrong digits) or 'required' (no live code - it ran
+ * out or was used up), so he is told which, never shown a code.
+ */
+export interface EraseCodeStep {
+  readonly code: string;
+  readonly busy: boolean;
+  readonly problem: EraseCodeProblem | null;
+}
+export type EraseCodeProblem = 'required' | 'invalid';
 
 /**
  * RTI-7: THE DAY A SERVER STAMP FELL ON, ON THIS PHONE'S WALL CLOCK. The
@@ -977,7 +1007,9 @@ export class Session {
     if (this.#state.exitPrompt === true || (this.#state.consentWithdrawn ?? null) !== null) {
       this.#state = { ...this.#state, exitPrompt: false, consentWithdrawn: null };
     }
-    const child = screen === 'I1' || screen === 'T18';
+    // F1: a deletion code belongs to the one visit to S8 it was asked for in.
+    if ((this.#state.eraseCode ?? null) !== null) this.#state = { ...this.#state, eraseCode: null };
+    const child =screen === 'I1' || screen === 'T18';
     const parked =
       from === 'T7' && child
         ? {
@@ -3090,7 +3122,54 @@ export class Session {
    */
   accountDeleted(outcome: DeletionOutcome): void {
     this.#auth({ phone: '', code: '', problem: null, busy: false });
-    this.#state = { ...this.#state, deletion: outcome, shopName: '', lastRefusal: null };
+    this.#state = {
+      ...this.#state,
+      deletion: outcome,
+      shopName: '',
+      lastRefusal: null,
+      eraseCode: null,
+      pendingErasure: null,
+    };
+  }
+
+  /** F1: the server sent a deletion code to the registered number. S8 asks for it. */
+  eraseCodeSent(): void {
+    this.#state = { ...this.#state, eraseCode: { code: '', busy: false, problem: null } };
+  }
+
+  /**
+   * F1: one key into S8's deletion code. Digits only, at most the SMS code's
+   * length. It never sends: "Delete everything" is pressed for that, because
+   * the last digit of a code is not consent to the one irreversible thing.
+   */
+  pressEraseCode(key: KeypadKey): void {
+    const step = this.#state.eraseCode;
+    if (!step || step.busy) return;
+    const c = step.code;
+    const max = digitsForMode('sms');
+    const digit = key === 'clear' || key === 'back' ? '' : codeDigitsOf(key);
+    const code = key === 'clear' ? '' : key === 'back' ? c.slice(0, -1) : (c + digit).slice(0, max);
+    this.#state = { ...this.#state, eraseCode: { code, busy: false, problem: null } };
+  }
+
+  /** F1: the code is on its way to the server, or came back without a verdict on it. */
+  eraseCodeBusy(busy: boolean): void {
+    const step = this.#state.eraseCode;
+    if (!step) return;
+    this.#state = { ...this.#state, eraseCode: { ...step, busy } };
+  }
+
+  /** F1: the server refused the code (403). The boxes empty; the reason is said. */
+  eraseCodeRefused(problem: EraseCodeProblem): void {
+    if (!this.#state.eraseCode) return;
+    this.#state = { ...this.#state, eraseCode: { code: '', busy: false, problem } };
+  }
+
+  /** F1: what the server says is pending for this shop. Null: nothing is. */
+  erasurePending(pending: PendingErasure | null): void {
+    const was = this.#state.pendingErasure ?? null;
+    if (was?.erasesAt === pending?.erasesAt && was?.requestedAt === pending?.requestedAt) return;
+    this.#state = { ...this.#state, pendingErasure: pending };
   }
 
   /** Done on the outcome: the phone is a first run now, so it starts at the splash. */

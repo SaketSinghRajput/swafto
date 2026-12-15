@@ -167,6 +167,18 @@ async function signIn(h: Harness, phone = PHONE): Promise<Session> {
   return { status: res.statusCode, ...(JSON.parse(res.body) as Omit<Session, 'status'>) };
 }
 
+/**
+ * F1 (ASVS 3.7.1) · the erase step-up: ask for a deletion code for the session's own number and read
+ * it off the stub, the way the owner reads it off his phone.
+ */
+async function eraseCode(h: Harness, s: Session, phone = PHONE): Promise<string> {
+  const asked = await h.app.inject({ method: 'POST', url: '/v1/me/erase/code', ...jsonAuth(s.accessToken)({ language: 'en' }) });
+  if (asked.statusCode !== 202) throw new Error('eraseCode: ' + asked.statusCode + ' ' + asked.body);
+  const last = h.sms.forPhone(phone).at(-1)!;
+  if (last.templateId !== 'otp_account_deletion') throw new Error('eraseCode: no deletion code was sent');
+  return last.variables[0]!;
+}
+
 /* ==================================================================== *
  * G6 · auth
  * ==================================================================== */
@@ -1001,7 +1013,7 @@ describe('the DPDP obligations are endpoints, not paragraphs', () => {
     const done = await h.app.inject({
       method: 'POST',
       url: '/v1/me/erase',
-      ...jsonAuth(s.accessToken!)({ confirm: 'DELETE' }),
+      ...jsonAuth(s.accessToken!)({ confirm: 'DELETE', code: await eraseCode(h, s) }),
     });
     expect(done.statusCode).toBe(200);
     const body = JSON.parse(done.body);
@@ -1024,7 +1036,7 @@ describe('the DPDP obligations are endpoints, not paragraphs', () => {
     await h.app.inject({
       method: 'POST',
       url: '/v1/me/erase',
-      ...jsonAuth(s.accessToken!)({ confirm: 'DELETE' }),
+      ...jsonAuth(s.accessToken!)({ confirm: 'DELETE', code: await eraseCode(h, s) }),
     });
 
     const dayBefore = new Date(
@@ -1057,7 +1069,7 @@ describe('the DPDP obligations are endpoints, not paragraphs', () => {
     await h.app.inject({
       method: 'POST',
       url: '/v1/me/erase',
-      ...jsonAuth(s.accessToken!)({ confirm: 'DELETE' }),
+      ...jsonAuth(s.accessToken!)({ confirm: 'DELETE', code: await eraseCode(h, s) }),
     });
     expect(
       (h.deps.repo.dump() as { shops: { deletionRequestedAt: string | null }[] }).shops[0]!
@@ -1080,7 +1092,7 @@ describe('the DPDP obligations are endpoints, not paragraphs', () => {
     await h.app.inject({
       method: 'POST',
       url: '/v1/me/erase',
-      ...jsonAuth(s.accessToken!)({ confirm: 'DELETE' }),
+      ...jsonAuth(s.accessToken!)({ confirm: 'DELETE', code: await eraseCode(h, s) }),
     });
     const res = await h.app.inject({
       method: 'POST',
@@ -1091,6 +1103,94 @@ describe('the DPDP obligations are endpoints, not paragraphs', () => {
     });
     expect(res.statusCode).toBe(200);
     expect(JSON.parse(res.body).cancelled).toBe(true);
+  });
+
+  /* F1 (ASVS 3.7.1): a bearer token alone must not be able to schedule erasure. */
+  const pending = (h: Harness) =>
+    (h.deps.repo.dump() as { shops: { deletionRequestedAt: string | null }[] }).shops[0]!.deletionRequestedAt;
+  const erase = (h: Harness, s: Session, body: unknown) =>
+    h.app.inject({ method: 'POST', url: '/v1/me/erase', ...jsonAuth(s.accessToken)(body) });
+
+  it('F1 · the access token alone cannot schedule erasure: no code is a 403 and nothing is recorded', async () => {
+    const s = await signIn(h);
+    const res = await erase(h, s, { confirm: 'DELETE' });
+    expect(res.statusCode).toBe(403);
+    expect(JSON.parse(res.body).error).toBe('code_required');
+    expect(pending(h)).toBeNull();
+  });
+
+  it('F1 · the code goes to the REGISTERED number, from the deletion template, and is single use', async () => {
+    const s = await signIn(h);
+    const before = h.sms.forPhone(PHONE).length;
+    const code = await eraseCode(h, s);
+    const sent = h.sms.forPhone(PHONE);
+    expect(sent).toHaveLength(before + 1);
+    expect(sent.at(-1)!.templateId).toBe('otp_account_deletion');
+
+    expect((await erase(h, s, { confirm: 'DELETE', code })).statusCode).toBe(200);
+    expect(pending(h)).toBe(T0);
+    await h.app.inject({ method: 'POST', url: '/v1/me/erase/cancel', ...jsonAuth(s.accessToken)({}) });
+    // Spent: the same code cannot schedule it a second time.
+    const again = await erase(h, s, { confirm: 'DELETE', code });
+    expect(again.statusCode).toBe(403);
+    expect(pending(h)).toBeNull();
+  });
+
+  it('F1 · a wrong code is a 403 (not a 401 - the session is fine) and costs an attempt; five kill the code', async () => {
+    const s = await signIn(h);
+    const code = await eraseCode(h, s);
+    const wrong = code === '000000' ? '111111' : '000000';
+    for (let i = 0; i < 5; i += 1) {
+      const res = await erase(h, s, { confirm: 'DELETE', code: wrong });
+      expect(res.statusCode).toBe(403);
+      expect(JSON.parse(res.body).error).toBe('code_invalid');
+    }
+    // The real code is dead too: the fifth wrong guess cleared it.
+    expect((await erase(h, s, { confirm: 'DELETE', code })).statusCode).toBe(403);
+    expect(pending(h)).toBeNull();
+  });
+
+  it('F1 · a SIGN-IN code cannot be spent on erasure, and a malformed code costs nothing', async () => {
+    const s = await signIn(h);
+    h.clock.value = new Date(Date.parse(T0) + 120_000).toISOString(); // past the resend cooldown
+    await h.app.inject({ method: 'POST', url: '/v1/auth/otp/request', ...json({ phone: PHONE, language: 'en' }) });
+    const signInCode = h.sms.forPhone(PHONE).at(-1)!;
+    expect(signInCode.templateId).toBe('otp_signin');
+    expect((await erase(h, s, { confirm: 'DELETE', code: signInCode.variables[0] })).statusCode).toBe(403);
+    expect((await erase(h, s, { confirm: 'DELETE', code: '12ab56' })).statusCode).toBe(400);
+    expect(pending(h)).toBeNull();
+  });
+
+  it('F1 · asking for the code is rate limited per number (429 with Retry-After)', async () => {
+    const s = await signIn(h);
+    let last = 0;
+    let retry: string | undefined;
+    for (let i = 0; i < 12 && last !== 429; i += 1) {
+      h.clock.value = new Date(Date.parse(T0) + (i + 1) * 61_000).toISOString(); // each past the cooldown
+      const res = await h.app.inject({ method: 'POST', url: '/v1/me/erase/code', ...jsonAuth(s.accessToken)({ language: 'en' }) });
+      last = res.statusCode;
+      retry = res.headers['retry-after'] as string | undefined;
+    }
+    expect(last).toBe(429);
+    expect(Number(retry)).toBeGreaterThan(0);
+  });
+
+  it('F1 · every phone of the shop sees a pending erasure on GET /v1/devices, and sees it go when cancelled', async () => {
+    const a = await signIn(h);
+    const devices = () => h.app.inject({ method: 'GET', url: '/v1/devices', headers: auth(a.accessToken) });
+    expect(JSON.parse((await devices()).body).deletion).toBeNull();
+    // Scheduled from a second phone of the same shop.
+    h.clock.value = new Date(Date.parse(T0) + 120_000).toISOString();
+    const b = await signIn(h);
+    const requestedAt = h.clock.value;
+    expect((await erase(h, b, { confirm: 'DELETE', code: await eraseCode(h, b) })).statusCode).toBe(200);
+    const seen = JSON.parse((await devices()).body).deletion;
+    expect(seen).toEqual({
+      requestedAt,
+      erasesAt: new Date(Date.parse(requestedAt) + DELETION_GRACE_DAYS * 86_400_000).toISOString(),
+    });
+    await h.app.inject({ method: 'POST', url: '/v1/me/erase/cancel', ...jsonAuth(a.accessToken)({}) });
+    expect(JSON.parse((await devices()).body).deletion).toBeNull();
   });
 
   it('L-04 · a party can be redacted, and the ledger survives it intact', async () => {

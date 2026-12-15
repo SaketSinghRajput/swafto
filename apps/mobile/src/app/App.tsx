@@ -47,6 +47,7 @@ import { About } from '../screens/S5.tsx';
 import { Help } from '../screens/S6.tsx';
 import { DeleteAccount } from '../screens/S7.tsx';
 import { ConfirmDelete } from '../screens/S8.tsx';
+import type { KeypadKey } from '../components/Keypad.tsx';
 import { YourPlan } from '../screens/S10.tsx';
 import { playSubscriptionsUrl, type BasePlan } from './plan.ts';
 import { Reports } from '../screens/R1.tsx';
@@ -172,6 +173,12 @@ export interface AuthActions {
   logOut(): unknown;
   /** F-22: S8's "Delete everything". `Host.deleteAccount`. */
   deleteAccount?(): unknown;
+  /** F1: one key into S8's deletion code. `Host.pressEraseCode`. */
+  pressEraseCode?(key: KeypadKey): unknown;
+  /** F1: S8's "Delete everything" once the code is typed. `Host.confirmEraseCode`. */
+  confirmEraseCode?(): unknown;
+  /** F1: "Keep my account" on the pending-erasure notice. `Host.cancelErasure`. */
+  cancelErasure?(): unknown;
   /** F-1: A4's "Paste code". `Host.pasteCode`. */
   pasteCode?(): unknown;
   /** J1-07: A9's "Bring my book to this phone". `Host.restoreBook`; the same call resumes. */
@@ -279,6 +286,8 @@ function Screen({
     const day = store.state.day;
     // RTI-7: set by the host on launch and foreground; drawn on the open day's Today.
     const newPhone = session.state.newPhone ?? null;
+    // F1: the server says this shop's erasure is pending; every signed-in phone shows it.
+    const pendingErasure = session.state.pendingErasure ?? null;
     // M3: "Exit the app?" - the same question on every face of Today.
     const exitPrompt =
       session.state.exitPrompt === true
@@ -349,6 +358,12 @@ function Screen({
                 onLoadDevices();
               },
               onDismissNewPhone: () => onDismissNewPhone(newPhone.id),
+            }
+          : {})}
+        {...(pendingErasure
+          ? {
+              pendingErasure: { date: session.localDate(pendingErasure.erasesAt) },
+              onCancelErasure: () => void auth?.cancelErasure?.(),
             }
           : {})}
         exitPrompt={exitPrompt}
@@ -1244,7 +1259,12 @@ function Screen({
           store={store}
           signedIn={auth?.signedIn !== false}
           outcome={session.state.deletion ?? null}
-          onConfirm={() => void auth?.deleteAccount?.()}
+          codeStep={session.state.eraseCode ?? null}
+          onKey={(key) => void auth?.pressEraseCode?.(key)}
+          // F1: the first press asks for the code; with the code typed, the press sends it.
+          onConfirm={() =>
+            void ((session.state.eraseCode ?? null) === null ? auth?.deleteAccount?.() : auth?.confirmEraseCode?.())
+          }
           onDone={() => session.finishDeletion()}
           onCancel={() => session.back()}
           onBack={() => session.back()}
@@ -1301,6 +1321,9 @@ const REFUSAL_HINT: Readonly<Record<string, StringKey>> = {
   eraseOffline: 'refusal.eraseOffline',
   eraseSignIn: 'refusal.eraseSignIn',
   eraseLocal: 'refusal.eraseLocal',
+  // F1: the pending-erasure notice's "Keep my account" did not reach the server.
+  eraseCancel: 'refusal.eraseCancel',
+  eraseCancelOffline: 'refusal.eraseCancelOffline',
   openUrl: 'refusal.openUrl',
   shopName: 'x1.refusal.shopName',
   wrongShop: 'refusal.wrongShop',
@@ -1354,6 +1377,8 @@ const NOT_A_SAVE: ReadonlySet<string> = new Set([
   'eraseOffline',
   'eraseSignIn',
   'eraseLocal',
+  'eraseCancel',
+  'eraseCancelOffline',
   'dayClosedOpen',
   'dayStale',
   'dayClosedWrongDate',

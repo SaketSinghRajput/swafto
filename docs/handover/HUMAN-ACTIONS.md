@@ -115,7 +115,15 @@ AD-008 first - it would undo a deliberate residency choice.
 **Why no agent can do it.** Publishing needs hosting credentials. **Writing them did
 not** - they are written, in three languages, in `/legal` and `/web`.
 
-**What to do.** Deploy `/web` to any static host. Confirm two URLs resolve publicly:
+**Current state (verified HTTP 200, 2026-12-11).** The API origin already serves both
+pages, so these are the **publishable URLs today**:
+- `https://api.rohinova.com/legal/privacy.html`
+- `https://api.rohinova.com/delete-account/`
+
+`swafto.com/privacy` and `swafto.com/delete-account` are **unconfirmed**: no domain is
+owned (H4). Do not enter them in Play. If a domain is bought, repeat the check below.
+
+**What to do.** Confirm two URLs resolve publicly:
 - `https://<domain>/privacy`
 - `https://<domain>/delete-account`
 
@@ -140,7 +148,8 @@ GRIEVANCE_OFFICER_NAME   = <full name>
 GRIEVANCE_OFFICER_EMAIL  = grievance@<domain>
 ```
 
-Make sure that mailbox is monitored, and publish the response SLA already stated in
+`grievance@swafto.com` is **unconfirmed** - that domain is not owned (H4), so the
+mailbox may not exist. Make sure that mailbox is monitored, and publish the response SLA already stated in
 the privacy policy.
 
 **Until then.** The config key, About-screen row, API field and policy placeholder all
@@ -156,7 +165,10 @@ builds are unaffected, so the loop is never blocked.
 **What to do.** Register. Complete the Data Safety form from
 `legal/play-data-safety.json` - it is machine-readable specifically so the
 transcription is mechanical, and CI already fails if it disagrees with the privacy
-policy on any collected item. Upload the arm64 AAB. Declare the deletion URL from H5.
+policy on any collected item. Upload the arm64 AAB. Declare the privacy and deletion URLs from H5 (currently the `api.rohinova.com` ones).
+Note: `docs/handover/DATA-SAFETY.md` is the generated source; `legal/play-data-safety.json`
+does not exist. The SMS provider and AWS are declared as processors by judgement, and Play
+Billing purchase data is a notice gap - both are for counsel (H9) before filing.
 
 ---
 

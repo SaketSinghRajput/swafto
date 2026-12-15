@@ -78,6 +78,7 @@ describe('handlers fail closed if the authentication hook is ever lost', () => {
       ['GET', '/v1/me/consents'],
       ['GET', '/v1/me/export'],
       ['POST', '/v1/me/erase', { confirm: 'DELETE' }],
+      ['POST', '/v1/me/erase/code', { language: 'en' }],
       ['POST', '/v1/me/erase/cancel'],
     ] as const) {
       const res = await hit(method, url, payload);

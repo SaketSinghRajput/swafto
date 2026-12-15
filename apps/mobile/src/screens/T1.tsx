@@ -132,6 +132,13 @@ export interface TodayProps {
   readonly onOpenDevices?: () => void;
   /** RTI-7: "It was me" - this notice goes, on this phone, for that device. */
   readonly onDismissNewPhone?: () => void;
+  /**
+   * F1: THE SERVER SAYS THIS SHOP'S ACCOUNT IS SET TO BE ERASED. `date` is the
+   * local 'YYYY-MM-DD' of the server's own `erasesAt`. Absent draws nothing.
+   */
+  readonly pendingErasure?: { readonly date: string } | undefined;
+  /** F1: "Keep my account" - the server's cancel route, through the host. */
+  readonly onCancelErasure?: () => void;
 }
 
 export function Today({
@@ -155,6 +162,8 @@ export function Today({
   newPhone,
   onOpenDevices = () => {},
   onDismissNewPhone = () => {},
+  pendingErasure,
+  onCancelErasure = () => {},
 }: TodayProps) {
   const t = tokens(display);
   const s = strings(language);
@@ -302,6 +311,24 @@ export function Today({
         his own is the usual reason. First on the page, because a forwarded
         recovery code is the one thing on Today he cannot afford to scroll past.
       */}
+      {/*
+        F1: A DELETION IS PENDING FOR THIS SHOP. Said on every phone still signed
+        in, first on the page, because one asked for on a lost or borrowed phone
+        is only stopped by the owner seeing it here. Warning, not refused: it may
+        well be his own request, and keeping the account is one tap.
+      */}
+      {pendingErasure === undefined ? null : (
+        <Banner
+          testID="t1-erasure"
+          textTestID="t1-erasure-body"
+          kind="warning"
+          icon="alert"
+          text={fill(s('t1.erasure.body'), { date: dateLine(pendingErasure.date, s) })}
+          display={display}
+          action={{ testID: 't1-erasure-keep', label: s('t1.erasure.keep'), onPress: onCancelErasure }}
+        />
+      )}
+
       {newPhone === undefined ? null : (
         <View testID="t1-new-phone">
           <Banner

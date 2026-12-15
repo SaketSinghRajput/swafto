@@ -590,6 +590,13 @@ export function pgRepo(sql: SqlClient, options: PgRepoOptions = {}): Repo {
       return device;
     },
 
+    async findUserOfShop(shopId, userId) {
+      return scoped(shopId, async (c) => {
+        const res = await c.query('SELECT * FROM users WHERE id = $1 AND shop_id = $2', [userId, shopId]);
+        return res.rows[0] ? rowToUser(res.rows[0]) : null;
+      });
+    },
+
     async listDevices(shopId) {
       return scoped(shopId, async (c) => {
         const res = await c.query('SELECT * FROM devices WHERE shop_id = $1 ORDER BY created_at DESC, id', [shopId]);

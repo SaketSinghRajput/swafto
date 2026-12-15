@@ -444,6 +444,19 @@ function contract(label: string, make: () => Repo, enabled: () => boolean, n: st
       expect((await repo.findShop(shopId))?.deletedAt).toBe('2026-08-15T09:00:00.000Z');
     });
 
+    maybe()('F1 · findUserOfShop finds the session user of its own shop, and nothing across shops', async () => {
+      const repo = make();
+      const mine = await seed(repo, 'fc' + n);
+      const other = await seed(repo, 'fd' + n);
+      const userId = (s: string) => '22222222-2222-4222-8222-' + s.padStart(12, '0');
+      const found = await repo.findUserOfShop(mine.shopId, userId('fc' + n));
+      expect(found?.shopId).toBe(mine.shopId);
+      expect(found?.phone).toBe('+9198765' + ('fc' + n).padStart(5, '0'));
+      // Another shop's user id, asked for under this shop: nothing.
+      expect(await repo.findUserOfShop(mine.shopId, userId('fd' + n))).toBeNull();
+      expect(await repo.findUserOfShop(other.shopId, userId('fc' + n))).toBeNull();
+    });
+
     maybe()('only shops whose grace has run out are due, and never twice', async () => {
       const repo = make();
       const { shopId } = await seed(repo, 'a' + n);

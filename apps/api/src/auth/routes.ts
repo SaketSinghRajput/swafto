@@ -34,6 +34,7 @@ import { mintToken, newId, verifyToken } from './tokens.ts';
 import { INVALID_PHONE, normaliseIndianMobile } from './phone.ts';
 import { codeShapeOk, requestOtp, verifyOtp } from './otp-flow.ts';
 import type { DeviceRow } from '../db/port.ts';
+import { purgeDueAt } from '../dpdp/routes.ts';
 import { NO_BODY, NO_QUERY } from '../schemas.ts';
 
 /** How long a session lasts. Long by decision (D5): a re-auth costs a real SMS. */
@@ -397,8 +398,17 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AppDeps): void {
     if (typeof repo.listDevices !== 'function') {
       return reply.code(501).send({ error: 'not_implemented' });
     }
-    const rows = await repo.listDevices(shopOf(req));
+    const shopId = shopOf(req);
+    const rows = await repo.listDevices(shopId);
+    /*
+     * F1 (ASVS 3.7.1) · A PENDING ERASURE, ON EVERY PHONE. Every signed-in device calls this on launch and
+     * on foreground (the RTI-7 new-phone check), so this is where an erase scheduled from ANOTHER phone -
+     * or with a stolen token - becomes visible to the owner, with time left to cancel it.
+     */
+    const shop = await deps.repo.findShop(shopId);
+    const requestedAt = shop?.deletionRequestedAt ?? null;
     return reply.code(200).send({
+      deletion: requestedAt === null ? null : { requestedAt, erasesAt: purgeDueAt(requestedAt) },
       devices: rows.map((d) => ({
         id: d.id,
         platform: d.platform,

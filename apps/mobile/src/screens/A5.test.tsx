@@ -26,6 +26,11 @@ describe('A5 Code problem', () => {
     expect(body).not.toMatch(/attempt/i);
   });
 
+  it('"expired" does not blame time alone - it is also shown after the attempt limit (HT-C)', () => {
+    const body = text(byTestId(render(<CodeProblem problem="expired" />), 'a5-message'));
+    expect(body).toMatch(/wrong tries/i);
+  });
+
   it('"expired" quotes the code lifetime and offers a new code', () => {
     let sent = 0;
     const tree = render(<CodeProblem problem="expired" onSendNew={() => (sent += 1)} />);

@@ -268,6 +268,13 @@ export const STRINGS = {
     hi: '{date} को आपकी दुकान में एक नया फ़ोन साइन इन हुआ। अगर यह आप नहीं थे, तो साइन-इन फ़ोन खोलें और उसे साइन आउट करें।',
     or: '{date} ରେ ଆପଣଙ୍କ ଦୋକାନରେ ଏକ ନୂଆ ଫୋନ୍ ସାଇନ୍ ଇନ୍ କଲା। ଏହା ଆପଣ ନ ଥିଲେ, ସାଇନ୍-ଇନ୍ ଫୋନ ଖୋଲି ତାକୁ ସାଇନ୍ ଆଉଟ୍ କରନ୍ତୁ।',
   },
+  /* F1: the pending-erasure notice on every signed-in phone. hi / or are a DRAFT (H13). */
+  't1.erasure.body': {
+    en: "This shop's account is set to be deleted on {date}. If you did not ask for this, keep it.",
+    hi: 'इस दुकान का खाता {date} को मिटाया जाना तय है। अगर आपने यह नहीं माँगा, तो इसे रखें।',
+    or: 'ଏହି ଦୋକାନର ଖାତା {date} ରେ ମିଟାଯିବା ସ୍ଥିର ହୋଇଛି। ଆପଣ ଏହା ମାଗି ନ ଥିଲେ, ଏହାକୁ ରଖନ୍ତୁ।',
+  },
+  't1.erasure.keep': { en: 'Keep my account', hi: 'मेरा खाता रखें', or: 'ମୋ ଖାତା ରଖନ୍ତୁ' },
   't1.newPhone.dismiss': { en: 'It was me', hi: 'यह मैं ही था', or: 'ଏହା ମୁଁ ହିଁ ଥିଲି' },
   't1.misdated.body': {
     en: 'One day was saved under a wrong phone date ({date}). It is kept as recorded.',
@@ -321,6 +328,17 @@ export const STRINGS = {
     en: 'Your sign-in has expired, so nothing was deleted. Sign in again, then delete.',
     hi: 'आपका साइन इन खत्म हो गया है, इसलिए कुछ नहीं मिटा। फिर से साइन इन करें, फिर मिटाएँ।',
     or: 'ଆପଣଙ୍କ ସାଇନ୍ ଇନ୍ ଶେଷ ହୋଇଯାଇଛି, ତେଣୁ କିଛି ମିଟିଲା ନାହିଁ। ପୁଣି ସାଇନ୍ ଇନ୍ କରି ତା ପରେ ମିଟାନ୍ତୁ।',
+  },
+  /* F1: "Keep my account" did not reach the server. hi / or are a DRAFT (H13). */
+  'refusal.eraseCancel': {
+    en: 'The server did not accept this, so the deletion is still set. Try again later.',
+    hi: 'सर्वर ने इसे स्वीकार नहीं किया, इसलिए मिटाना अभी भी तय है। बाद में फिर कोशिश करें।',
+    or: 'ସର୍ଭର ଏହାକୁ ଗ୍ରହଣ କଲା ନାହିଁ, ତେଣୁ ମିଟାଇବା ଏବେ ବି ସ୍ଥିର ଅଛି। ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
+  },
+  'refusal.eraseCancelOffline': {
+    en: 'No connection, so the deletion is still set. Try again with signal.',
+    hi: 'नेटवर्क नहीं है, इसलिए मिटाना अभी भी तय है। नेटवर्क मिलने पर फिर कोशिश करें।',
+    or: 'ନେଟୱର୍କ ନାହିଁ, ତେଣୁ ମିଟାଇବା ଏବେ ବି ସ୍ଥିର ଅଛି। ନେଟୱର୍କ ମିଳିଲେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
   },
   'refusal.eraseLocal': {
     en: 'The book on this phone could not be cleared, so it is still here. Press Delete everything again.',
@@ -1428,6 +1446,22 @@ export const STRINGS = {
     or: 'ଏହି ଫୋନର ଖାତା ମିଟାଇ ଦିଆଗଲା। ଏଥିରୁ ଆମ ସର୍ଭରକୁ କୌଣସି ମିଟାଇବା ଅନୁରୋଧ ଯାଇନାହିଁ।',
   },
   's8.done': { en: 'Done', hi: 'ठीक है', or: 'ଠିକ ଅଛି' },
+  /* F1: the deletion code sent to the registered number. hi / or are a DRAFT (H13). */
+  's8.codeSent': {
+    en: 'We sent a code to your registered number. Type it below, then press Delete everything.',
+    hi: 'हमने आपके दर्ज नंबर पर एक कोड भेजा है। उसे नीचे लिखें, फिर "सब कुछ मिटाएँ" दबाएँ।',
+    or: 'ଆମେ ଆପଣଙ୍କ ପଞ୍ଜୀକୃତ ନମ୍ବରକୁ ଏକ କୋଡ୍ ପଠାଇଛୁ। ତାହା ତଳେ ଲେଖି "ସବୁ ମିଟାନ୍ତୁ" ଦବାନ୍ତୁ।',
+  },
+  's8.codeInvalid': {
+    en: 'That code did not match, so nothing was deleted. Check the message and type it again.',
+    hi: 'यह कोड मेल नहीं खाया, इसलिए कुछ नहीं मिटा। संदेश देखें और फिर से लिखें।',
+    or: 'ଏହି କୋଡ୍ ମେଳ ଖାଇଲା ନାହିଁ, ତେଣୁ କିଛି ମିଟିଲା ନାହିଁ। ମେସେଜ୍ ଦେଖି ପୁଣି ଲେଖନ୍ତୁ।',
+  },
+  's8.codeRequired': {
+    en: 'That code can no longer be used, so nothing was deleted. Go back and start again for a new code.',
+    hi: 'यह कोड अब काम नहीं करेगा, इसलिए कुछ नहीं मिटा। वापस जाएँ और नए कोड के लिए फिर से शुरू करें।',
+    or: 'ଏହି କୋଡ୍ ଆଉ ବ୍ୟବହାର ହୋଇପାରିବ ନାହିଁ, ତେଣୁ କିଛି ମିଟିଲା ନାହିଁ। ପଛକୁ ଯାଇ ନୂଆ କୋଡ୍ ପାଇଁ ପୁଣି ଆରମ୍ଭ କରନ୍ତୁ।',
+  },
 
   /* ---- the party picker, and the reason a commit is not yet reachable ---- */
   /*
@@ -1587,15 +1621,16 @@ export const STRINGS = {
     hi: '{digits} अंक जाँचें और फिर कोशिश करें।',
     or: '{digits}ଟି ଅଙ୍କ ଯାଞ୍ଚ କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।',
   },
+  // HT-C: this card also shows after the 5-attempt limit (the server discards the code), so it must not claim the code ran out of time. hi / or DRAFT (H13).
   'a5.expired.title': {
-    en: 'This code expired.',
-    hi: 'इस कोड का समय खत्म हो गया।',
-    or: 'ଏହି କୋଡ୍‌ର ସମୟ ସରିଗଲା।',
+    en: "This code can't be used any more.",
+    hi: 'यह कोड अब काम नहीं करेगा।',
+    or: 'ଏହି କୋଡ୍ ଆଉ କାମ କରିବ ନାହିଁ।',
   },
   'a5.expired.body': {
-    en: "Codes are valid for {minutes} minutes. We'll send a new one.",
-    hi: 'कोड {minutes} मिनट तक चलता है। हम नया भेज देंगे।',
-    or: 'କୋଡ୍ {minutes} ମିନିଟ୍ ପର୍ଯ୍ୟନ୍ତ ଚାଲେ। ଆମେ ନୂଆ ପଠାଇଦେବୁ।',
+    en: 'It ran out of time ({minutes} minutes) or had too many wrong tries. We will send a new one.',
+    hi: 'इसका समय ({minutes} मिनट) खत्म हो गया या गलत कोशिशें ज़्यादा हो गईं। हम नया भेज देंगे।',
+    or: 'ଏହାର ସମୟ ({minutes} ମିନିଟ୍) ସରିଗଲା କିମ୍ବା ଭୁଲ ଚେଷ୍ଟା ବେଶି ହେଲା। ଆମେ ନୂଆ ପଠାଇବୁ।',
   },
   'a5.expired.cta': { en: 'Send a new code', hi: 'नया कोड भेजें', or: 'ନୂଆ କୋଡ୍ ପଠାନ୍ତୁ' },
   // INVITE GATE: the app cannot send an invite; only SWAFTO can issue one. hi / or DRAFT (H13).

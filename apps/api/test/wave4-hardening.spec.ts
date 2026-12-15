@@ -140,6 +140,16 @@ describe('RT-W4-8 · the stub SMS port is bounded', () => {
   });
 });
 
+describe('security audit F2 · consent writes are limited per shop', () => {
+  it('a loop of consent writes is refused with 429 once the shop bucket is spent', async () => {
+    const s = await server({ shopLimits: { read: { burst: 2, refillPerSecond: 0.001 } } });
+    const body = { purpose: 'sms_reminders', granted: true };
+    expect((await s.authed('POST', '/v1/me/consent', body)).statusCode).toBe(200);
+    expect((await s.authed('POST', '/v1/me/consent', body)).statusCode).toBe(200);
+    expect((await s.authed('POST', '/v1/me/consent', body)).statusCode).toBe(429);
+  });
+});
+
 describe('SIMPW4-04 · one `heavy` bucket per shop', () => {
   it('two exports spend the budget and the party redaction is then limited too', async () => {
     const s = await server({ shopLimits: { heavy: { burst: 2, refillPerSecond: 0.001 } } });

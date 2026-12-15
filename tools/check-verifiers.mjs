@@ -477,8 +477,13 @@ export const VERIFIERS = [
       // plant: forcing three-up. Re-measured with the v2 tile (pictogram disc
       // beside the word): 133 escapes on T1/T3 cases at 1.5 and 2 - the words
       // leave their tiles - so the plant still plants.
-      find: "        flexBasis: '45%',",
-      replace: "        flexBasis: '30%',",
+      // RE-ANCHORED 2026-12-11 (WP-S2): the tile's basis became
+      // `kind === 'more' ? '60%' : '45%'`, so the old line is gone. Same plant
+      // (forces the ordinary tile three-up). Measured in node:24 Linux with
+      // Chromium: clean = 442 cases x 3 font scales, no overflow, exit 0;
+      // planted = fails, "Expense" 15px outside its container at scale 2.
+      find: "        flexBasis: kind === 'more' ? '60%' : '45%',",
+      replace: "        flexBasis: kind === 'more' ? '60%' : '30%',",
     },
   },
   {

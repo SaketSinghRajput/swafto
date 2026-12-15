@@ -198,6 +198,7 @@ describe('C-01 · every DB use on behalf of a shop runs in a transaction that bi
     ['redactParty', (r) => r.redactParty(SHOP, uuid(8))],
     ['registerDevice', (r) => r.registerDevice({ id: uuid(9), userId: USER, shopId: SHOP, platform: 'android', createdAt: T0, lastSeenAt: null, revokedAt: null })],
     ['listDevices', (r) => r.listDevices(SHOP)],
+    ['findUserOfShop', (r) => r.findUserOfShop(SHOP, USER)],
     ['revokeDevice', (r) => r.revokeDevice(SHOP, DEVICE, T0)],
     ['createShopAndUser', (r) => r.createShopAndUser({ shopId: SHOP, userId: USER, phone: '+919800000009', shopName: 'S', language: 'en', now: T0 }).catch(() => undefined)],
     ['purgeShop', (r) => r.purgeShop(SHOP, T0)],

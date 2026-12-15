@@ -27,6 +27,7 @@ import {
   type ConsentDecision,
   type AuthProblem,
   type NewPhone,
+  digitsForMode,
 } from './app/session.tsx';
 import { OTP_LIMITS, type ConsentPurpose } from '@swafto/values';
 import type { Section } from '@swafto/formula-engine';
@@ -51,16 +52,22 @@ import { SyncBackoff } from './net/backoff.ts';
 import type { BasePlan, PlanAnswer } from './app/plan.ts';
 
 /**
- * Where the session tokens are kept between launches.
+ * One persisted value: the session tokens, the account record, prefs, the draft.
  *
- * ON A HANDSET THIS IS THE KEYSTORE, not AsyncStorage: the tokens are the
- * account. The port keeps that decision in the native host rather than here,
- * and keeps this module testable without either.
+ * NOT ENCRYPTED (security finding F3, MASVS-STORAGE-1). On a handset it is a
+ * row in an app-private SQLite file (platform/storage.tsx; the tokens have a
+ * file of their own with deleted bytes zeroed). This used to say "this is the
+ * Keystore", and the interface was called `SecureStorage`; neither was true.
+ * The Keystore step is specified in docs/security/F3-SESSION-KEYSTORE.md. The
+ * port keeps that decision in the native host and this module testable.
  */
-export interface SecureStorage {
+export interface KeyValueStorage {
   read(): string | null;
   write(value: string | null): void;
 }
+
+/** @deprecated The old name overstated it: nothing here is encrypted. Use `KeyValueStorage`. */
+export type SecureStorage = KeyValueStorage;
 
 /** A `fetch` as the platform supplies it. Narrowed to what the client needs. */
 export type FetchLike = (
@@ -366,7 +373,7 @@ export function fetchTransport(
   };
 }
 
-/** Tokens in the platform's secure storage, as one JSON blob. */
+/** Tokens in the platform's session storage (plain, app-private; see `KeyValueStorage`), as one JSON blob. */
 export function secureTokenStore(storage: SecureStorage): TokenStore {
   return {
     read() {
@@ -437,6 +444,11 @@ export interface SyncTriggers {
 
 const BACKOFF_FIRST_MS = 2_000;
 const BACKOFF_MAX_MS = 300_000;
+
+/** F-22 / F1: which refusal a failed deletion request is, in the banner's terms. */
+function eraseFailure(e: unknown): 'eraseOffline' | 'eraseSignIn' | 'erase' {
+  return e instanceof Offline ? 'eraseOffline' : e instanceof Unauthenticated ? 'eraseSignIn' : 'erase';
+}
 
 export class Host {
   readonly store: Store;
@@ -1303,21 +1315,79 @@ export class Host {
   async deleteAccount(): Promise<void> {
     const s = this.session;
     if (this.signedIn) {
-      let erasesAt: string;
+      /*
+       * F1 (ASVS 3.7.1): A FRESH CODE TO THE REGISTERED NUMBER FIRST. A session
+       * alone - a phone left unlocked on the counter - must not be enough to
+       * schedule the shop's erasure. In invite mode there is no SMS channel and
+       * the server says `sent: false`; the step is skipped, as the server does.
+       */
+      let sent: boolean;
       try {
-        erasesAt = (await this.client.erase('DELETE')).erasesAt;
+        sent = (await this.client.requestEraseCode(s.state.language)).sent;
       } catch (e) {
-        const field =
-          e instanceof Offline ? 'eraseOffline' : e instanceof Unauthenticated ? 'eraseSignIn' : 'erase';
-        s.refuse(field, (e as Error).message);
+        s.refuse(eraseFailure(e), (e as Error).message);
         return;
       }
-      await this.client.signOut();
-      if (!this.#wipe()) return;
-      s.accountDeleted({ kind: 'scheduled', erasesAt });
+      if (sent) {
+        s.eraseCodeSent();
+        return;
+      }
+      await this.#erase(undefined);
       return;
     }
     if (this.#wipe()) s.accountDeleted({ kind: 'local' });
+  }
+
+  /** F1: one key into S8's deletion code. It never sends - "Delete everything" does. */
+  pressEraseCode(key: KeypadKey): void {
+    this.session.pressEraseCode(key);
+  }
+
+  /**
+   * F1: "Delete everything" with the code typed. A short code is not sent: the
+   * server would only refuse it, and a refusal costs one of his attempts.
+   */
+  async confirmEraseCode(): Promise<void> {
+    const step = this.session.state.eraseCode;
+    if (!step || step.busy || step.code.length !== digitsForMode('sms')) return;
+    this.session.eraseCodeBusy(true);
+    await this.#erase(step.code);
+  }
+
+  /** The erase request itself; the phone is wiped only once the server has accepted it. */
+  async #erase(code: string | undefined): Promise<void> {
+    const s = this.session;
+    let erasesAt: string;
+    try {
+      erasesAt = (await this.client.erase('DELETE', code)).erasesAt;
+    } catch (e) {
+      // F1: a 403 on the code is said on S8 itself, in words; nothing was deleted.
+      if (e instanceof ApiError && e.status === 403 && (e.code === 'code_invalid' || e.code === 'code_required')) {
+        s.eraseCodeRefused(e.code === 'code_invalid' ? 'invalid' : 'required');
+        return;
+      }
+      s.eraseCodeBusy(false);
+      s.refuse(eraseFailure(e), (e as Error).message);
+      return;
+    }
+    await this.client.signOut();
+    if (!this.#wipe()) return;
+    s.accountDeleted({ kind: 'scheduled', erasesAt });
+  }
+
+  /**
+   * F1: "Keep my account" on the pending-erasure notice. The server's cancel
+   * route; the notice goes only once the server has said so. Offline or
+   * refused, the notice stays and the banner says why.
+   */
+  async cancelErasure(): Promise<void> {
+    try {
+      await this.client.cancelErase();
+    } catch (e) {
+      this.session.refuse(e instanceof Offline ? 'eraseCancelOffline' : 'eraseCancel', (e as Error).message);
+      return;
+    }
+    this.session.erasurePending(null);
   }
 
   /** The phone's book, the tokens and the account record. False if it failed. */
@@ -1416,13 +1486,15 @@ export class Host {
    */
   async checkNewPhone(): Promise<void> {
     if (!this.client.session) return;
-    let list: Awaited<ReturnType<ApiClient['listDevices']>>;
+    let status: Awaited<ReturnType<ApiClient['accountStatus']>>;
     try {
-      list = await this.client.listDevices();
+      // F1: the same one request also says whether the shop's erasure is pending.
+      status = await this.client.accountStatus();
     } catch {
       return;
     }
-    this.session.newPhoneSeen(newPhoneOf(list, Date.parse(this.#now()), new Set(this.#dismissed)));
+    this.session.newPhoneSeen(newPhoneOf(status.devices, Date.parse(this.#now()), new Set(this.#dismissed)));
+    this.session.erasurePending(status.deletion);
   }
 
   /** RTI-7: "It was me" - this device's notice goes, on this phone, for good. The server is not told. */

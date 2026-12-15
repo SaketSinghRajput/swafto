@@ -14,6 +14,7 @@ export {
   fetchTransport,
   secureTokenStore,
   type HostOptions,
+  type KeyValueStorage,
   type SecureStorage,
   type FetchLike,
   type SyncOutcome,

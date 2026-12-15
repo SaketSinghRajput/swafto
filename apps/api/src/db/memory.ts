@@ -236,6 +236,11 @@ function memoryRepoUnwrapped(): Repo & { readonly dump: () => unknown } {
       return shops.get(shopId) ?? null;
     },
 
+    async findUserOfShop(shopId, userId) {
+      const u = users.get(userId);
+      return u && u.shopId === shopId ? u : null;
+    },
+
     async renameShop(shopId, name) {
       const shop = shops.get(shopId);
       if (!shop || shop.deletedAt) return false;

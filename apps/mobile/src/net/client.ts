@@ -457,9 +457,26 @@ export class ApiClient {
       readonly current: boolean;
     }[]
   > {
-    const body = (await this.#authed('GET', '/v1/devices')) as { devices?: unknown };
+    return (await this.accountStatus()).devices;
+  }
+
+  /**
+   * F1 (ASVS 3.7.1): the device list AND the shop's pending erasure, from the one reply every phone
+   * already polls on launch and foreground. `deletion` is null when nothing is pending - and from an
+   * older server that does not send it.
+   */
+  async accountStatus(): Promise<{
+    readonly devices: Awaited<ReturnType<ApiClient['listDevices']>>;
+    readonly deletion: { readonly requestedAt: string; readonly erasesAt: string } | null;
+  }> {
+    const body = (await this.#authed('GET', '/v1/devices')) as { devices?: unknown; deletion?: unknown };
     if (!Array.isArray(body?.devices)) throw new Error('device list: unexpected answer');
-    return body.devices.map((raw) => {
+    const del = body.deletion as { requestedAt?: unknown; erasesAt?: unknown } | null | undefined;
+    const deletion =
+      del && typeof del.requestedAt === 'string' && typeof del.erasesAt === 'string'
+        ? { requestedAt: del.requestedAt, erasesAt: del.erasesAt }
+        : null;
+    const devices = body.devices.map((raw) => {
       const d = raw as Record<string, unknown>;
       if (typeof d.id !== 'string' || typeof d.platform !== 'string') {
         throw new Error('device list: a row without an id or platform');
@@ -473,6 +490,7 @@ export class ApiClient {
         current: d.current === true,
       };
     });
+    return { devices, deletion };
   }
 
   /** Sign out this handset from another one. */
@@ -704,21 +722,33 @@ export class ApiClient {
    * changes his mind, and throwing them away here would take that with them.
    *
    * The host confirms first. This does not ask.
+   *
+   * F1: in sms mode the server also wants a fresh deletion `code` (see `requestEraseCode`); a missing
+   * or wrong one is a 403 `code_required` / `code_invalid`, never a 401, so the session survives it.
    */
-  async erase(confirmation: string): Promise<{
+  async erase(confirmation: string, code?: string): Promise<{
     requestedAt: string;
     erasesAt: string;
     graceDays: number;
     liveDataErased: boolean;
     message: string;
   }> {
-    return (await this.#authed('POST', '/v1/me/erase', { confirm: confirmation })) as {
+    return (await this.#authed('POST', '/v1/me/erase', { confirm: confirmation, ...(code === undefined ? {} : { code }) })) as {
       requestedAt: string;
       erasesAt: string;
       graceDays: number;
       liveDataErased: boolean;
       message: string;
     };
+  }
+
+  /**
+   * F1: send the deletion code to the account's registered number. The number is the server's to
+   * know; nothing here names it. `sent: false` in invite mode, where no message channel exists.
+   */
+  async requestEraseCode(locale: 'en' | 'hi' | 'or'): Promise<{ sent: boolean }> {
+    const body = (await this.#authed('POST', '/v1/me/erase/code', { language: wireLocale(locale) })) as { sent?: unknown };
+    return { sent: body?.sent === true };
   }
 
   /** Changed his mind inside the grace period. */

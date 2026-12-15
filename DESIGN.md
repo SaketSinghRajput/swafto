@@ -910,9 +910,9 @@ partial, and the only thing that tells the truth about a layout).
 | property | STATIC | MEASURED |
 |---|---|---|
 | feature IDs (TRACEABILITY) | - | - |
-| components composed | Card, Money, PrimaryButton, Shell, Text, View | - |
+| components composed | Card, Keypad, Money, PrimaryButton, Shell, Text, View | - |
 | tokens used | **none** | - |
-| keypad | no | - |
+| keypad | yes | - |
 | bottom nav | no | - |
 | states | loading [ ] · empty [x] · error [x] · loaded [x] | - |
 | screenshots | canonical [x] · adversarial [x] | - |
@@ -985,7 +985,7 @@ partial, and the only thing that tells the truth about a layout).
 | `MoneyOutLine` | apps/mobile/src/components/DayReview.tsx | T12, T14 | 0 | 0 |
 | `EntryForm` | apps/mobile/src/components/EntryForm.tsx | T7, T8, T9, T10 | 0 | 0 |
 | `TopItemsCard` | apps/mobile/src/components/ItemCards.tsx | **nothing** | 0 | 0 |
-| `Keypad` | apps/mobile/src/components/Keypad.tsx | T11, T6, X1, T16, T19, I1, P6, T18 | 0 | 0 |
+| `Keypad` | apps/mobile/src/components/Keypad.tsx | T11, T6, X1, T16, T19, I1, P6, S8, T18 | 0 | 0 |
 | `Money` | apps/mobile/src/components/Money.tsx | T5, T11, T13, T6, T2, T3, X1, P1, R1, T16, T19, M1, I1, P6, S8, T18, S10 | 0 | 0 |
 | `PartyDetail` | apps/mobile/src/components/PartyDetail.tsx | P2, P3 | 0 | 0 |
 | `PartyPicker` | apps/mobile/src/components/PartyPicker.tsx | P7, T18 | 0 | 0 |

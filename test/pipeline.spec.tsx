@@ -574,7 +574,9 @@ describe('the DPDP rights work from the app, end to end', () => {
     enterCashSale(h, '200');
     await h.client.push(h.store.pendingOutbox);
 
-    const receipt = await h.client.erase('DELETE');
+    // F1: erasure needs a fresh code sent to the registered phone.
+    await h.client.requestEraseCode('en');
+    const receipt = await h.client.erase('DELETE', codeFor(s));
     expect(receipt.liveDataErased).toBe(false);
     expect(receipt.graceDays).toBeGreaterThan(0);
     expect(Date.parse(receipt.erasesAt)).toBeGreaterThan(Date.parse(receipt.requestedAt));
@@ -590,7 +592,8 @@ describe('the DPDP rights work from the app, end to end', () => {
     await signIn(s, h);
     enterCashSale(h, '200');
     await h.client.push(h.store.pendingOutbox);
-    await h.client.erase('DELETE');
+    await h.client.requestEraseCode('en');
+    await h.client.erase('DELETE', codeFor(s));
 
     const after = new Date(Date.parse(T0) + (DELETION_GRACE_DAYS + 1) * 86_400_000).toISOString();
     const report = await purgeDue(s.deps.repo, after);

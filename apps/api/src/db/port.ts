@@ -303,6 +303,12 @@ export interface Repo {
   rotateRefreshGen(shopId: string, id: string, tokenGen: number, nowIso: string): Promise<RotateOutcome>;
   /** Every device of this shop, newest first, revoked ones included (they are evidence). */
   listDevices(shopId: string): Promise<readonly DeviceRow[]>;
+  /**
+   * F1 (ASVS 3.7.1) · THE SESSION'S OWN USER, read inside the shop's scope. Null for a user id of
+   * another shop: the shop is part of the predicate. The erase step-up uses it to find the number
+   * the code goes to - the number comes from the account, never from the request.
+   */
+  findUserOfShop(shopId: string, userId: string): Promise<UserRow | null>;
 
   /**
    * ARCH-06 · RUN SEVERAL READS OF ONE SHOP IN ONE SCOPED TRANSACTION. Every repo call made inside

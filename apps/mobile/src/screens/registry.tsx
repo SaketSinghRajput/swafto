@@ -564,6 +564,8 @@ const everyLanguage = (screen: string, id: string, caption: string, el: ReactEle
 
 /** RTI-7: a phone that signed in the day before the canonical day, as the host hands it to Today. Synthetic. */
 const CASE_NEW_PHONE = { id: 'dev-new', date: '2026-07-14' } as const;
+/** F1: the local date the server's pending erasure falls on. */
+const CASE_ERASURE = { date: '2026-08-13' } as const;
 
 export const SCREEN_CASES: readonly ScreenCase[] = [
   ...standardCases('T2', 'T2 Today - the first run', (_store, language, display) => (
@@ -1309,6 +1311,42 @@ export const SCREEN_CASES: readonly ScreenCase[] = [
       <ConfirmDelete store={adversarialStore()} language="longest" display="focus" signedIn={false} />
     ),
   },
+  /*
+   * F1: the deletion-code step - a code typed in part, and a refused code said
+   * in words. Longest copy, largest type: the keypad sits in the scroll.
+   */
+  {
+    id: 'S8-code',
+    screen: 'S8',
+    caption: 'S8 F1 - the deletion code sent to the registered number, half typed',
+    language: 'longest',
+    display: 'focus',
+    sheet: true,
+    element: () => (
+      <ConfirmDelete
+        store={adversarialStore()}
+        language="longest"
+        display="focus"
+        codeStep={{ code: '482', busy: false, problem: null }}
+      />
+    ),
+  },
+  {
+    id: 'S8-code-invalid',
+    screen: 'S8',
+    caption: 'S8 F1 - the server refused the code; the boxes are empty and the reason is said',
+    language: 'longest',
+    display: 'focus',
+    sheet: true,
+    element: () => (
+      <ConfirmDelete
+        store={emptyStore()}
+        language="longest"
+        display="focus"
+        codeStep={{ code: '', busy: false, problem: 'invalid' }}
+      />
+    ),
+  },
   {
     id: 'S8-scheduled',
     screen: 'S8',
@@ -1718,6 +1756,29 @@ export const SCREEN_CASES: readonly ScreenCase[] = [
     'T1 Today - RTI-7: a new phone signed in to the shop',
     <Today store={canonicalStore()} newPhone={CASE_NEW_PHONE} />,
   ),
+  ...everyLanguage(
+    'T1',
+    'T1-erasure',
+    'T1 Today - F1: this shop\'s account is set to be deleted, with Keep my account',
+    <Today store={canonicalStore()} pendingErasure={CASE_ERASURE} />,
+  ),
+  {
+    id: 'T1-erasure-adversarial',
+    screen: 'T1',
+    caption: 'T1 Today - F1 pending-erasure notice with the new-phone notice, longest strings',
+    language: 'longest',
+    display: 'focus',
+    sheet: false,
+    element: () => (
+      <Today
+        store={adversarialStore()}
+        language="longest"
+        display="focus"
+        newPhone={CASE_NEW_PHONE}
+        pendingErasure={CASE_ERASURE}
+      />
+    ),
+  },
   {
     id: 'T1-new-phone-adversarial',
     screen: 'T1',
