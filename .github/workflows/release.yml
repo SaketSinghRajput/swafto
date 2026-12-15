@@ -1,0 +1,193 @@
+# THE RELEASE PIPELINE: ci passes on main -> deploy the API -> build the APK -> S3.
+#
+# It ends at the APK. The last step uploads swafto-v1.<n>.apk to
+# s3://swafto-test-apk-4fd414/apk/v1.<n>/. If the deploy fails the APK is not
+# built, so an APK in S3 always points at an API that is already live.
+#
+# TRIGGER. workflow_run on `ci`, not push: the 25 checks and the test suite are
+# the gate, and this file does not repeat them. It runs only when `ci` finished
+# green on main. Hand-run (workflow_dispatch) is for a redeploy of a branch tip.
+#
+# AUTH. OIDC into role swafto-github-deploy: no stored keys. That role trusts
+# exactly this repo's main branch (GitHub's id-based subject, repo:SaketSinghRajput@86192901/swafto@1414251380:ref:refs/heads/main), so this workflow can
+# only get credentials when it runs from main. It may upload to releases/* and
+# apk/*, and run AWS-RunShellScript on instances tagged Project=swafto.
+#
+# THE DEPLOY ITSELF is tools/deploy-server.sh (docs/runbooks/deploy.md steps 2-5):
+# install, back up, migrate, switch, restart, verify, and move the symlink back
+# if verification fails. A failed verify fails this job.
+#
+# THE APK is debug-signed, not a store artefact: there is no upload key (H14) and
+# OPS-13 forbids a debug-key fallback for `release`. It embeds the JS bundle and
+# talks to the production origin below. Names: swafto-v1.<run_number>.apk.
+# H1: production still uses the stub SMS sender, so only the staging test
+# numbers can sign in. See docs/runbooks/deploy.md "Staging switches".
+
+name: release
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  API_ORIGIN: https://api.rohinova.com
+  AWS_REGION: ap-south-1
+  DEPLOY_ROLE: arn:aws:iam::929843390836:role/swafto-github-deploy
+  RELEASE_BUCKET: swafto-deploy-artifacts-929843390836
+  APK_BUCKET: swafto-test-apk-4fd414
+  INSTANCE_ID: i-0c1132d9a98943f45
+  SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      short_sha: ${{ steps.pack.outputs.short }}
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+
+      - name: Pack the committed tree
+        id: pack
+        run: |
+          short=$(git rev-parse --short=7 HEAD)
+          git archive --format=tar.gz HEAD > "$short.tar.gz"
+          ls -l "$short.tar.gz"
+          echo "short=$short" >> "$GITHUB_OUTPUT"
+
+      - name: Assume the deploy role (OIDC)
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          role-to-assume: ${{ env.DEPLOY_ROLE }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: swafto-release-${{ github.run_number }}
+
+      - name: Upload the release bundle
+        run: aws s3 cp "${{ steps.pack.outputs.short }}.tar.gz" "s3://${RELEASE_BUCKET}/releases/${{ steps.pack.outputs.short }}.tar.gz" --only-show-errors
+
+      - name: Deploy on the server (SSM)
+        env:
+          SHORT: ${{ steps.pack.outputs.short }}
+        run: |
+          cat > remote.sh <<EOF
+          #!/bin/bash
+          set -euo pipefail
+          export AWS_DEFAULT_REGION=${AWS_REGION} HOME=/root
+          R=/srv/releases/${SHORT}
+          rm -rf "\$R"
+          install -d -o swafto -g swafto /srv/releases "\$R"
+          aws s3 cp s3://${RELEASE_BUCKET}/releases/${SHORT}.tar.gz /tmp/rel.tgz --only-show-errors
+          tar -xzf /tmp/rel.tgz -C "\$R"
+          rm -f /tmp/rel.tgz
+          DEPLOY_HEALTH_URL=${API_ORIGIN} bash "\$R/tools/deploy-server.sh" ${SHORT}
+          EOF
+          params=$(jq -n --rawfile s remote.sh '{commands:[$s],executionTimeout:["1500"]}')
+          id=$(aws ssm send-command --instance-ids "$INSTANCE_ID" \
+                 --document-name AWS-RunShellScript --parameters "$params" \
+                 --comment "swafto release ${SHORT} run ${{ github.run_number }}" \
+                 --query Command.CommandId --output text)
+          echo "ssm command $id"
+          status=InProgress
+          for i in $(seq 1 180); do
+            status=$(aws ssm get-command-invocation --command-id "$id" --instance-id "$INSTANCE_ID" \
+                       --query Status --output text 2>/dev/null || echo Pending)
+            case "$status" in Success|Failed|Cancelled|TimedOut) break;; esac
+            sleep 10
+          done
+          aws ssm get-command-invocation --command-id "$id" --instance-id "$INSTANCE_ID" \
+            --query '[StandardOutputContent,StandardErrorContent]' --output text | tail -n 60
+          echo "status: $status"
+          test "$status" = Success
+
+      - name: Verify from outside
+        run: |
+          for i in 1 2 3 4 5; do
+            h=$(curl -s -m 10 "$API_ORIGIN/health" || true); r=$(curl -s -m 10 "$API_ORIGIN/ready" || true)
+            echo "$h $r"
+            if echo "$h" | grep -q '"status":"ok"' && echo "$r" | grep -q '"status":"ready"'; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+
+  apk:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      APK_NAME: swafto-v1.${{ github.run_number }}.apk
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install exactly what the lockfile says
+        run: npm ci
+
+      - name: Android lint
+        working-directory: apps/mobile/android
+        run: ./gradlew lintDebug --no-daemon --console=plain
+
+      - name: Build the APK against the production origin
+        working-directory: apps/mobile/android
+        run: ./gradlew assembleDebug --no-daemon --console=plain "-PSWAFTO_API_BASE_URL=${API_ORIGIN}"
+
+      - name: Name the APK
+        run: |
+          cp apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk "$APK_NAME"
+          ls -l "$APK_NAME"
+
+      - name: Keep the APK on the run too
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ${{ env.APK_NAME }}
+          path: ${{ env.APK_NAME }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Assume the deploy role (OIDC)
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          role-to-assume: ${{ env.DEPLOY_ROLE }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: swafto-apk-${{ github.run_number }}
+
+      - name: Upload the APK to S3 (the last step of the pipeline)
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          aws s3 cp "$APK_NAME" "s3://${APK_BUCKET}/apk/v1.${RUN_NUMBER}/${APK_NAME}" --only-show-errors
+          echo "uploaded s3://${APK_BUCKET}/apk/v1.${RUN_NUMBER}/${APK_NAME}"

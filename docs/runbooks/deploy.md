@@ -10,6 +10,18 @@ Every `aws` command: `--profile saftwo --region ap-south-1`, and in Git Bash
 starts with `#!/bin/bash`). If the SSO token has expired, ask the founder to run
 `aws sso login --profile saftwo`.
 
+## The pipeline (the normal way)
+
+`.github/workflows/release.yml` runs when `ci` finishes green on `main`: it packs
+the committed tree, uploads it to `releases/`, runs `tools/deploy-server.sh` on
+the server through SSM (steps 2 to 5 below, plus automatic rollback of the
+symlink if `/health` or `/ready` fail), then builds the APK against
+`https://api.rohinova.com` and uploads it to
+`s3://swafto-test-apk-4fd414/apk/v1.<n>/swafto-v1.<n>.apk`, which is the last step.
+The APK is debug-signed (no upload key yet, H14), not a store artefact. It uses
+OIDC role `swafto-github-deploy`, which trusts `main` only. The steps below are the
+same procedure by hand, for when the pipeline cannot run.
+
 ## Layout on the server
 
 ```
