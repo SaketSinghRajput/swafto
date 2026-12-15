@@ -1,0 +1,20 @@
+# Temporary: prints the OIDC subject a workflow_run-triggered job presents.
+name: oidc-probe
+on:
+  workflow_run:
+    workflows: [oidc-probe-trigger]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print the OIDC claims (identifiers, not secrets)
+        run: |
+          tok=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value)
+          p=$(echo "$tok" | cut -d. -f2 | tr '_-' '/+'); while [ $(( ${#p} % 4 )) -ne 0 ]; do p="$p="; done
+          c=$(echo "$p" | base64 -d | jq -c '{sub, ref, event_name, job_workflow_ref}')
+          echo "::error title=workflow_run-subject::$c"
