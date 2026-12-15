@@ -9,7 +9,7 @@
 # green on main. Hand-run (workflow_dispatch) is for a redeploy of a branch tip.
 #
 # AUTH. OIDC into role swafto-github-deploy: no stored keys. That role trusts
-# exactly repo:SaketSinghRajput/swafto:ref:refs/heads/main, so this workflow can
+# exactly this repo's main branch (GitHub's id-based subject, repo:SaketSinghRajput@86192901/swafto@1414251380:ref:refs/heads/main), so this workflow can
 # only get credentials when it runs from main. It may upload to releases/* and
 # apk/*, and run AWS-RunShellScript on instances tagged Project=swafto.
 #
@@ -71,11 +71,6 @@ jobs:
           git archive --format=tar.gz HEAD > "$short.tar.gz"
           ls -l "$short.tar.gz"
           echo "short=$short" >> "$GITHUB_OUTPUT"
-
-      - name: Show which OIDC subject this run presents (a claim, not a secret)
-        run: |
-          tok=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value)
-          echo "$tok" | cut -d. -f2 | tr '_-' '/+' | { read -r p; while [ $(( ${#p} % 4 )) -ne 0 ]; do p="$p="; done; echo "$p"; } | base64 -d | jq '{sub, ref, event_name, job_workflow_ref}'
 
       - name: Assume the deploy role (OIDC)
         uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
@@ -182,11 +177,6 @@ jobs:
           path: ${{ env.APK_NAME }}
           if-no-files-found: error
           retention-days: 14
-
-      - name: Show which OIDC subject this run presents (a claim, not a secret)
-        run: |
-          tok=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value)
-          echo "$tok" | cut -d. -f2 | tr '_-' '/+' | { read -r p; while [ $(( ${#p} % 4 )) -ne 0 ]; do p="$p="; done; echo "$p"; } | base64 -d | jq '{sub, ref, event_name, job_workflow_ref}'
 
       - name: Assume the deploy role (OIDC)
         uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
